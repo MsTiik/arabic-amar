@@ -129,10 +129,15 @@ describe("Level 2 flashcards", () => {
       expect(inHome(pair)?.arabic, pair).toBe(pair);
     }
     expect(inHome("سَلَّةُ مُهْمَلَات")).toBeDefined();
-    // A new verb is one card with its past and present.
+    // Lesson 15's verbs are the Lesson 17 verb-family cards, with all four forms.
     const cook = inHome("طَبَخَ");
+    expect(cook?.id).toBe("level-2-card__verb__tabakha");
     expect(cook?.english).toBe("to cook");
-    expect(cook?.cardForms?.map((form) => form.arabic)).toEqual(["طَبَخَ", "يَطْبُخُ"]);
+    expect(cook?.cardForms?.map((form) => form.arabic)).toEqual(["طَبَخَ", "يَطْبُخُ", "اُطْبُخْ", "طَبْخ"]);
+    // Each Lesson 17 and 18 verb is one card, whichever lesson met it first.
+    for (const present of ["يَطْبُخُ", "يُشْعِلُ", "يَضَعُ", "يَغْسِلُ", "يُرَتِّبُ", "يُعَلِّقُ", "يُنَظِّفُ", "يَسْتَحِمُّ", "يَصْعَدُ", "يَفْرِشُ", "يَنْشُرُ", "يُجَهِّزُ"]) {
+      expect(cards.filter((entry) => entry.cardForms?.some((form) => form.arabic === present)), present).toHaveLength(1);
+    }
     // A verb Level 2 already teaches keeps its card: نَامَ is still the verb-family card.
     const sleep = cards.find((entry) => entry.id === "level-2-card__verb__nama");
     expect(sleep?.topicSlugs).toContain(LEVEL_TWO_DECKS.homeAndPlaces.slug);

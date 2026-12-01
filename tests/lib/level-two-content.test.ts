@@ -92,8 +92,8 @@ describe("published Level 2 content", () => {
     expect(LEVEL_TWO_ACTIONS).toHaveLength(27);
     expect(LEVEL_TWO_ACTION_SENTENCES).toHaveLength(11);
     expect(VERB_FAMILIES.filter((family) => family.levelTwoSourcePage !== undefined)).toHaveLength(5);
-    expect(VERB_FAMILIES.filter((family) => family.levelTwoLesson !== undefined)).toHaveLength(19);
-    expect(VERB_FAMILIES.filter((family) => family.levelTwoOrder !== undefined)).toHaveLength(24);
+    expect(VERB_FAMILIES.filter((family) => family.levelTwoLesson !== undefined)).toHaveLength(32);
+    expect(VERB_FAMILIES.filter((family) => family.levelTwoOrder !== undefined)).toHaveLength(37);
   });
 
   test("keeps the ʿUmar story sheet word for word, with its six questions", () => {

@@ -363,6 +363,40 @@ describe("Level 2 vocabulary bank coverage", () => {
     }
   });
 
+  test("finds the Lesson 17 and 18 verb forms and nouns by Arabic, transliteration and English", () => {
+    const search = (query: string) => {
+      const folded = foldForSearch(query);
+      return bank.vocab.filter((entry) =>
+        [entry.arabicFolded, ...(entry.arabicSearchForms ?? []), foldForSearch(entry.pronunciation ?? ""), foldForSearch(entry.english)].some(
+          (value) => foldedSearchMatches(value, folded, { exactArabic: true }),
+        ),
+      );
+    };
+    const arabicOf = (query: string) => search(query).map((entry) => entry.arabicFolded).join(" / ").split(/\s*\/\s*/);
+    // [Arabic, transliteration, English]: commands, verbal nouns, related words, opposites and plurals.
+    const words = [
+      ["اُطْبُخْ", "uṭbukh", "cook!"], ["طَبْخ", "ṭabkh", "cooking"], ["طَبَّاخ", "ṭabbākh", "chef"],
+      ["أَشْعِلْ", "ashʿil", "light!"], ["إِشْعَال", "ishʿāl", "lighting"], ["شُعْلَة", "shuʿlah", "flame"],
+      ["أَطْفَأَ", "aṭfaʾa", "he put out"], ["ضَعْ", "ḍaʿ", "put!"], ["وَضْع", "waḍʿ", "placing"],
+      ["مَوْضُوعَة", "mawḍūʿah", "set out"], ["اِغْسِلْ", "ighsil", "wash!"], ["غُسْل", "ghusl", "ghusl"],
+      ["اِسْتِيقَاظ", "istīqāẓ", "waking up"], ["مُسْتَيْقِظ", "mustayqiẓ", "awake"], ["تَرْتِيب", "tartīb", "arranging"],
+      ["مُرَتَّب", "murattab", "in order"], ["تَعْلِيق", "taʿlīq", "hanging (up)"], ["مُعَلَّق", "muʿallaq", "hung up"],
+      ["تَنْظِيف", "tanẓīf", "cleaning"], ["نَظِيف", "naẓīf", "clean"], ["مُنَظِّف", "munaẓẓif", "cleaning product"],
+      ["اِسْتَحِمَّ", "istaḥimma", "take a shower"], ["اِسْتِحْمَام", "istiḥmām", "showering"],
+      ["اِصْعَدْ", "iṣʿad", "climb!"], ["صُعُود", "ṣuʿūd", "climbing"], ["مِصْعَد", "miṣʿad", "elevator"],
+      ["نَزَلَ", "nazala", "he went down"], ["اِفْرِشْ", "ifrish", "spread (it) out!"], ["فِرَاش", "firāsh", "bedding"],
+      ["فُرُش", "furush", "couches"], ["مَفْرُوشَات", "mafrūshāt", "furnishings"], ["اُنْشُرْ", "unshur", "hang (it) out!"],
+      ["نَشْر", "nashr", "publishing"], ["نَاشِر", "nāshir", "publisher"], ["جَهِّزْ", "jahhiz", "prepare!"],
+      ["تَجْهِيز", "tajhīz", "getting ready"], ["تَجْهِيزَات", "tajhīzāt", "equipment"],
+      ["أَوَانِي", "awānī", "pots, containers"], ["ظِلَال", "ẓilāl", "shades"],
+    ] as const;
+    for (const [arabic, transliteration, english] of words) {
+      expect(search(plainArabic(arabic)).length, arabic).toBeGreaterThan(0);
+      expect(arabicOf(transliteration), transliteration).toContain(foldForSearch(arabic));
+      expect(arabicOf(english), english).toContain(foldForSearch(arabic));
+    }
+  });
+
   test("includes every word and chart form from the Level 2 grammar sheets", () => {
     for (const sheet of LEVEL_TWO_GRAMMAR_SHEETS) {
       for (const example of sheet.markers.flatMap((marker) => marker.examples)) {

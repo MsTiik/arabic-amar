@@ -55,6 +55,22 @@ export interface VerbFamily {
   usageNote?: string;
 }
 
+/** A sentence the teacher wrote on a Level 2 lesson board. */
+const board = (
+  lesson: number,
+  arabic: string,
+  transliteration: string,
+  english: string,
+  focusArabic: string,
+): VerbSourceExample => ({
+  kind: "class",
+  reference: `AMAR Level 2 · lesson ${lesson} · board sentence`,
+  arabic,
+  transliteration,
+  english,
+  focusArabic,
+});
+
 /**
  * A deliberately curated first deck. The four family forms follow the class
  * tables; Qur'anic examples are checked against Quranic Arabic Corpus
@@ -1727,6 +1743,384 @@ const VERB_FAMILY_DECK: VerbFamily[] = [
     ],
     usageNote:
       "A hollow verb: the middle root letter و shows in the verbal noun نَوْم, but becomes a long ā in نَامَ. In the command the long vowel drops, so it is نَمْ, not نَامْ. غُرْفَةُ النَّوْمِ (the room of sleep) is the bedroom.",
+  },
+  // Lessons 17 and 18: the Lesson 15 daily-action verbs taken through all
+  // four forms on the board, with the related word, opposite and sentences.
+  {
+    id: "tabakha",
+    root: "ط-ب-خ",
+    meaning: "to cook",
+    pattern: "Form I",
+    levelTwoOrder: 25,
+    levelTwoLesson: 17,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "طَبَخَ", transliteration: "ṭabakha", english: "he cooked" },
+      present: { arabic: "يَطْبُخُ", transliteration: "yaṭbukhu", english: "he cooks" },
+      command: { arabic: "اُطْبُخْ", transliteration: "uṭbukh", english: "cook!" },
+      masdar: { arabic: "طَبْخ", transliteration: "ṭabkh", english: "cooking" },
+    },
+    relatedForms: [
+      { label: "Place noun", arabic: "مَطْبَخ", transliteration: "maṭbakh", english: "kitchen (the place of cooking)" },
+      { label: "Related word", arabic: "طَبَّاخ", transliteration: "ṭabbākh", english: "cook, chef" },
+    ],
+    examples: [
+      board(17, "طَبَخَتْ فَاطِمَةُ الطَّعَامَ فِي المَطْبَخِ.", "ṭabakhat fāṭimatu ṭ-ṭaʿāma fī l-maṭbakh.", "Fatimah cooked the food in the kitchen.", "طَبَخَتْ"),
+      board(17, "تَطْبُخُ هِنْدُ طَعَامًا لَذِيذًا.", "taṭbukhu hindu ṭaʿāman ladhīdhā.", "Hind cooks delicious food.", "تَطْبُخُ"),
+      board(17, "يَا زَيْنَبُ، مِنْ فَضْلِكِ اطْبُخِي الطَّعَامَ.", "yā zaynabu, min faḍliki ṭbukhī ṭ-ṭaʿām.", "Zaynab, please cook the food.", "اطْبُخِي"),
+      board(17, "المَطْبَخُ مَكَانُ طَبْخِ الطَّعَامِ.", "al-maṭbakhu makānu ṭabkhi ṭ-ṭaʿām.", "The kitchen is the place where food is cooked.", "طَبْخِ"),
+    ],
+    usageNote:
+      "The present has ḍamma (يَطْبُخُ), so the command starts with اُ: اُطْبُخْ, and to a woman اُطْبُخِي. مَطْبَخ is the place noun (مَفْعَل, “the place of cooking”) and طَبَّاخ is someone who cooks.",
+  },
+  {
+    id: "ashala",
+    root: "ش-ع-ل",
+    meaning: "to light",
+    pattern: "Form IV",
+    levelTwoOrder: 26,
+    levelTwoLesson: 17,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "أَشْعَلَ", transliteration: "ashʿala", english: "he lit" },
+      present: { arabic: "يُشْعِلُ", transliteration: "yushʿilu", english: "he lights" },
+      command: { arabic: "أَشْعِلْ", transliteration: "ashʿil", english: "light!" },
+      masdar: { arabic: "إِشْعَال", transliteration: "ishʿāl", english: "lighting" },
+    },
+    relatedForms: [
+      { label: "Related word", arabic: "شُعْلَة", transliteration: "shuʿlah", english: "flame; burner (of a stove)" },
+    ],
+    opposite: { arabic: "أَطْفَأَ", transliteration: "aṭfaʾa", english: "he put out, switched off" },
+    examples: [
+      board(17, "أَشْعَلَتْ فَاطِمَةُ المَوْقِدَ بِالكِبْرِيتِ.", "ashʿalat fāṭimatu l-mawqida bil-kibrīt.", "Fatimah lit the stove with a match.", "أَشْعَلَتْ"),
+      board(17, "يُشْعِلُ خَالِدٌ المِصْبَاحَ.", "yushʿilu khālidun al-miṣbāḥ.", "Khalid switches on the lamp.", "يُشْعِلُ"),
+      board(17, "قَالَتِ الأُمُّ: يَا زَيْنَبُ، أَشْعِلِي المَوْقِدَ مِنْ فَضْلِكِ.", "qālati l-ummu: yā zaynabu, ashʿilī l-mawqida min faḍlik.", "The mother said: Zaynab, light the stove, please.", "أَشْعِلِي"),
+      board(17, "أُرِيدُ إِشْعَالَ المَوْقِدِ.", "urīdu ishʿāla l-mawqid.", "I want to light the stove.", "إِشْعَالَ"),
+      board(17, "لِلْمَوْقِدِ خَمْسُ شُعْلَاتٍ.", "lil-mawqidi khamsu shuʿlāt.", "The stove has five burners.", "شُعْلَاتٍ"),
+    ],
+    usageNote:
+      "Form IV, on the pattern أَفْعَلَ: the present starts with ḍamma (يُشْعِلُ) and the command keeps the أَ (أَشْعِلْ, to a woman أَشْعِلِي). The opposite, أَطْفَأَ, is to put out a fire or switch off a light.",
+  },
+  {
+    id: "wadaa",
+    root: "و-ض-ع",
+    meaning: "to put",
+    pattern: "Form I · starts with و",
+    levelTwoOrder: 27,
+    levelTwoLesson: 17,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "وَضَعَ", transliteration: "waḍaʿa", english: "he put" },
+      present: { arabic: "يَضَعُ", transliteration: "yaḍaʿu", english: "he puts" },
+      command: { arabic: "ضَعْ", transliteration: "ḍaʿ", english: "put!" },
+      masdar: { arabic: "وَضْع", transliteration: "waḍʿ", english: "putting, placing" },
+    },
+    relatedForms: [
+      { label: "Passive participle", arabic: "مَوْضُوعَة", transliteration: "mawḍūʿah", english: "placed, set out (f.)" },
+    ],
+    examples: [
+      board(17, "وَضَعَ أَحْمَدُ الكِتَابَ فَوْقَ المَكْتَبِ.", "waḍaʿa aḥmadu l-kitāba fawqa l-maktab.", "Ahmad put the book on the desk.", "وَضَعَ"),
+      board(17, "تَضَعُ فَاطِمَةُ الأَطْبَاقَ وَالأَكْوَابَ عَلَى المَائِدَةِ.", "taḍaʿu fāṭimatu l-aṭbāqa wal-akwāba ʿalā l-māʾidah.", "Fatimah puts the plates and cups on the table.", "تَضَعُ"),
+      board(17, "يَا زَيْنَبُ، مِنْ فَضْلِكِ ضَعِي المَلَاعِقَ وَالسَّكَاكِينَ عَلَى المَائِدَةِ.", "yā zaynabu, min faḍliki ḍaʿī l-malāʿiqa was-sakākīna ʿalā l-māʾidah.", "Zaynab, please put the spoons and knives on the table.", "ضَعِي"),
+      board(17, "أُرِيدُ وَضْعَ الكُتُبِ فِي المَكْتَبَةِ.", "urīdu waḍʿa l-kutubi fī l-maktabah.", "I want to put the books in the bookcase.", "وَضْعَ"),
+      {
+        kind: "quran",
+        reference: "Qur’an 88:14 · on the lesson 17 board",
+        arabic: "وَأَكْوَابٌ مَوْضُوعَةٌ",
+        transliteration: "wa-akwābun mawḍūʿah",
+        english: "and cups set out (in Paradise)",
+        focusArabic: "مَوْضُوعَةٌ",
+        url: "https://quran.com/88/14",
+        note: "Al-Ghāshiyah, describing Paradise; the teacher wrote it on the board for مَوْضُوعَة.",
+      },
+    ],
+    usageNote:
+      "The first root letter و drops in the present (يَضَعُ) and in the command, which is just ضَعْ (to a woman ضَعِي). It comes back in the verbal noun وَضْع and in مَوْضُوعَة, “placed”.",
+  },
+  {
+    id: "ghasala",
+    root: "غ-س-ل",
+    meaning: "to wash",
+    pattern: "Form I",
+    levelTwoOrder: 28,
+    levelTwoLesson: 17,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "غَسَلَ", transliteration: "ghasala", english: "he washed" },
+      present: { arabic: "يَغْسِلُ", transliteration: "yaghsilu", english: "he washes" },
+      command: { arabic: "اِغْسِلْ", transliteration: "ighsil", english: "wash!" },
+      masdar: { arabic: "غَسْل", transliteration: "ghasl", english: "washing" },
+    },
+    relatedForms: [
+      { label: "Related noun", arabic: "غُسْل", transliteration: "ghusl", english: "ghusl, washing the whole body" },
+      { label: "Related word", arabic: "غَسَّالَة", transliteration: "ghassālah", english: "washing machine" },
+    ],
+    examples: [
+      board(17, "غَسَلَتْ فَاطِمَةُ المَلَابِسَ.", "ghasalat fāṭimatu l-malābis.", "Fatimah washed the clothes.", "غَسَلَتْ"),
+      board(17, "تَغْسِلُ زَيْنَبُ الأَطْبَاقَ فِي المَطْبَخِ.", "taghsilu zaynabu l-aṭbāqa fī l-maṭbakh.", "Zaynab washes the plates in the kitchen.", "تَغْسِلُ"),
+      board(17, "اِغْسِلْ يَدَيْكَ قَبْلَ الطَّعَامِ وَبَعْدَهُ.", "ighsil yadayka qabla ṭ-ṭaʿāmi wa-baʿdah.", "Wash your hands before and after eating.", "اِغْسِلْ"),
+      board(17, "غُسْلُ الجِسْمِ بِالمَاءِ يَوْمَ الجُمُعَةِ سُنَّةٌ.", "ghuslu l-jismi bil-māʾi yawma l-jumuʿati sunnah.", "Washing the whole body with water on Friday is a sunnah.", "غُسْلُ"),
+      board(17, "غَسَّالَةُ المَلَابِسِ فِي الحَمَّامِ، وَغَسَّالَةُ الأَطْبَاقِ فِي المَطْبَخِ.", "ghassālatu l-malābisi fī l-ḥammām, wa-ghassālatu l-aṭbāqi fī l-maṭbakh.", "The washing machine is in the bathroom, and the dishwasher is in the kitchen.", "غَسَّالَةُ"),
+    ],
+    usageNote:
+      "The board gives two verbal nouns: غَسْل is washing in general, and غُسْل is the ritual washing of the whole body, as in غُسْلُ الجُمُعَةِ. غَسَّالَة, “a thing that washes a lot”, is a washing machine: غَسَّالَةُ المَلَابِسِ for clothes, غَسَّالَةُ الأَطْبَاقِ for dishes.",
+  },
+  {
+    id: "istayqaza",
+    root: "ي-ق-ظ",
+    meaning: "to wake up",
+    pattern: "Form X",
+    levelTwoOrder: 29,
+    levelTwoLesson: 17,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "اِسْتَيْقَظَ", transliteration: "istayqaẓa", english: "he woke up" },
+      present: { arabic: "يَسْتَيْقِظُ", transliteration: "yastayqiẓu", english: "he wakes up" },
+      command: { arabic: "اِسْتَيْقِظْ", transliteration: "istayqiẓ", english: "wake up!" },
+      masdar: { arabic: "اِسْتِيقَاظ", transliteration: "istīqāẓ", english: "waking up" },
+    },
+    relatedForms: [
+      { label: "Active participle", arabic: "مُسْتَيْقِظ", transliteration: "mustayqiẓ", english: "awake" },
+    ],
+    opposite: { arabic: "نَائِم", transliteration: "nāʾim", english: "asleep" },
+    examples: [
+      board(17, "اِسْتَيْقَظَ خَالِدٌ مِنَ النَّوْمِ السَّاعَةَ السَّادِسَةَ صَبَاحًا.", "istayqaẓa khālidun mina n-nawmi s-sāʿata s-sādisata ṣabāḥā.", "Khalid woke up at six o’clock in the morning.", "اِسْتَيْقَظَ"),
+      board(17, "يَسْتَيْقِظُ أَحْمَدُ مِنَ النَّوْمِ فَجْرًا.", "yastayqiẓu aḥmadu mina n-nawmi fajrā.", "Ahmad wakes up at dawn.", "يَسْتَيْقِظُ"),
+      board(17, "يَا أَحْمَدُ، اسْتَيْقِظْ.", "yā aḥmadu, stayqiẓ.", "Ahmad, wake up!", "اسْتَيْقِظْ"),
+      board(17, "أُرِيدُ الاِسْتِيقَاظَ فَجْرًا.", "urīdu l-istīqāẓa fajrā.", "I want to wake up at dawn.", "الاِسْتِيقَاظَ"),
+      board(17, "أَنَا مُسْتَيْقِظٌ مِنَ الصَّبَاحِ.", "anā mustayqiẓun mina ṣ-ṣabāḥ.", "I have been awake since the morning.", "مُسْتَيْقِظٌ"),
+    ],
+    usageNote:
+      "Form X, on the pattern اِسْتَفْعَلَ, like اِسْتَقْبَلَ. In the verbal noun the root’s ي becomes a long ī: اِسْتِيقَاظ. The board gives نَائِم (asleep) as the opposite of مُسْتَيْقِظ (awake).",
+  },
+  {
+    id: "rattaba",
+    root: "ر-ت-ب",
+    meaning: "to tidy, arrange",
+    pattern: "Form II",
+    levelTwoOrder: 30,
+    levelTwoLesson: 17,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "رَتَّبَ", transliteration: "rattaba", english: "he tidied, arranged" },
+      present: { arabic: "يُرَتِّبُ", transliteration: "yurattibu", english: "he tidies, arranges" },
+      command: { arabic: "رَتِّبْ", transliteration: "rattib", english: "tidy! arrange!" },
+      masdar: { arabic: "تَرْتِيب", transliteration: "tartīb", english: "tidying, arranging; order" },
+    },
+    relatedForms: [
+      { label: "Passive participle", arabic: "مُرَتَّب", transliteration: "murattab", english: "tidy, in order" },
+    ],
+    examples: [
+      board(17, "رَتَّبَتْ زَيْنَبُ غُرْفَةَ النَّوْمِ.", "rattabat zaynabu ghurfata n-nawm.", "Zaynab tidied the bedroom.", "رَتَّبَتْ"),
+      board(17, "يُرَتِّبُ خَالِدٌ الكُتُبَ، يَضَعُ الكِتَابَ عَلَى الرَّفِّ فِي مَكَانِهِ.", "yurattibu khālidun al-kutub, yaḍaʿu l-kitāba ʿalā r-raffi fī makānih.", "Khalid arranges the books: he puts each book on the shelf in its place.", "يُرَتِّبُ"),
+      board(17, "يَا فَاطِمَةُ، مِنْ فَضْلِكِ رَتِّبِي حُجْرَةَ الجُلُوسِ.", "yā fāṭimatu, min faḍliki rattibī ḥujrata l-julūs.", "Fatimah, please tidy the sitting room.", "رَتِّبِي"),
+      board(17, "أُرِيدُ تَرْتِيبَ مَلَابِسِي فِي خِزَانَةِ المَلَابِسِ.", "urīdu tartība malābisī fī khizānati l-malābis.", "I want to arrange my clothes in the wardrobe.", "تَرْتِيبَ"),
+      board(17, "القُرْآنُ الكَرِيمُ كِتَابٌ مُرَتَّبُ السُّوَرِ وَالآيَاتِ.", "al-qurʾānu l-karīmu kitābun murattabu s-suwari wal-āyāt.", "The Noble Qur’an is a book whose surahs and verses are in order.", "مُرَتَّبُ"),
+    ],
+    usageNote:
+      "Form II: the middle root letter is doubled (رَتَّبَ), the present starts with ḍamma (يُرَتِّبُ) and the verbal noun is on the pattern تَفْعِيل: تَرْتِيب. مُرَتَّب, “put in order”, is the passive participle.",
+  },
+  {
+    id: "allaqa",
+    root: "ع-ل-ق",
+    meaning: "to hang (up)",
+    pattern: "Form II",
+    levelTwoOrder: 31,
+    levelTwoLesson: 17,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "عَلَّقَ", transliteration: "ʿallaqa", english: "he hung (up)" },
+      present: { arabic: "يُعَلِّقُ", transliteration: "yuʿalliqu", english: "he hangs (up)" },
+      command: { arabic: "عَلِّقْ", transliteration: "ʿalliq", english: "hang (it) up!" },
+      masdar: { arabic: "تَعْلِيق", transliteration: "taʿlīq", english: "hanging (up)" },
+    },
+    relatedForms: [
+      { label: "Passive participle", arabic: "مُعَلَّق", transliteration: "muʿallaq", english: "hanging, hung up" },
+    ],
+    examples: [
+      board(17, "عَلَّقَتْ زَيْنَبُ المَلَابِسَ عَلَى الشَّمَّاعَةِ.", "ʿallaqat zaynabu l-malābisa ʿalā sh-shammāʿah.", "Zaynab hung the clothes on the hanger.", "عَلَّقَتْ"),
+      board(17, "يُعَلِّقُ أَحْمَدُ اللَّوْحَةَ عَلَى الحَائِطِ.", "yuʿalliqu aḥmadu l-lawḥata ʿalā l-ḥāʾiṭ.", "Ahmad hangs the picture on the wall.", "يُعَلِّقُ"),
+      board(17, "يَا خَالِدُ، مِنْ فَضْلِكَ عَلِّقِ السَّاعَةَ عَلَى الحَائِطِ.", "yā khālidu, min faḍlika ʿalliqi s-sāʿata ʿalā l-ḥāʾiṭ.", "Khalid, please hang the clock on the wall.", "عَلِّقِ"),
+      board(17, "أُرِيدُ تَعْلِيقَ الثُّرَيَّا فِي السَّقْفِ.", "urīdu taʿlīqa th-thurayyā fī s-saqf.", "I want to hang the chandelier from the ceiling.", "تَعْلِيقَ"),
+      board(17, "الثُّرَيَّاتُ الكَبِيرَةُ مُعَلَّقَةٌ فِي سَقْفِ المَسْجِدِ.", "ath-thurayyātu l-kabīratu muʿallaqatun fī saqfi l-masjid.", "The big chandeliers hang from the ceiling of the mosque.", "مُعَلَّقَةٌ"),
+    ],
+    usageNote:
+      "Form II, like رَتَّبَ: يُعَلِّقُ in the present, تَعْلِيق as the verbal noun and مُعَلَّق, “hung up”, as the passive participle. Before ال the command’s last letter takes a kasra to join: عَلِّقِ السَّاعَةَ.",
+  },
+  {
+    id: "nazzafa",
+    root: "ن-ظ-ف",
+    meaning: "to clean",
+    pattern: "Form II",
+    levelTwoOrder: 32,
+    levelTwoLesson: 17,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "نَظَّفَ", transliteration: "naẓẓafa", english: "he cleaned" },
+      present: { arabic: "يُنَظِّفُ", transliteration: "yunaẓẓifu", english: "he cleans" },
+      command: { arabic: "نَظِّفْ", transliteration: "naẓẓif", english: "clean!" },
+      masdar: { arabic: "تَنْظِيف", transliteration: "tanẓīf", english: "cleaning" },
+    },
+    relatedForms: [
+      { label: "Related noun", arabic: "نَظَافَة", transliteration: "naẓāfah", english: "cleanliness" },
+      { label: "Related word", arabic: "نَظِيف", transliteration: "naẓīf", english: "clean" },
+      { label: "Active participle", arabic: "مُنَظِّف", transliteration: "munaẓẓif", english: "cleaner, cleaning product" },
+    ],
+    examples: [
+      board(17, "نَظَّفَتْ هِنْدُ المَلَابِسَ بِالمَاءِ.", "naẓẓafat hindu l-malābisa bil-māʾ.", "Hind cleaned the clothes with water.", "نَظَّفَتْ"),
+      board(17, "تُنَظِّفُ فَاطِمَةُ حُجْرَتَهَا بِالمِكْنَسَةِ.", "tunaẓẓifu fāṭimatu ḥujratahā bil-miknasah.", "Fatimah cleans her room with the broom.", "تُنَظِّفُ"),
+      board(17, "يَا خَالِدُ، نَظِّفْ يَدَيْكَ بِالمَاءِ وَالصَّابُونِ.", "yā khālidu, naẓẓif yadayka bil-māʾi waṣ-ṣābūn.", "Khalid, clean your hands with water and soap.", "نَظِّفْ"),
+      board(17, "النَّظَافَةُ مِنَ الإِيمَانِ.", "an-naẓāfatu mina l-īmān.", "Cleanliness is part of faith.", "النَّظَافَةُ"),
+      board(17, "مَعْجُونُ الأَسْنَانِ وَالصَّابُونُ مِنَ المُنَظِّفَاتِ.", "maʿjūnu l-asnāni waṣ-ṣābūnu mina l-munaẓẓifāt.", "Toothpaste and soap are cleaning products.", "المُنَظِّفَاتِ"),
+      board(17, "حُجْرَةُ فَاطِمَةَ نَظِيفَةٌ.", "ḥujratu fāṭimata naẓīfah.", "Fatimah’s room is clean.", "نَظِيفَةٌ"),
+    ],
+    usageNote:
+      "Form II, like رَتَّبَ and عَلَّقَ. One root gives نَظَافَة (cleanliness), نَظِيف (clean) and مُنَظِّف (a cleaner; plural مُنَظِّفَات, cleaning products). النَّظَافَةُ مِنَ الإِيمَانِ is a well-known saying rather than a hadith in these words; the authentic hadith is الطُّهُورُ شَطْرُ الإِيمَانِ, “purification is half of faith” (Muslim 223).",
+  },
+  {
+    id: "istahamma",
+    root: "ح-م-م",
+    meaning: "to bathe, shower",
+    pattern: "Form X · doubled",
+    levelTwoOrder: 33,
+    levelTwoLesson: 18,
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "اِسْتَحَمَّ", transliteration: "istaḥamma", english: "he bathed, showered" },
+      present: { arabic: "يَسْتَحِمُّ", transliteration: "yastaḥimmu", english: "he bathes, showers" },
+      command: { arabic: "اِسْتَحِمَّ", transliteration: "istaḥimma", english: "bathe! take a shower!" },
+      masdar: { arabic: "اِسْتِحْمَام", transliteration: "istiḥmām", english: "bathing, showering" },
+    },
+    relatedForms: [
+      { label: "Command, other form", arabic: "اِسْتَحْمِمْ", transliteration: "istaḥmim", english: "bathe! (the two م kept apart)" },
+    ],
+    examples: [
+      board(18, "اِسْتَحَمَّ عُمَرُ فِي الحَمَّامِ بِالصَّابُونِ وَالمَاءِ.", "istaḥamma ʿumaru fī l-ḥammāmi biṣ-ṣābūni wal-māʾ.", "ʿUmar bathed in the bathroom with soap and water.", "اِسْتَحَمَّ"),
+      board(18, "يَسْتَحِمُّ خَالِدٌ بِمَاءِ زَمْزَمَ فِي مَكَّةَ.", "yastaḥimmu khālidun bi-māʾi zamzama fī makkah.", "Khalid bathes with Zamzam water in Makkah.", "يَسْتَحِمُّ"),
+      board(18, "يَا مُسْلِمُ، اسْتَحِمَّ لِصَلَاةِ الجُمُعَةِ.", "yā muslimu, staḥimma li-ṣalāti l-jumuʿah.", "O Muslim, bathe for the Friday prayer.", "اسْتَحِمَّ"),
+      board(18, "أُرِيدُ الاِسْتِحْمَامَ فِي نَهْرِ النِّيلِ.", "urīdu l-istiḥmāma fī nahri n-nīl.", "I want to bathe in the River Nile.", "الاِسْتِحْمَامَ"),
+    ],
+    usageNote:
+      "Form X from the doubled root ح-م-م (the same root as حَمَّام). The two م merge with a shadda in the past and present (اِسْتَحَمَّ، يَسْتَحِمُّ). In the command they either stay merged, اِسْتَحِمَّ, or come apart, اِسْتَحْمِمْ; the board’s اِسْتَحِمْ, without the shadda, is a slip. The verbal noun keeps them apart too: اِسْتِحْمَام.",
+  },
+  {
+    id: "saida",
+    root: "ص-ع-د",
+    meaning: "to go up, climb",
+    pattern: "Form I",
+    levelTwoOrder: 34,
+    levelTwoLesson: 18,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "صَعِدَ", transliteration: "ṣaʿida", english: "he went up, climbed" },
+      present: { arabic: "يَصْعَدُ", transliteration: "yaṣʿadu", english: "he goes up, climbs" },
+      command: { arabic: "اِصْعَدْ", transliteration: "iṣʿad", english: "go up! climb!" },
+      masdar: { arabic: "صُعُود", transliteration: "ṣuʿūd", english: "going up, climbing" },
+    },
+    relatedForms: [
+      { label: "Related noun", arabic: "مِصْعَد", transliteration: "miṣʿad", english: "lift, elevator" },
+    ],
+    opposite: { arabic: "نَزَلَ", transliteration: "nazala", english: "he went down, came down" },
+    examples: [
+      board(18, "صَعِدَ أَحْمَدُ السُّلَّمَ.", "ṣaʿida aḥmadu s-sullam.", "Ahmad went up the stairs.", "صَعِدَ"),
+      board(18, "يَصْعَدُ الحَاجُّ جَبَلَ عَرَفَاتٍ بِمَكَّةَ.", "yaṣʿadu l-ḥājju jabala ʿarafātin bi-makkah.", "The pilgrim climbs Mount ʿArafāt near Makkah.", "يَصْعَدُ"),
+      board(18, "يَا خَالِدُ، تَفَضَّلْ اصْعَدِ السُّلَّمَ.", "yā khālidu, tafaḍḍal iṣʿadi s-sullam.", "Khalid, please go up the stairs.", "اصْعَدِ"),
+      board(18, "أُرِيدُ الصُّعُودَ إِلَى الطَّابِقِ العَاشِرِ.", "urīdu ṣ-ṣuʿūda ilā ṭ-ṭābiqi l-ʿāshir.", "I want to go up to the tenth floor.", "الصُّعُودَ"),
+    ],
+    usageNote:
+      "Past with kasra, present with fatḥa: صَعِدَ، يَصْعَدُ, so the command is اِصْعَدْ. مِصْعَد, “a thing for going up”, is a lift. The opposite is نَزَلَ، يَنْزِلُ, to go down.",
+  },
+  {
+    id: "farasha",
+    root: "ف-ر-ش",
+    meaning: "to spread out, lay down",
+    pattern: "Form I",
+    levelTwoOrder: 35,
+    levelTwoLesson: 18,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "فَرَشَ", transliteration: "farasha", english: "he spread out" },
+      present: { arabic: "يَفْرِشُ", transliteration: "yafrishu", english: "he spreads out" },
+      command: { arabic: "اِفْرِشْ", transliteration: "ifrish", english: "spread (it) out!" },
+      masdar: { arabic: "فَرْش", transliteration: "farsh", english: "spreading out" },
+    },
+    relatedForms: [
+      { label: "Related noun", arabic: "فِرَاش", transliteration: "firāsh", english: "bed, bedding" },
+      { label: "Plural", arabic: "فُرُش", transliteration: "furush", english: "beds, couches (plural of فِرَاش)" },
+      { label: "Passive participle", arabic: "مَفْرُوش", transliteration: "mafrūsh", english: "spread out; furnished" },
+      { label: "Plural", arabic: "مَفْرُوشَات", transliteration: "mafrūshāt", english: "furnishings, furniture" },
+    ],
+    examples: [
+      board(18, "فَرَشَتْ زَيْنَبُ سَجَّادَةَ غُرْفَةِ الجُلُوسِ.", "farashat zaynabu sajjādata ghurfati l-julūs.", "Zaynab spread out the sitting-room rug.", "فَرَشَتْ"),
+      board(18, "تَفْرِشُ فَاطِمَةُ السَّرِيرَ.", "tafrishu fāṭimatu s-sarīr.", "Fatimah spreads the bedding on the bed.", "تَفْرِشُ"),
+      board(18, "يَا هِنْدُ، مِنْ فَضْلِكِ افْرِشِي السَّجَّادَةَ لِلصَّلَاةِ.", "yā hindu, min faḍliki frishī s-sajjādata liṣ-ṣalāh.", "Hind, please spread out the prayer mat.", "افْرِشِي"),
+      board(18, "نَامَ أَحْمَدُ فِي فِرَاشِهِ.", "nāma aḥmadu fī firāshih.", "Ahmad slept in his bed.", "فِرَاشِهِ"),
+      board(18, "يَجْلِسُ المُسْلِمُونَ فِي الجَنَّةِ عَلَى فُرُشٍ مَرْفُوعَةٍ.", "yajlisu l-muslimūna fī l-jannati ʿalā furushin marfūʿah.", "In Paradise the Muslims sit on raised couches.", "فُرُشٍ"),
+      {
+        kind: "quran",
+        reference: "Qur’an 56:34 · on the lesson 18 board",
+        arabic: "وَفُرُشٍ مَرْفُوعَةٍ",
+        transliteration: "wa-furushin marfūʿah",
+        english: "and raised couches",
+        focusArabic: "فُرُشٍ",
+        url: "https://quran.com/56/34",
+        note: "Al-Wāqiʿah, describing Paradise; the source of the board sentence above.",
+      },
+    ],
+    usageNote:
+      "The board gives two plurals: فُرُش is the plural of فِرَاش (a bed or couch), and مَفْرُوشَات, from the passive participle مَفْرُوش, means furnishings. To a woman the command is اِفْرِشِي.",
+  },
+  {
+    id: "nashara",
+    root: "ن-ش-ر",
+    meaning: "to spread out, hang out (washing)",
+    pattern: "Form I",
+    levelTwoOrder: 36,
+    levelTwoLesson: 18,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "نَشَرَ", transliteration: "nashara", english: "he spread out, hung out" },
+      present: { arabic: "يَنْشُرُ", transliteration: "yanshuru", english: "he spreads out, hangs out" },
+      command: { arabic: "اُنْشُرْ", transliteration: "unshur", english: "hang (it) out! spread (it)!" },
+      masdar: { arabic: "نَشْر", transliteration: "nashr", english: "spreading; publishing" },
+    },
+    relatedForms: [
+      { label: "Active participle", arabic: "نَاشِر", transliteration: "nāshir", english: "publisher" },
+    ],
+    examples: [
+      board(18, "نَشَرَتْ زَيْنَبُ المَلَابِسَ عَلَى حَبْلِ الشُّرْفَةِ.", "nasharat zaynabu l-malābisa ʿalā ḥabli sh-shurfah.", "Zaynab hung the washing on the balcony line.", "نَشَرَتْ"),
+      board(18, "تَنْشُرُ الأُمُّ المَلَابِسَ فِي الصَّبَاحِ.", "tanshuru l-ummu l-malābisa fī ṣ-ṣabāḥ.", "The mother hangs out the washing in the morning.", "تَنْشُرُ"),
+      board(18, "يَا فَاطِمَةُ، انْشُرِي المَلَابِسَ.", "yā fāṭimatu, nshurī l-malābis.", "Fatimah, hang out the washing.", "انْشُرِي"),
+      board(18, "أُرِيدُ نَشْرَ المَلَابِسِ فِي الشَّمْسِ.", "urīdu nashra l-malābisi fī sh-shams.", "I want to hang the washing out in the sun.", "نَشْرَ"),
+    ],
+    usageNote:
+      "The present has ḍamma (يَنْشُرُ), so the command starts with اُ: اُنْشُرْ, and to a woman اُنْشُرِي. Spreading something out for everyone also gives the meaning “to publish”, so نَاشِر is a publisher.",
+  },
+  {
+    id: "jahhaza",
+    root: "ج-ه-ز",
+    meaning: "to prepare, get ready",
+    pattern: "Form II",
+    levelTwoOrder: 37,
+    levelTwoLesson: 18,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "جَهَّزَ", transliteration: "jahhaza", english: "he prepared" },
+      present: { arabic: "يُجَهِّزُ", transliteration: "yujahhizu", english: "he prepares" },
+      command: { arabic: "جَهِّزْ", transliteration: "jahhiz", english: "prepare! get (it) ready!" },
+      masdar: { arabic: "تَجْهِيز", transliteration: "tajhīz", english: "preparing, getting ready" },
+    },
+    relatedForms: [
+      { label: "Plural", arabic: "تَجْهِيزَات", transliteration: "tajhīzāt", english: "preparations; equipment" },
+    ],
+    examples: [
+      board(18, "جَهَّزَتْ فَاطِمَةُ المَائِدَةَ.", "jahhazat fāṭimatu l-māʾidah.", "Fatimah set the table.", "جَهَّزَتْ"),
+      board(18, "تُجَهِّزُ المَدْرَسَةُ الرَّحْمَانِيَّةُ الفُصُولَ وَالكُتُبَ لِلطُّلَّابِ.", "tujahhizu l-madrasatu r-raḥmāniyyatu l-fuṣūla wal-kutuba liṭ-ṭullāb.", "The Rahmaniyyah school gets the classes and books ready for the students.", "تُجَهِّزُ"),
+      board(18, "يَا زَيْنَبُ، مِنْ فَضْلِكِ جَهِّزِي السَّرِيرَ لِلنَّوْمِ.", "yā zaynabu, min faḍliki jahhizī s-sarīra lin-nawm.", "Zaynab, please get the bed ready for sleeping.", "جَهِّزِي"),
+      board(18, "أُرِيدُ تَجْهِيزَ أَدَوَاتِ الدِّرَاسَةِ.", "urīdu tajhīza adawāti d-dirāsah.", "I want to get my study things ready.", "تَجْهِيزَ"),
+    ],
+    usageNote:
+      "Form II, like رَتَّبَ and نَظَّفَ: يُجَهِّزُ, جَهِّزْ (to a woman جَهِّزِي) and the verbal noun تَجْهِيز, whose plural تَجْهِيزَات means preparations or equipment. جَهَّزَ المَائِدَةَ is to set the table.",
   },
 ];
 

@@ -67,6 +67,36 @@ describe("verb families", () => {
     expect(byId("istaqbala")?.relatedForms?.map((form) => form.arabic)).toContain("مُسْتَقْبَل");
   });
 
+  test("adds the Lesson 17 and 18 families in board order, with the corrected forms", () => {
+    const byLesson = (lesson: number) =>
+      VERB_FAMILIES.filter((family) => family.levelTwoLesson === lesson).map((family) => family.id);
+    expect(byLesson(17)).toEqual(["tabakha", "ashala", "wadaa", "ghasala", "istayqaza", "rattaba", "allaqa", "nazzafa"]);
+    expect(byLesson(18)).toEqual(["istahamma", "saida", "farasha", "nashara", "jahhaza"]);
+    expect(VERB_FAMILIES.filter((family) => family.levelTwoOrder !== undefined).slice(24).map((family) => family.levelTwoLesson)).toEqual([
+      17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18,
+    ]);
+    const byId = (id: string) => VERB_FAMILIES.find((family) => family.id === id);
+    for (const id of [...byLesson(17), ...byLesson(18)]) {
+      const family = byId(id)!;
+      expect(family.pattern, id).toBeTruthy();
+      expect(family.examples.length, id).toBeGreaterThanOrEqual(4);
+      for (const example of family.examples.filter((entry) => entry.kind === "class")) {
+        expect(example.reference, id).toContain(`lesson ${family.levelTwoLesson}`);
+      }
+    }
+    // The board wrote the command without its shadda; both correct forms are kept.
+    expect(byId("istahamma")?.forms.command.arabic).toBe("اِسْتَحِمَّ");
+    expect(byId("istahamma")?.relatedForms?.map((form) => form.arabic)).toContain("اِسْتَحْمِمْ");
+    expect(byId("wadaa")?.forms.command.arabic).toBe("ضَعْ");
+    expect(byId("tabakha")?.forms.command.arabic).toBe("اُطْبُخْ");
+    expect(byId("ashala")?.opposite?.arabic).toBe("أَطْفَأَ");
+    expect(byId("saida")?.opposite?.arabic).toBe("نَزَلَ");
+    expect(byId("istayqaza")?.opposite?.arabic).toBe("نَائِم");
+    expect(byId("farasha")?.relatedForms?.map((form) => form.arabic)).toEqual(["فِرَاش", "فُرُش", "مَفْرُوش", "مَفْرُوشَات"]);
+    expect(byId("ghasala")?.relatedForms?.map((form) => form.arabic)).toEqual(["غُسْل", "غَسَّالَة"]);
+    expect(byId("nazzafa")?.relatedForms?.map((form) => form.arabic)).toEqual(["نَظَافَة", "نَظِيف", "مُنَظِّف"]);
+  });
+
   test("places the five Level 2 class-note families first and preserves related forms", () => {
     const levelTwoFamilies = VERB_FAMILIES.slice(0, 5);
     expect(levelTwoFamilies.map((family) => family.id)).toEqual([
