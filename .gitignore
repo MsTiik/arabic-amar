@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Local-only docx fixture (large; downloaded from Google Doc on demand)
 /tests/fixtures/*.docx
+
+# local listening review page (npm run audio:review-page)
+/audio-review.html

@@ -135,7 +135,7 @@ export function Topbar() {
               <SyncChip status={sync.status} signedIn={Boolean(sync.user)} />
             ) : null}
             <DailyGoalChip seen={seen} goal={goal} ratio={goalRatio} />
-            <FeedbackToggle className="hidden !bg-transparent !shadow-none hover:!bg-card/70 sm:inline-flex" />
+            <FeedbackToggle className="!bg-transparent !shadow-none hover:!bg-card/70" />
             <ThemeToggle className="!bg-transparent !shadow-none hover:!bg-card/70" />
           </div>
           <AboutNavLink pathname={pathname} />

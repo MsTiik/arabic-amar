@@ -4,7 +4,8 @@ import { useSyncExternalStore } from "react";
 
 export const FEEDBACK_STORAGE_KEY = "arabic-amar:feedback:v1";
 
-/** Whether answer sounds + haptics are enabled. Default on. */
+/** Whether answer chimes + haptics are enabled. Default on, independent of
+ *  word pronunciation (see autoplay.ts). */
 export type FeedbackPreference = "on" | "off";
 
 function isPreference(v: unknown): v is FeedbackPreference {
@@ -106,7 +107,7 @@ export function haptic(kind: HapticKind): void {
 /* Sound effects (synthesised — no audio assets needed)                */
 /* ------------------------------------------------------------------ */
 
-export type SoundKind = "correct" | "wrong" | "match" | "combo" | "complete";
+export type SoundKind = "correct" | "wrong" | "match" | "complete";
 
 let ctx: AudioContext | null = null;
 
@@ -191,12 +192,6 @@ const SOUNDS: Record<SoundKind, Note[]> = {
   ],
   // Tiny click for a successful pair match mid-question.
   match: [{ freq: 990, at: 0, duration: 0.1, type: "triangle", gain: 0.08 }],
-  // Rising arpeggio when a combo milestone is hit.
-  combo: [
-    { freq: 587, at: 0, duration: 0.12, type: "triangle" },
-    { freq: 740, at: 0.09, duration: 0.12, type: "triangle" },
-    { freq: 880, at: 0.18, duration: 0.2, type: "triangle" },
-  ],
   // Short fanfare for finishing a deck.
   complete: [
     { freq: 523, at: 0, duration: 0.16, type: "triangle" },
@@ -221,9 +216,9 @@ export function answerFeedback(correct: boolean): void {
   haptic(correct ? "correct" : "wrong");
 }
 
-/** Sound + haptic for hitting a combo milestone (e.g. 5 in a row). */
+/** A combo milestone (e.g. 5 in a row) gets a light buzz only: the answer
+ *  chime has just played, and stacking a fanfare on it feels like a game. */
 export function comboFeedback(): void {
-  playSound("combo");
   haptic("combo");
 }
 

@@ -5,7 +5,6 @@ import { ArrowLeft, Check, Flame, RotateCcw, Trophy, X } from "lucide-react";
 
 import { ArabicText } from "@/components/arabic-text";
 import { AutoplayToggle } from "@/components/autoplay-toggle";
-import { FeedbackToggle } from "@/components/feedback-toggle";
 import { Prose } from "@/components/prose";
 import { SpeakerButton } from "@/components/speaker-button";
 import { TranslitReveal } from "@/components/translit-reveal";
@@ -15,8 +14,9 @@ import {
   prefetchWordAudio,
   releasePrefetchedAudio,
 } from "@/lib/audio-prefetch";
-import { autoplayWord } from "@/lib/autoplay";
+import { autoplayWord, stopAutoplay } from "@/lib/autoplay";
 import { getSiteContent } from "@/lib/content";
+import { unlockWordPlayer } from "@/lib/word-player";
 import { summarizeMastery, useProgress } from "@/lib/progress";
 import {
   answerFeedback,
@@ -73,12 +73,22 @@ function ExerciseRunnerInner({ deck, onExit, onAttempt }: Omit<Props, "masteryWo
   // playback is instant instead of waiting on a network fetch.
   useEffect(() => {
     if (!hasQuestions) return;
-    window.addEventListener("pointerdown", unlockAudio, { passive: true });
-    return () => window.removeEventListener("pointerdown", unlockAudio);
+    const unlock = () => {
+      unlockAudio();
+      unlockWordPlayer();
+    };
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+      stopAutoplay();
+    };
   }, [hasQuestions]);
   useEffect(() => {
     prefetchWordAudio(
       deck.questions.flatMap((q) => [
+        q.audioArabic,
         q.promptArabic,
         ...(q.options?.map((o) => o.text) ?? []),
         ...(q.pairs?.flatMap((p) => [p.leftText, p.rightText]) ?? []),
@@ -110,6 +120,10 @@ function ExerciseRunnerInner({ deck, onExit, onAttempt }: Omit<Props, "masteryWo
   const [combo, setCombo] = useState(0);
   const [bestCombo, setBestCombo] = useState(0);
   const [done, setDone] = useState(false);
+
+  // A word read out on this question (e.g. on a flashcard flip) must never
+  // carry over into the next one.
+  useEffect(() => stopAutoplay, [index]);
 
   const question = deck.questions[index];
   const total = deck.questions.length;
@@ -228,7 +242,6 @@ function ExerciseRunnerInner({ deck, onExit, onAttempt }: Omit<Props, "masteryWo
           </span>
         ) : null}
         <AutoplayToggle className="shrink-0" />
-        <FeedbackToggle className="shrink-0" />
       </div>
 
       <div
@@ -432,6 +445,8 @@ function MasteryChip() {
   );
 }
 
+const ANSWER_WORD_DELAY_MS = 250;
+
 /**
  * Slide-up feedback bar shown after answering. The continue button is
  * auto-focused so Enter/Space advances to the next card.
@@ -458,8 +473,11 @@ function FeedbackBar({
   // the same frame as the press.
   useEffect(() => {
     continueRef.current?.focus();
-    // Delay slightly so the pronunciation doesn't overlap the answer chime.
-    autoplayWord(word, 450);
+    // Start as the answer chime fades (it lasts ~0.3s) so the word is
+    // clearly tied to this answer; it is cut off the moment the learner
+    // moves on, so it can never spill into the next question.
+    autoplayWord(word, ANSWER_WORD_DELAY_MS);
+    return stopAutoplay;
     // Autoplay should fire exactly once, when the bar first appears.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
