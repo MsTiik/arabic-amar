@@ -30,6 +30,7 @@ import {
   checkFillBlankAnswer,
   checkMatchPairsAnswer,
   checkOrderingAnswer,
+  speakerLabelFor,
 } from "@/lib/exercises";
 import {
   arabicDisplaySize,
@@ -709,7 +710,7 @@ function FlashcardView({
           {question.promptArabic && question.showAudio !== false ? (
             <SpeakerButton
               arabic={question.audioArabic ?? question.promptArabic}
-              label={question.prompt}
+              label={speakerLabelFor(question)}
               size="sm"
               showUnavailable
             />
@@ -775,7 +776,7 @@ function MultipleChoiceView({
               <div className="mt-2 flex justify-center">
                 <SpeakerButton
                   arabic={question.promptArabic}
-                  label={question.prompt}
+                  label={speakerLabelFor(question)}
                   size="sm"
                   showUnavailable
                 />
