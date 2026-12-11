@@ -54,6 +54,34 @@ function pronunciation(vocab: VocabEntry): string {
   return vocab.pronunciation ?? "";
 }
 
+/** Question kinds whose `promptHint` is NOT a transliteration of the Arabic
+ *  that plays (connecting-letters puts the English meaning there). */
+const HINT_IS_NOT_TRANSLIT = new Set<ExerciseKind>(["connecting-letters"]);
+
+/**
+ * The word a screen reader should name on a question's speaker button
+ * ("Play pronunciation of raʾs"). Never `question.prompt`: that is the
+ * instruction ("What does this word mean?"), not the word being played.
+ * Prefers the transliteration, which an English voice can read, and falls back
+ * to the Arabic that actually plays.
+ */
+export function speakerLabelFor(question: ExerciseQuestion): string {
+  const arabic = question.audioArabic ?? question.promptArabic ?? "";
+  const hint = question.promptHint?.trim();
+  if (hint && !HINT_IS_NOT_TRANSLIT.has(question.kind)) {
+    // A multi-form card's hint lists every form ("kataba · yaktubu"); name the
+    // one that plays when audioArabic picks a single form.
+    if (question.audioArabic && question.promptArabic?.includes(" · ")) {
+      const forms = question.promptArabic.split(" · ");
+      const hints = hint.split(" · ");
+      const i = forms.indexOf(question.audioArabic);
+      if (i >= 0 && hints.length === forms.length) return hints[i];
+    }
+    return hint;
+  }
+  return arabic;
+}
+
 export function makeFlashcardDeck(
   vocab: VocabEntry[],
   opts: { id: string; title: string; topicSlug?: string; lessonId?: string },
