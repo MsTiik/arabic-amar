@@ -74,9 +74,10 @@ describe("createContentQaReport", () => {
         vocab: [
           {
             id: "missing-english",
-            arabic: "قلم",
-            arabicFolded: "قلم",
-            pronunciation: "qalam",
+            // A made-up word, so it never gains a recording in the manifest.
+            arabic: "ززز",
+            arabicFolded: "ززز",
+            pronunciation: "zzz",
             english: "",
             category: "General",
             isExtra: false,
