@@ -4,7 +4,7 @@
       "id": "lesson-body-parts",
       "number": "1",
       "title": "Body Parts",
-      "titleArabic": "جسم للإنسان",
+      "titleArabic": "جِسْمُ الْإِنْسَانِ",
       "topicSlugs": [
         "body-parts"
       ],
@@ -46,7 +46,7 @@
       "id": "lesson-numbers",
       "number": "2",
       "title": "Numbers",
-      "titleArabic": "الرقم",
+      "titleArabic": "الْأَعْدَادُ",
       "topicSlugs": [
         "numbers"
       ],
@@ -104,7 +104,7 @@
       "id": "lesson-time",
       "number": "3",
       "title": "Time",
-      "titleArabic": "الساعة",
+      "titleArabic": "السَّاعَةُ",
       "topicSlugs": [
         "time"
       ],
@@ -145,7 +145,7 @@
       "id": "lesson-days-of-the-week",
       "number": "4",
       "title": "Days of the Week",
-      "titleArabic": "أَيَّامُ الأُسْبُوعِ",
+      "titleArabic": "أَيَّامُ الْأُسْبُوعِ",
       "topicSlugs": [
         "days-of-the-week"
       ],
@@ -172,7 +172,7 @@
       "id": "lesson-islamic-and-gregorian-months",
       "number": "5",
       "title": "Islamic and Gregorian Months",
-      "titleArabic": "الأَشْهُرُ الهِجْرِيَّةُ وَالمِيلَادِيَّةُ",
+      "titleArabic": "الْأَشْهُرُ الْهِجْرِيَّةُ وَالْمِيلَادِيَّةُ",
       "topicSlugs": [
         "islamic-and-gregorian-months"
       ],
@@ -213,7 +213,7 @@
       "id": "lesson-entities",
       "number": "6",
       "title": "Entities",
-      "titleArabic": "الكائنات",
+      "titleArabic": "الْكَائِنَاتُ",
       "topicSlugs": [
         "entities"
       ],
@@ -271,7 +271,7 @@
       "id": "lesson-getting-to-know-each-other",
       "number": "7-8",
       "title": "Getting to know each other",
-      "titleArabic": "التَّعارُف",
+      "titleArabic": "التَّعَارُفُ",
       "topicSlugs": [
         "getting-to-know-each-other"
       ],
@@ -455,7 +455,7 @@
       "id": "lesson-verbs-in-the-classroom",
       "number": "10",
       "title": "Verbs in the Classroom",
-      "titleArabic": "الأفعال في حُجْرَةِ الدِّرَاسَةِ",
+      "titleArabic": "الْأَفْعَالُ فِي حُجْرَةِ الدِّرَاسَةِ",
       "topicSlugs": [
         "verbs-in-the-classroom"
       ],
@@ -562,7 +562,7 @@
       "id": "lesson-colours",
       "number": "11b",
       "title": "Colours",
-      "titleArabic": "الأَلْوَانُ",
+      "titleArabic": "الْأَلْوَانُ",
       "topicSlugs": [
         "colours"
       ],
@@ -638,7 +638,7 @@
     {
       "slug": "body-parts",
       "name": "Body Parts",
-      "nameArabic": "جسم للإنسان",
+      "nameArabic": "جِسْمُ الْإِنْسَانِ",
       "order": 1,
       "lessonIds": [
         "lesson-body-parts"
@@ -651,7 +651,7 @@
     {
       "slug": "numbers",
       "name": "Numbers",
-      "nameArabic": "الرقم",
+      "nameArabic": "الْأَعْدَادُ",
       "order": 2,
       "lessonIds": [
         "lesson-numbers"
@@ -664,7 +664,7 @@
     {
       "slug": "time",
       "name": "Time",
-      "nameArabic": "الساعة",
+      "nameArabic": "السَّاعَةُ",
       "order": 3,
       "lessonIds": [
         "lesson-time"
@@ -677,7 +677,7 @@
     {
       "slug": "days-of-the-week",
       "name": "Days of the Week",
-      "nameArabic": "أَيَّامُ الأُسْبُوعِ",
+      "nameArabic": "أَيَّامُ الْأُسْبُوعِ",
       "order": 4,
       "lessonIds": [
         "lesson-days-of-the-week"
@@ -685,12 +685,14 @@
       "vocabCount": 14,
       "ruleCount": 0,
       "conversationCount": 0,
-      "notes": []
+      "notes": [
+        "The week starts on Sunday, and most day names are numbers: al-aḥad (Sunday) comes from aḥad, one; al-ithnayn (Monday) from ithnān, two; ath-thulāthāʾ (Tuesday) from thalāthah, three; al-arbiʿāʾ (Wednesday) from arbaʿah, four; al-khamīs (Thursday) from khamsah, five. Friday, al-jumuʿah, is the day of gathering for the congregational prayer."
+      ]
     },
     {
       "slug": "islamic-and-gregorian-months",
       "name": "Islamic and Gregorian Months",
-      "nameArabic": "الأَشْهُرُ الهِجْرِيَّةُ وَالمِيلَادِيَّةُ",
+      "nameArabic": "الْأَشْهُرُ الْهِجْرِيَّةُ وَالْمِيلَادِيَّةُ",
       "order": 5,
       "lessonIds": [
         "lesson-islamic-and-gregorian-months"
@@ -705,7 +707,7 @@
     {
       "slug": "entities",
       "name": "Entities",
-      "nameArabic": "الكائنات",
+      "nameArabic": "الْكَائِنَاتُ",
       "order": 6,
       "lessonIds": [
         "lesson-entities"
@@ -718,7 +720,7 @@
     {
       "slug": "getting-to-know-each-other",
       "name": "Getting to know each other",
-      "nameArabic": "التَّعارُف",
+      "nameArabic": "التَّعَارُفُ",
       "order": 7,
       "lessonIds": [
         "lesson-getting-to-know-each-other"
@@ -744,7 +746,7 @@
     {
       "slug": "verbs-in-the-classroom",
       "name": "Verbs in the Classroom",
-      "nameArabic": "الأفعال في حُجْرَةِ الدِّرَاسَةِ",
+      "nameArabic": "الْأَفْعَالُ فِي حُجْرَةِ الدِّرَاسَةِ",
       "order": 9,
       "lessonIds": [
         "lesson-verbs-in-the-classroom"
@@ -770,7 +772,7 @@
     {
       "slug": "colours",
       "name": "Colours",
-      "nameArabic": "الأَلْوَانُ",
+      "nameArabic": "الْأَلْوَانُ",
       "order": 10.1,
       "lessonIds": [
         "lesson-colours"
@@ -801,7 +803,7 @@
       "arabicFolded": "رأس",
       "pronunciation": "raʾsun",
       "english": "Head",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -815,7 +817,7 @@
       "arabicFolded": "شعر",
       "pronunciation": "shaʿrun",
       "english": "Hair",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -829,7 +831,7 @@
       "arabicFolded": "وجه",
       "pronunciation": "wajhun",
       "english": "Face",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -843,7 +845,7 @@
       "arabicFolded": "جبين",
       "pronunciation": "jabīnun",
       "english": "Forehead",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -857,7 +859,7 @@
       "arabicFolded": "حاجب",
       "pronunciation": "ḥājibun",
       "english": "Eyebrow",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -871,7 +873,7 @@
       "arabicFolded": "أنف",
       "pronunciation": "anf̣un",
       "english": "Nose",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -885,7 +887,7 @@
       "arabicFolded": "فم",
       "pronunciation": "famun",
       "english": "Mouth",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -899,7 +901,7 @@
       "arabicFolded": "لسان",
       "pronunciation": "lisānun",
       "english": "Tongue",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -913,7 +915,7 @@
       "arabicFolded": "ذقن",
       "pronunciation": "dhaqnun",
       "english": "Chin",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -927,7 +929,7 @@
       "arabicFolded": "عين",
       "pronunciation": "ʿaynun",
       "english": "Eye",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -941,7 +943,7 @@
       "arabicFolded": "أذن",
       "pronunciation": "udhunun",
       "english": "Ear",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -955,7 +957,7 @@
       "arabicFolded": "أسنان",
       "pronunciation": "asnānun",
       "english": "Teeth",
-      "category": "HEAD",
+      "category": "Head",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -969,7 +971,7 @@
       "arabicFolded": "كتف",
       "pronunciation": "katifun",
       "english": "Shoulder",
-      "category": "UPPER BODY",
+      "category": "Upper body",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -983,7 +985,7 @@
       "arabicFolded": "ذراع",
       "pronunciation": "dhirāʿun",
       "english": "Arm / Forearm",
-      "category": "UPPER BODY",
+      "category": "Upper body",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -997,7 +999,7 @@
       "arabicFolded": "صدر",
       "pronunciation": "ṣadrun",
       "english": "Chest",
-      "category": "UPPER BODY",
+      "category": "Upper body",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -1011,7 +1013,7 @@
       "arabicFolded": "يد",
       "pronunciation": "yadun",
       "english": "Hand",
-      "category": "UPPER BODY",
+      "category": "Upper body",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -1025,7 +1027,7 @@
       "arabicFolded": "قلب",
       "pronunciation": "qalbun",
       "english": "Heart",
-      "category": "CORE / INTERNAL",
+      "category": "Core / internal",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -1039,7 +1041,7 @@
       "arabicFolded": "بطن",
       "pronunciation": "baṭnun",
       "english": "Stomach",
-      "category": "CORE / INTERNAL",
+      "category": "Core / internal",
       "gender": "M",
       "isExtra": false,
       "topicSlugs": [
@@ -1053,7 +1055,7 @@
       "arabicFolded": "فخذ",
       "pronunciation": "fakhidhun",
       "english": "Thigh",
-      "category": "LOWER BODY",
+      "category": "Lower body",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -1067,7 +1069,7 @@
       "arabicFolded": "رجل",
       "pronunciation": "rijlun",
       "english": "Leg",
-      "category": "LOWER BODY",
+      "category": "Lower body",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -1081,7 +1083,7 @@
       "arabicFolded": "ركبة",
       "pronunciation": "rukbatun",
       "english": "Knee",
-      "category": "LOWER BODY",
+      "category": "Lower body",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -1095,7 +1097,7 @@
       "arabicFolded": "ساق",
       "pronunciation": "sāqun",
       "english": "Shin",
-      "category": "LOWER BODY",
+      "category": "Lower body",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -1109,7 +1111,7 @@
       "arabicFolded": "قدم",
       "pronunciation": "qadamun",
       "english": "Foot",
-      "category": "LOWER BODY",
+      "category": "Lower body",
       "gender": "F",
       "isExtra": false,
       "topicSlugs": [
@@ -1123,7 +1125,7 @@
       "arabicFolded": "صفر",
       "pronunciation": "ṣifr(un)",
       "english": "Zero",
-      "category": "ZERO(0)",
+      "category": "Zero (0)",
       "isExtra": false,
       "numericValue": 0,
       "topicSlugs": [
@@ -1137,7 +1139,7 @@
       "arabicFolded": "واحد",
       "pronunciation": "wāḥidun",
       "english": "One",
-      "category": "UNITS (1 - 9)",
+      "category": "Units (1–9)",
       "isExtra": false,
       "numericValue": 1,
       "topicSlugs": [
@@ -1151,7 +1153,7 @@
       "arabicFolded": "اثنان",
       "pronunciation": "ithnān(i)",
       "english": "Two",
-      "category": "UNITS (1 - 9)",
+      "category": "Units (1–9)",
       "isExtra": false,
       "numericValue": 2,
       "topicSlugs": [
@@ -1165,7 +1167,7 @@
       "arabicFolded": "ثلاثة",
       "pronunciation": "thalāthatun",
       "english": "Three",
-      "category": "UNITS (1 - 9)",
+      "category": "Units (1–9)",
       "isExtra": false,
       "numericValue": 3,
       "topicSlugs": [
@@ -1179,7 +1181,7 @@
       "arabicFolded": "أربعة",
       "pronunciation": "arbaʿatun",
       "english": "Four",
-      "category": "UNITS (1 - 9)",
+      "category": "Units (1–9)",
       "isExtra": false,
       "numericValue": 4,
       "topicSlugs": [
@@ -1193,7 +1195,7 @@
       "arabicFolded": "خمسة",
       "pronunciation": "khamsatun",
       "english": "Five",
-      "category": "UNITS (1 - 9)",
+      "category": "Units (1–9)",
       "isExtra": false,
       "numericValue": 5,
       "topicSlugs": [
@@ -1207,7 +1209,7 @@
       "arabicFolded": "ستة",
       "pronunciation": "sittatun",
       "english": "Six",
-      "category": "UNITS (1 - 9)",
+      "category": "Units (1–9)",
       "isExtra": false,
       "numericValue": 6,
       "topicSlugs": [
@@ -1221,7 +1223,7 @@
       "arabicFolded": "سبعة",
       "pronunciation": "sabʿatun",
       "english": "Seven",
-      "category": "UNITS (1 - 9)",
+      "category": "Units (1–9)",
       "isExtra": false,
       "numericValue": 7,
       "topicSlugs": [
@@ -1235,7 +1237,7 @@
       "arabicFolded": "ثمانية",
       "pronunciation": "thamāniyatun",
       "english": "Eight",
-      "category": "UNITS (1 - 9)",
+      "category": "Units (1–9)",
       "isExtra": false,
       "numericValue": 8,
       "topicSlugs": [
@@ -1249,7 +1251,7 @@
       "arabicFolded": "تسعة",
       "pronunciation": "tisʿatun",
       "english": "Nine",
-      "category": "UNITS (1 - 9)",
+      "category": "Units (1–9)",
       "isExtra": false,
       "numericValue": 9,
       "topicSlugs": [
@@ -1263,7 +1265,7 @@
       "arabicFolded": "عشرة",
       "pronunciation": "ʿasharatun",
       "english": "Ten",
-      "category": "TENS (10 - 90)",
+      "category": "Tens (10–90)",
       "isExtra": false,
       "numericValue": 10,
       "topicSlugs": [
@@ -1277,7 +1279,7 @@
       "arabicFolded": "عشرون",
       "pronunciation": "ʿishrūna",
       "english": "Twenty",
-      "category": "TENS (10 - 90)",
+      "category": "Tens (10–90)",
       "isExtra": false,
       "numericValue": 20,
       "topicSlugs": [
@@ -1291,7 +1293,7 @@
       "arabicFolded": "ثلاثون",
       "pronunciation": "thalāthūna",
       "english": "Thirty",
-      "category": "TENS (10 - 90)",
+      "category": "Tens (10–90)",
       "isExtra": false,
       "numericValue": 30,
       "topicSlugs": [
@@ -1305,7 +1307,7 @@
       "arabicFolded": "أربعون",
       "pronunciation": "arbaʿūna",
       "english": "Forty",
-      "category": "TENS (10 - 90)",
+      "category": "Tens (10–90)",
       "isExtra": false,
       "numericValue": 40,
       "topicSlugs": [
@@ -1319,7 +1321,7 @@
       "arabicFolded": "خمسون",
       "pronunciation": "khamsūna",
       "english": "Fifty",
-      "category": "TENS (10 - 90)",
+      "category": "Tens (10–90)",
       "isExtra": false,
       "numericValue": 50,
       "topicSlugs": [
@@ -1333,7 +1335,7 @@
       "arabicFolded": "ستون",
       "pronunciation": "sittūna",
       "english": "Sixty",
-      "category": "TENS (10 - 90)",
+      "category": "Tens (10–90)",
       "isExtra": false,
       "numericValue": 60,
       "topicSlugs": [
@@ -1347,7 +1349,7 @@
       "arabicFolded": "سبعون",
       "pronunciation": "sabʿūna",
       "english": "Seventy",
-      "category": "TENS (10 - 90)",
+      "category": "Tens (10–90)",
       "isExtra": false,
       "numericValue": 70,
       "topicSlugs": [
@@ -1361,7 +1363,7 @@
       "arabicFolded": "ثمانون",
       "pronunciation": "thamānūna",
       "english": "Eighty",
-      "category": "TENS (10 - 90)",
+      "category": "Tens (10–90)",
       "isExtra": false,
       "numericValue": 80,
       "topicSlugs": [
@@ -1375,7 +1377,7 @@
       "arabicFolded": "تسعون",
       "pronunciation": "tisʿūna",
       "english": "Ninety",
-      "category": "TENS (10 - 90)",
+      "category": "Tens (10–90)",
       "isExtra": false,
       "numericValue": 90,
       "topicSlugs": [
@@ -1389,7 +1391,7 @@
       "arabicFolded": "مائة",
       "pronunciation": "miʾa(tun)",
       "english": "Hundred",
-      "category": "HUNDREDS(100 - 900)",
+      "category": "Hundreds (100–900)",
       "isExtra": false,
       "numericValue": 100,
       "topicSlugs": [
@@ -1403,7 +1405,7 @@
       "arabicFolded": "مائتان",
       "pronunciation": "miʾatāni",
       "english": "Two Hundred",
-      "category": "HUNDREDS(100 - 900)",
+      "category": "Hundreds (100–900)",
       "isExtra": false,
       "numericValue": 200,
       "topicSlugs": [
@@ -1417,7 +1419,7 @@
       "arabicFolded": "ثلاثمائة",
       "pronunciation": "thalāthu-miʾatin",
       "english": "Three Hundred",
-      "category": "HUNDREDS(100 - 900)",
+      "category": "Hundreds (100–900)",
       "isExtra": false,
       "numericValue": 300,
       "topicSlugs": [
@@ -1431,7 +1433,7 @@
       "arabicFolded": "أربعمائة",
       "pronunciation": "arbaʿu-miʾatin",
       "english": "Four Hundred",
-      "category": "HUNDREDS(100 - 900)",
+      "category": "Hundreds (100–900)",
       "isExtra": false,
       "numericValue": 400,
       "topicSlugs": [
@@ -1445,7 +1447,7 @@
       "arabicFolded": "خمسمائة",
       "pronunciation": "khamsu-miʾatin",
       "english": "Five Hundred",
-      "category": "HUNDREDS(100 - 900)",
+      "category": "Hundreds (100–900)",
       "isExtra": false,
       "numericValue": 500,
       "topicSlugs": [
@@ -1459,7 +1461,7 @@
       "arabicFolded": "ستمائة",
       "pronunciation": "sittu-miʾatin",
       "english": "Six Hundred",
-      "category": "HUNDREDS(100 - 900)",
+      "category": "Hundreds (100–900)",
       "isExtra": false,
       "numericValue": 600,
       "topicSlugs": [
@@ -1473,7 +1475,7 @@
       "arabicFolded": "سبعمائة",
       "pronunciation": "sabʿu-miʾatin",
       "english": "Seven Hundred",
-      "category": "HUNDREDS(100 - 900)",
+      "category": "Hundreds (100–900)",
       "isExtra": false,
       "numericValue": 700,
       "topicSlugs": [
@@ -1487,7 +1489,7 @@
       "arabicFolded": "ثمانمائة",
       "pronunciation": "thamāni-miʾatin",
       "english": "Eight Hundred",
-      "category": "HUNDREDS(100 - 900)",
+      "category": "Hundreds (100–900)",
       "isExtra": false,
       "numericValue": 800,
       "topicSlugs": [
@@ -1501,7 +1503,7 @@
       "arabicFolded": "تسعمائة",
       "pronunciation": "tisʿu-miʾatin",
       "english": "Nine Hundred",
-      "category": "HUNDREDS(100 - 900)",
+      "category": "Hundreds (100–900)",
       "isExtra": false,
       "numericValue": 900,
       "topicSlugs": [
@@ -1515,7 +1517,7 @@
       "arabicFolded": "ألف",
       "pronunciation": "alfun",
       "english": "Thousand",
-      "category": "LARGE",
+      "category": "Large",
       "isExtra": false,
       "numericValue": 1000,
       "topicSlugs": [
@@ -1529,7 +1531,7 @@
       "arabicFolded": "مليون",
       "pronunciation": "milyūnun",
       "english": "Million",
-      "category": "LARGE",
+      "category": "Large",
       "isExtra": false,
       "numericValue": 1000000,
       "topicSlugs": [
@@ -1543,7 +1545,7 @@
       "arabicFolded": "أحد عشر",
       "pronunciation": "aḥada ʿashara",
       "english": "Eleven",
-      "category": "TEENS (11 - 19)",
+      "category": "Teens (11–19)",
       "isExtra": false,
       "numericValue": 11,
       "topicSlugs": [
@@ -1557,7 +1559,7 @@
       "arabicFolded": "اثنا عشر",
       "pronunciation": "ithnā ʿashara",
       "english": "Twelve",
-      "category": "TEENS (11 - 19)",
+      "category": "Teens (11–19)",
       "isExtra": false,
       "numericValue": 12,
       "topicSlugs": [
@@ -1571,7 +1573,7 @@
       "arabicFolded": "ثلاثة عشر",
       "pronunciation": "thalāthata ʿashara",
       "english": "Thirteen",
-      "category": "TEENS (11 - 19)",
+      "category": "Teens (11–19)",
       "isExtra": false,
       "numericValue": 13,
       "topicSlugs": [
@@ -1585,7 +1587,7 @@
       "arabicFolded": "أربعة عشر",
       "pronunciation": "arbaʿata ʿashara",
       "english": "Fourteen",
-      "category": "TEENS (11 - 19)",
+      "category": "Teens (11–19)",
       "isExtra": false,
       "numericValue": 14,
       "topicSlugs": [
@@ -1599,7 +1601,7 @@
       "arabicFolded": "خمسة عشر",
       "pronunciation": "khamsata ʿashara",
       "english": "Fifteen",
-      "category": "TEENS (11 - 19)",
+      "category": "Teens (11–19)",
       "isExtra": false,
       "numericValue": 15,
       "topicSlugs": [
@@ -1613,7 +1615,7 @@
       "arabicFolded": "ستة عشر",
       "pronunciation": "sittata ʿashara",
       "english": "Sixteen",
-      "category": "TEENS (11 - 19)",
+      "category": "Teens (11–19)",
       "isExtra": false,
       "numericValue": 16,
       "topicSlugs": [
@@ -1627,7 +1629,7 @@
       "arabicFolded": "سبعة عشر",
       "pronunciation": "sabʿata ʿashara",
       "english": "Seventeen",
-      "category": "TEENS (11 - 19)",
+      "category": "Teens (11–19)",
       "isExtra": false,
       "numericValue": 17,
       "topicSlugs": [
@@ -1641,7 +1643,7 @@
       "arabicFolded": "ثمانية عشر",
       "pronunciation": "thamāniyata ʿashara",
       "english": "Eighteen",
-      "category": "TEENS (11 - 19)",
+      "category": "Teens (11–19)",
       "isExtra": false,
       "numericValue": 18,
       "topicSlugs": [
@@ -1655,7 +1657,7 @@
       "arabicFolded": "تسعة عشر",
       "pronunciation": "tisʿata ʿashara",
       "english": "Nineteen",
-      "category": "TEENS (11 - 19)",
+      "category": "Teens (11–19)",
       "isExtra": false,
       "numericValue": 19,
       "topicSlugs": [
@@ -1669,7 +1671,7 @@
       "arabicFolded": "ساعة",
       "pronunciation": "sāʿah",
       "english": "Hour / time",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1682,7 +1684,7 @@
       "arabicFolded": "دقيقة",
       "pronunciation": "daqīqatun",
       "english": "minute (singular): used after 1, and after 11 and above",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1695,7 +1697,7 @@
       "arabicFolded": "دقائق",
       "pronunciation": "daqāʾiqu",
       "english": "minutes (plural): used after 3 to 10",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1708,7 +1710,7 @@
       "arabicFolded": "دقيقتان",
       "pronunciation": "daqīqatāni",
       "english": "two minutes (dual)",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1721,7 +1723,7 @@
       "arabicFolded": "صباحا",
       "pronunciation": "ṣabāḥan",
       "english": "AM (morning)",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1734,7 +1736,7 @@
       "arabicFolded": "مساء",
       "pronunciation": "masāʾan",
       "english": "PM (evening)",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1747,7 +1749,7 @@
       "arabicFolded": "و",
       "pronunciation": "wa",
       "english": "and (past the hour)",
-      "category": "CONNECTORS",
+      "category": "Connectors",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1760,7 +1762,7 @@
       "arabicFolded": "إلا",
       "pronunciation": "illā",
       "english": "Except (subtract from next hour)",
-      "category": "CONNECTORS",
+      "category": "Connectors",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1773,7 +1775,7 @@
       "arabicFolded": "ربع",
       "pronunciation": "rubʿun",
       "english": "quarter",
-      "category": "FRACTIONS",
+      "category": "Fractions",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1786,7 +1788,7 @@
       "arabicFolded": "نصف",
       "pronunciation": "niṣfun",
       "english": "half",
-      "category": "FRACTIONS",
+      "category": "Fractions",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1799,7 +1801,7 @@
       "arabicFolded": "الساعة الواحدة",
       "pronunciation": "as-sāʿatu al-wāḥidah",
       "english": "one o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1812,7 +1814,7 @@
       "arabicFolded": "الساعة الثانية",
       "pronunciation": "as-sāʿatu ath-thāniyah",
       "english": "two o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1825,7 +1827,7 @@
       "arabicFolded": "الساعة الثالثة",
       "pronunciation": "as-sāʿatu ath-thālithah",
       "english": "three o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1838,7 +1840,7 @@
       "arabicFolded": "الساعة الرابعة",
       "pronunciation": "as-sāʿatu ar-rābiʿah",
       "english": "four o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1851,7 +1853,7 @@
       "arabicFolded": "الساعة الخامسة",
       "pronunciation": "as-sāʿatu al-khāmisah",
       "english": "five o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1864,7 +1866,7 @@
       "arabicFolded": "الساعة السادسة",
       "pronunciation": "as-sāʿatu as-sādisah",
       "english": "six o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1877,7 +1879,7 @@
       "arabicFolded": "الساعة السابعة",
       "pronunciation": "as-sāʿatu as-sābiʿah",
       "english": "seven o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1890,7 +1892,7 @@
       "arabicFolded": "الساعة الثامنة",
       "pronunciation": "as-sāʿatu ath-thāminah",
       "english": "eight o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1903,7 +1905,7 @@
       "arabicFolded": "الساعة التاسعة",
       "pronunciation": "as-sāʿatu at-tāsiʿah",
       "english": "nine o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1916,7 +1918,7 @@
       "arabicFolded": "الساعة العاشرة",
       "pronunciation": "as-sāʿatu al-ʿāshirah",
       "english": "ten o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1929,7 +1931,7 @@
       "arabicFolded": "الساعة الحادية عشرة",
       "pronunciation": "as-sāʿatu al-ḥādiyata ʿasharah",
       "english": "eleven o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1942,7 +1944,7 @@
       "arabicFolded": "الساعة الثانية عشرة",
       "pronunciation": "as-sāʿatu ath-thāniyata ʿasharah",
       "english": "twelve o’clock",
-      "category": "HOURS (1–12)",
+      "category": "Hours (1–12)",
       "isExtra": false,
       "topicSlugs": [
         "time"
@@ -1955,7 +1957,7 @@
       "arabicFolded": "يوم",
       "pronunciation": "yawm",
       "english": "day",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "days-of-the-week"
@@ -1968,7 +1970,7 @@
       "arabicFolded": "أسبوع",
       "pronunciation": "usbūʿ",
       "english": "week",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "days-of-the-week"
@@ -1981,7 +1983,7 @@
       "arabicFolded": "أيام",
       "pronunciation": "ayyām",
       "english": "days",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "days-of-the-week"
@@ -1990,11 +1992,11 @@
     },
     {
       "id": "lesson-days-of-the-week__general-4",
-      "arabic": "الأُسْبُوع",
+      "arabic": "الْأُسْبُوع",
       "arabicFolded": "الأسبوع",
       "pronunciation": "al-usbūʿ",
       "english": "the week",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "days-of-the-week"
@@ -2003,13 +2005,13 @@
     },
     {
       "id": "lesson-days-of-the-week__days",
-      "arabic": "الأَحَد",
+      "arabic": "الْأَحَد",
       "arabicFolded": "الأحد",
       "pronunciation": "al-aḥad",
       "english": "Sunday",
-      "category": "DAYS",
+      "category": "Days",
       "isExtra": false,
-      "weekdayIndex": 7,
+      "weekdayIndex": 1,
       "topicSlugs": [
         "days-of-the-week"
       ],
@@ -2021,9 +2023,9 @@
       "arabicFolded": "الاثنين",
       "pronunciation": "al-ithnayn",
       "english": "Monday",
-      "category": "DAYS",
+      "category": "Days",
       "isExtra": false,
-      "weekdayIndex": 1,
+      "weekdayIndex": 2,
       "topicSlugs": [
         "days-of-the-week"
       ],
@@ -2035,21 +2037,7 @@
       "arabicFolded": "الثلاثاء",
       "pronunciation": "ath-thulāthāʾ",
       "english": "Tuesday",
-      "category": "DAYS",
-      "isExtra": false,
-      "weekdayIndex": 2,
-      "topicSlugs": [
-        "days-of-the-week"
-      ],
-      "lessonId": "lesson-days-of-the-week"
-    },
-    {
-      "id": "lesson-days-of-the-week__days-4",
-      "arabic": "الأَرْبِعَاء",
-      "arabicFolded": "الأربعاء",
-      "pronunciation": "al-arbiʿāʾ",
-      "english": "Wednesday",
-      "category": "DAYS",
+      "category": "Days",
       "isExtra": false,
       "weekdayIndex": 3,
       "topicSlugs": [
@@ -2058,12 +2046,12 @@
       "lessonId": "lesson-days-of-the-week"
     },
     {
-      "id": "lesson-days-of-the-week__days-5",
-      "arabic": "الخَمِيس",
-      "arabicFolded": "الخميس",
-      "pronunciation": "al-khamīs",
-      "english": "Thursday",
-      "category": "DAYS",
+      "id": "lesson-days-of-the-week__days-4",
+      "arabic": "الْأَرْبِعَاء",
+      "arabicFolded": "الأربعاء",
+      "pronunciation": "al-arbiʿāʾ",
+      "english": "Wednesday",
+      "category": "Days",
       "isExtra": false,
       "weekdayIndex": 4,
       "topicSlugs": [
@@ -2072,14 +2060,28 @@
       "lessonId": "lesson-days-of-the-week"
     },
     {
+      "id": "lesson-days-of-the-week__days-5",
+      "arabic": "الْخَمِيس",
+      "arabicFolded": "الخميس",
+      "pronunciation": "al-khamīs",
+      "english": "Thursday",
+      "category": "Days",
+      "isExtra": false,
+      "weekdayIndex": 5,
+      "topicSlugs": [
+        "days-of-the-week"
+      ],
+      "lessonId": "lesson-days-of-the-week"
+    },
+    {
       "id": "lesson-days-of-the-week__days-6",
-      "arabic": "الجُمُعَة",
+      "arabic": "الْجُمُعَة",
       "arabicFolded": "الجمعة",
       "pronunciation": "al-jumuʿah",
       "english": "Friday",
-      "category": "DAYS",
+      "category": "Days",
       "isExtra": false,
-      "weekdayIndex": 5,
+      "weekdayIndex": 6,
       "topicSlugs": [
         "days-of-the-week"
       ],
@@ -2091,9 +2093,9 @@
       "arabicFolded": "السبت",
       "pronunciation": "as-sabt",
       "english": "Saturday",
-      "category": "DAYS",
+      "category": "Days",
       "isExtra": false,
-      "weekdayIndex": 6,
+      "weekdayIndex": 7,
       "topicSlugs": [
         "days-of-the-week"
       ],
@@ -2101,11 +2103,11 @@
     },
     {
       "id": "lesson-days-of-the-week__expressions",
-      "arabic": "اليَوْم",
+      "arabic": "الْيَوْم",
       "arabicFolded": "اليوم",
       "pronunciation": "al-yawm",
       "english": "today",
-      "category": "EXPRESSIONS",
+      "category": "Expressions",
       "isExtra": false,
       "topicSlugs": [
         "days-of-the-week"
@@ -2118,7 +2120,7 @@
       "arabicFolded": "غدا",
       "pronunciation": "ghadan",
       "english": "tomorrow",
-      "category": "EXPRESSIONS",
+      "category": "Expressions",
       "isExtra": false,
       "topicSlugs": [
         "days-of-the-week"
@@ -2131,7 +2133,7 @@
       "arabicFolded": "أمس",
       "pronunciation": "ams",
       "english": "yesterday",
-      "category": "EXPRESSIONS",
+      "category": "Expressions",
       "isExtra": false,
       "topicSlugs": [
         "days-of-the-week"
@@ -2144,7 +2146,7 @@
       "arabicFolded": "شهر",
       "pronunciation": "shahr",
       "english": "month",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "islamic-and-gregorian-months"
@@ -2157,7 +2159,7 @@
       "arabicFolded": "أشهر",
       "pronunciation": "ashhur",
       "english": "months",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "islamic-and-gregorian-months"
@@ -2170,7 +2172,7 @@
       "arabicFolded": "سنة",
       "pronunciation": "sanah",
       "english": "year",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "islamic-and-gregorian-months"
@@ -2179,11 +2181,11 @@
     },
     {
       "id": "lesson-islamic-and-gregorian-months__general-4",
-      "arabic": "السَّنَة الهِجْرِيَّة",
+      "arabic": "السَّنَة الْهِجْرِيَّة",
       "arabicFolded": "السنة الهجرية",
       "pronunciation": "as-sanah al-hijriyyah",
       "english": "the Hijri year",
-      "category": "GENERAL",
+      "category": "General",
       "isExtra": false,
       "topicSlugs": [
         "islamic-and-gregorian-months"
@@ -2196,7 +2198,7 @@
       "arabicFolded": "١ - محرم",
       "pronunciation": "muḥarram",
       "english": "Muḥarram (1st Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 1,
       "monthSystem": "hijri",
@@ -2211,7 +2213,7 @@
       "arabicFolded": "٢ - صفر",
       "pronunciation": "ṣafar",
       "english": "Ṣafar (2nd Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 2,
       "monthSystem": "hijri",
@@ -2222,11 +2224,11 @@
     },
     {
       "id": "lesson-islamic-and-gregorian-months__islamicmonths-3",
-      "arabic": "٣ - رَبِيع الأَوَّل",
+      "arabic": "٣ - رَبِيع الْأَوَّل",
       "arabicFolded": "٣ - ربيع الأول",
       "pronunciation": "rabīʿ al-awwal",
       "english": "Rabīʿ al-awwal (3rd Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 3,
       "monthSystem": "hijri",
@@ -2237,11 +2239,11 @@
     },
     {
       "id": "lesson-islamic-and-gregorian-months__islamicmonths-4",
-      "arabic": "٤ - رَبِيع الآخِر / الثَّانِي",
+      "arabic": "٤ - رَبِيع الْآخِر / الثَّانِي",
       "arabicFolded": "٤ - ربيع الآخر / الثاني",
       "pronunciation": "rabīʿ al-ākhir / ath-thānī",
       "english": "Rabīʿ al-ākhir / Rabīʿ ath-thānī (4th Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 4,
       "monthSystem": "hijri",
@@ -2252,11 +2254,11 @@
     },
     {
       "id": "lesson-islamic-and-gregorian-months__islamicmonths-5",
-      "arabic": "٥ - جُمَادَى الأُولَى",
+      "arabic": "٥ - جُمَادَى الْأُولَى",
       "arabicFolded": "٥ - جمادى الأولى",
       "pronunciation": "jumādā al-ūlā",
       "english": "Jumādā al-ūlā (5th Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 5,
       "monthSystem": "hijri",
@@ -2267,11 +2269,11 @@
     },
     {
       "id": "lesson-islamic-and-gregorian-months__islamicmonths-6",
-      "arabic": "٦ - جُمَادَى الآخِرَة / الثَّانِيَة",
+      "arabic": "٦ - جُمَادَى الْآخِرَة / الثَّانِيَة",
       "arabicFolded": "٦ - جمادى الآخرة / الثانية",
       "pronunciation": "jumādā al-ākhirah / ath-thaniyah",
       "english": "Jumādā al-ākhirah / Jumādā ath-thāniyah (6th Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 6,
       "monthSystem": "hijri",
@@ -2286,7 +2288,7 @@
       "arabicFolded": "٧ - رجب",
       "pronunciation": "rajab",
       "english": "Rajab (7th Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 7,
       "monthSystem": "hijri",
@@ -2301,7 +2303,7 @@
       "arabicFolded": "٨ - شعبان",
       "pronunciation": "shaʿbān",
       "english": "Shaʿbān (8th Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 8,
       "monthSystem": "hijri",
@@ -2316,7 +2318,7 @@
       "arabicFolded": "٩ - رمضان",
       "pronunciation": "ramaḍān",
       "english": "Ramaḍān (9th Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 9,
       "monthSystem": "hijri",
@@ -2331,7 +2333,7 @@
       "arabicFolded": "١٠ - شوال",
       "pronunciation": "shawwāl",
       "english": "Shawwāl (10th Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 10,
       "monthSystem": "hijri",
@@ -2342,11 +2344,11 @@
     },
     {
       "id": "lesson-islamic-and-gregorian-months__islamicmonths-11",
-      "arabic": "١١ - ذُو القَعْدَة",
+      "arabic": "١١ - ذُو الْقَعْدَة",
       "arabicFolded": "١١ - ذو القعدة",
       "pronunciation": "dhū al-qaʿdah",
       "english": "Dhū al-Qaʿdah (11th Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 11,
       "monthSystem": "hijri",
@@ -2357,11 +2359,11 @@
     },
     {
       "id": "lesson-islamic-and-gregorian-months__islamicmonths-12",
-      "arabic": "١٢ - ذُو الحِجَّة",
+      "arabic": "١٢ - ذُو الْحِجَّة",
       "arabicFolded": "١٢ - ذو الحجة",
       "pronunciation": "dhū al-ḥijjah",
       "english": "Dhū al-Ḥijjah (12th Hijri month)",
-      "category": "ISLAMICMONTHS",
+      "category": "Islamic months",
       "isExtra": false,
       "monthIndex": 12,
       "monthSystem": "hijri",
@@ -2376,7 +2378,7 @@
       "arabicFolded": "١ - يناير",
       "pronunciation": "yanāyir",
       "english": "January",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 1,
       "monthSystem": "gregorian",
@@ -2391,7 +2393,7 @@
       "arabicFolded": "٢ - فبراير",
       "pronunciation": "fibrāyir",
       "english": "February",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 2,
       "monthSystem": "gregorian",
@@ -2406,7 +2408,7 @@
       "arabicFolded": "٣ - مارس",
       "pronunciation": "māris",
       "english": "March",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 3,
       "monthSystem": "gregorian",
@@ -2421,7 +2423,7 @@
       "arabicFolded": "٤ - أبريل",
       "pronunciation": "abrīl",
       "english": "April",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 4,
       "monthSystem": "gregorian",
@@ -2436,7 +2438,7 @@
       "arabicFolded": "٥ - مايو",
       "pronunciation": "māyū",
       "english": "May",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 5,
       "monthSystem": "gregorian",
@@ -2451,7 +2453,7 @@
       "arabicFolded": "٦ - يونيو",
       "pronunciation": "yūnyū",
       "english": "June",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 6,
       "monthSystem": "gregorian",
@@ -2466,7 +2468,7 @@
       "arabicFolded": "٧ - يوليو",
       "pronunciation": "yūlyū",
       "english": "July",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 7,
       "monthSystem": "gregorian",
@@ -2481,7 +2483,7 @@
       "arabicFolded": "٨ - أغسطس",
       "pronunciation": "ughusṭus",
       "english": "August",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 8,
       "monthSystem": "gregorian",
@@ -2496,7 +2498,7 @@
       "arabicFolded": "٩ - سبتمبر",
       "pronunciation": "sibtambir",
       "english": "September",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 9,
       "monthSystem": "gregorian",
@@ -2511,7 +2513,7 @@
       "arabicFolded": "١٠ - أكتوبر",
       "pronunciation": "uktūbar",
       "english": "October",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 10,
       "monthSystem": "gregorian",
@@ -2526,7 +2528,7 @@
       "arabicFolded": "١١ - نوفمبر",
       "pronunciation": "nūfambir",
       "english": "November",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 11,
       "monthSystem": "gregorian",
@@ -2541,7 +2543,7 @@
       "arabicFolded": "١٢ - ديسمبر",
       "pronunciation": "dīsambir",
       "english": "December",
-      "category": "GREGORIANMONTHS",
+      "category": "Gregorian months",
       "isExtra": false,
       "monthIndex": 12,
       "monthSystem": "gregorian",
@@ -2556,7 +2558,7 @@
       "arabicFolded": "حيوان",
       "pronunciation": "ḥayawān",
       "english": "animal",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2569,7 +2571,7 @@
       "arabicFolded": "أرنب",
       "pronunciation": "arnab",
       "english": "rabbit",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2582,7 +2584,7 @@
       "arabicFolded": "كلب",
       "pronunciation": "kalb",
       "english": "dog",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2595,7 +2597,7 @@
       "arabicFolded": "عصفور",
       "pronunciation": "ʿuṣfūr",
       "english": "sparrow",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2608,7 +2610,7 @@
       "arabicFolded": "قطة",
       "pronunciation": "qiṭṭah",
       "english": "cat",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2621,7 +2623,7 @@
       "arabicFolded": "زرافة",
       "pronunciation": "zarāfah",
       "english": "giraffe",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2634,7 +2636,7 @@
       "arabicFolded": "أسد",
       "pronunciation": "asad",
       "english": "lion",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2647,7 +2649,7 @@
       "arabicFolded": "حصان",
       "pronunciation": "ḥiṣān",
       "english": "horse",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2660,7 +2662,7 @@
       "arabicFolded": "سمكة",
       "pronunciation": "samakah",
       "english": "fish",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2673,7 +2675,7 @@
       "arabicFolded": "فهد",
       "pronunciation": "fahad",
       "english": "cheetah",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2686,7 +2688,7 @@
       "arabicFolded": "فيل",
       "pronunciation": "fīl",
       "english": "elephant",
-      "category": "ANIMALS",
+      "category": "Animals",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2699,7 +2701,7 @@
       "arabicFolded": "نبات",
       "pronunciation": "nabāt",
       "english": "plant",
-      "category": "PLANTS",
+      "category": "Plants",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2712,7 +2714,7 @@
       "arabicFolded": "نخلة",
       "pronunciation": "nakhlah",
       "english": "date tree",
-      "category": "PLANTS",
+      "category": "Plants",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2723,9 +2725,9 @@
       "id": "lesson-entities__plants-3",
       "arabic": "بَرْسِيمٌ",
       "arabicFolded": "برسيم",
-      "pronunciation": "barseem",
+      "pronunciation": "barsīm",
       "english": "alfalfa",
-      "category": "PLANTS",
+      "category": "Plants",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2738,7 +2740,7 @@
       "arabicFolded": "جزر",
       "pronunciation": "jazar",
       "english": "carrot",
-      "category": "PLANTS",
+      "category": "Plants",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2751,7 +2753,7 @@
       "arabicFolded": "فول",
       "pronunciation": "fūl",
       "english": "beans",
-      "category": "PLANTS",
+      "category": "Plants",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2764,7 +2766,7 @@
       "arabicFolded": "شجرة",
       "pronunciation": "shajarah",
       "english": "tree",
-      "category": "PLANTS",
+      "category": "Plants",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2777,7 +2779,7 @@
       "arabicFolded": "وردة",
       "pronunciation": "wardah",
       "english": "rose",
-      "category": "PLANTS",
+      "category": "Plants",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2790,7 +2792,7 @@
       "arabicFolded": "بطيخ",
       "pronunciation": "biṭṭīkh",
       "english": "watermelon",
-      "category": "PLANTS",
+      "category": "Plants",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2803,7 +2805,7 @@
       "arabicFolded": "حشرات",
       "pronunciation": "ḥasharāt",
       "english": "insects",
-      "category": "INSECTS",
+      "category": "Insects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2816,7 +2818,7 @@
       "arabicFolded": "نحلة",
       "pronunciation": "naḥlah",
       "english": "bee",
-      "category": "INSECTS",
+      "category": "Insects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2829,7 +2831,7 @@
       "arabicFolded": "عنكبوت",
       "pronunciation": "ʿankabūt",
       "english": "spider",
-      "category": "INSECTS",
+      "category": "Insects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2842,7 +2844,7 @@
       "arabicFolded": "برغوث",
       "pronunciation": "barghūth",
       "english": "flea",
-      "category": "INSECTS",
+      "category": "Insects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2855,7 +2857,7 @@
       "arabicFolded": "نملة",
       "pronunciation": "namlah",
       "english": "ant",
-      "category": "INSECTS",
+      "category": "Insects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2868,7 +2870,7 @@
       "arabicFolded": "جراد",
       "pronunciation": "jarād",
       "english": "locust",
-      "category": "INSECTS",
+      "category": "Insects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2881,7 +2883,7 @@
       "arabicFolded": "صرصور",
       "pronunciation": "ṣuṛṣūr",
       "english": "cockroach",
-      "category": "INSECTS",
+      "category": "Insects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2894,7 +2896,7 @@
       "arabicFolded": "دبور",
       "pronunciation": "dabbūr",
       "english": "wasp",
-      "category": "INSECTS",
+      "category": "Insects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2907,7 +2909,7 @@
       "arabicFolded": "سوائل",
       "pronunciation": "sawāʾil",
       "english": "liquids",
-      "category": "LIQUIDS",
+      "category": "Liquids",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2920,7 +2922,7 @@
       "arabicFolded": "عسل",
       "pronunciation": "ʿasal",
       "english": "honey",
-      "category": "LIQUIDS",
+      "category": "Liquids",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2933,7 +2935,7 @@
       "arabicFolded": "لبن",
       "pronunciation": "laban",
       "english": "milk",
-      "category": "LIQUIDS",
+      "category": "Liquids",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2946,7 +2948,7 @@
       "arabicFolded": "قهوة",
       "pronunciation": "qahwah",
       "english": "coffee",
-      "category": "LIQUIDS",
+      "category": "Liquids",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2959,7 +2961,7 @@
       "arabicFolded": "ماء",
       "pronunciation": "māʾ",
       "english": "water",
-      "category": "LIQUIDS",
+      "category": "Liquids",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2972,7 +2974,7 @@
       "arabicFolded": "شاي",
       "pronunciation": "shāy",
       "english": "tea",
-      "category": "LIQUIDS",
+      "category": "Liquids",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2985,7 +2987,7 @@
       "arabicFolded": "عصير",
       "pronunciation": "ʿaṣīr",
       "english": "juice",
-      "category": "LIQUIDS",
+      "category": "Liquids",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -2998,7 +3000,7 @@
       "arabicFolded": "جماد",
       "pronunciation": "jumād",
       "english": "objects",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3011,7 +3013,7 @@
       "arabicFolded": "سرير",
       "pronunciation": "sarīr",
       "english": "bed",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3024,7 +3026,7 @@
       "arabicFolded": "مرآة",
       "pronunciation": "mirʾāh",
       "english": "mirror",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3037,7 +3039,7 @@
       "arabicFolded": "باب",
       "pronunciation": "bāb",
       "english": "door",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3050,7 +3052,7 @@
       "arabicFolded": "منضدة",
       "pronunciation": "minḍadah",
       "english": "desk",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3063,7 +3065,7 @@
       "arabicFolded": "حاسوب",
       "pronunciation": "ḥāsūb",
       "english": "computer",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3076,7 +3078,7 @@
       "arabicFolded": "مكتبة",
       "pronunciation": "maktabah",
       "english": "library",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3089,7 +3091,7 @@
       "arabicFolded": "لعبة",
       "pronunciation": "luʿbah",
       "english": "toy",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3102,7 +3104,7 @@
       "arabicFolded": "كرسي",
       "pronunciation": "kursiyy",
       "english": "chair",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3115,7 +3117,7 @@
       "arabicFolded": "هاتف",
       "pronunciation": "hātif",
       "english": "telephone",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3128,7 +3130,7 @@
       "arabicFolded": "ثلاجة",
       "pronunciation": "thallājah",
       "english": "fridge",
-      "category": "OBJECTS",
+      "category": "Objects",
       "isExtra": false,
       "topicSlugs": [
         "entities"
@@ -3141,7 +3143,7 @@
       "arabicFolded": "السلام عليكم",
       "pronunciation": "as-salāmu ʿalaykum",
       "english": "peace be upon you",
-      "category": "GREETINGS",
+      "category": "Greetings",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3154,7 +3156,7 @@
       "arabicFolded": "وعليكم السلام",
       "pronunciation": "wa ʿalaykumu s-salām",
       "english": "and upon you be peace",
-      "category": "GREETINGS",
+      "category": "Greetings",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3167,7 +3169,7 @@
       "arabicFolded": "ما",
       "pronunciation": "mā",
       "english": "what",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3180,7 +3182,7 @@
       "arabicFolded": "ماذا",
       "pronunciation": "mādhā",
       "english": "what (verbs)",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3193,7 +3195,7 @@
       "arabicFolded": "من",
       "pronunciation": "man",
       "english": "who",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3206,7 +3208,7 @@
       "arabicFolded": "من",
       "pronunciation": "min",
       "english": "from",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3219,7 +3221,7 @@
       "arabicFolded": "أين",
       "pronunciation": "ayna",
       "english": "where",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3232,7 +3234,7 @@
       "arabicFolded": "كيف",
       "pronunciation": "kayfa",
       "english": "how",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3245,7 +3247,7 @@
       "arabicFolded": "متى",
       "pronunciation": "matā",
       "english": "when",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3258,7 +3260,7 @@
       "arabicFolded": "كم",
       "pronunciation": "kam",
       "english": "how many/much",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3271,7 +3273,7 @@
       "arabicFolded": "لماذا",
       "pronunciation": "limādhā",
       "english": "why",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3284,7 +3286,7 @@
       "arabicFolded": "أي",
       "pronunciation": "ayy",
       "english": "which",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3297,7 +3299,7 @@
       "arabicFolded": "هل",
       "pronunciation": "hal",
       "english": "question particle",
-      "category": "QUESTION",
+      "category": "Question",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3310,7 +3312,7 @@
       "arabicFolded": "اسمي",
       "pronunciation": "ismī",
       "english": "my name",
-      "category": "RESPONSE",
+      "category": "Response",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3323,7 +3325,7 @@
       "arabicFolded": "اسمك",
       "pronunciation": "ismuka",
       "english": "your name",
-      "category": "RESPONSE",
+      "category": "Response",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3336,7 +3338,7 @@
       "arabicFolded": "شكرا",
       "pronunciation": "shukran",
       "english": "thank you",
-      "category": "RESPONSE",
+      "category": "Response",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3349,7 +3351,7 @@
       "arabicFolded": "عفوا",
       "pronunciation": "ʿafwan",
       "english": "excuse me / you’re welcome",
-      "category": "RESPONSE",
+      "category": "Response",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3362,7 +3364,7 @@
       "arabicFolded": "حالك؟",
       "pronunciation": "ḥāluka",
       "english": "how are you",
-      "category": "RESPONSE",
+      "category": "Response",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3375,7 +3377,7 @@
       "arabicFolded": "نعم",
       "pronunciation": "naʿam",
       "english": "yes",
-      "category": "RESPONSE",
+      "category": "Response",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3388,7 +3390,7 @@
       "arabicFolded": "لا",
       "pronunciation": "lā",
       "english": "no",
-      "category": "RESPONSE",
+      "category": "Response",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3401,7 +3403,7 @@
       "arabicFolded": "خير",
       "pronunciation": "khayrun",
       "english": "good",
-      "category": "RESPONSE",
+      "category": "Response",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3414,7 +3416,7 @@
       "arabicFolded": "أنا بخير",
       "pronunciation": "anā bikhayr",
       "english": "I am well",
-      "category": "RESPONSE",
+      "category": "Response",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3423,11 +3425,11 @@
     },
     {
       "id": "lesson-getting-to-know-each-other__response-10",
-      "arabic": "الحَمْدُ لِلّٰهِ",
+      "arabic": "الْحَمْدُ لِلّٰهِ",
       "arabicFolded": "الحمد لله",
       "pronunciation": "al-ḥamdu lillāh",
       "english": "praise be to God",
-      "category": "RESPONSE",
+      "category": "Response",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3440,7 +3442,7 @@
       "arabicFolded": "و",
       "pronunciation": "wa",
       "english": "and",
-      "category": "CONNECTOR",
+      "category": "Connector",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3453,7 +3455,7 @@
       "arabicFolded": "أو",
       "pronunciation": "aw",
       "english": "or",
-      "category": "CONNECTOR",
+      "category": "Connector",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3466,7 +3468,7 @@
       "arabicFolded": "لكن",
       "pronunciation": "lākin",
       "english": "but",
-      "category": "CONNECTOR",
+      "category": "Connector",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3479,7 +3481,7 @@
       "arabicFolded": "ثم",
       "pronunciation": "thumma",
       "english": "then",
-      "category": "CONNECTOR",
+      "category": "Connector",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3492,7 +3494,7 @@
       "arabicFolded": "ف",
       "pronunciation": "fa",
       "english": "so / then",
-      "category": "CONNECTOR",
+      "category": "Connector",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3505,7 +3507,7 @@
       "arabicFolded": "أيضا",
       "pronunciation": "ayḍan",
       "english": "also / too",
-      "category": "CONNECTOR",
+      "category": "Connector",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3518,7 +3520,7 @@
       "arabicFolded": "مع",
       "pronunciation": "maʿa",
       "english": "with",
-      "category": "CONNECTOR",
+      "category": "Connector",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3531,7 +3533,7 @@
       "arabicFolded": "بعد",
       "pronunciation": "baʿda",
       "english": "after",
-      "category": "CONNECTOR",
+      "category": "Connector",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3544,7 +3546,7 @@
       "arabicFolded": "قبل",
       "pronunciation": "qabla",
       "english": "before",
-      "category": "CONNECTOR",
+      "category": "Connector",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3555,9 +3557,9 @@
       "id": "lesson-getting-to-know-each-other__continents",
       "arabic": "قَارَّةٌ",
       "arabicFolded": "قارة",
-      "pronunciation": "qaarrah",
+      "pronunciation": "qārrah",
       "english": "continent",
-      "category": "CONTINENTS",
+      "category": "Continents",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3568,9 +3570,9 @@
       "id": "lesson-getting-to-know-each-other__continents-2",
       "arabic": "قَارَّاتٌ",
       "arabicFolded": "قارات",
-      "pronunciation": "qaarraat",
+      "pronunciation": "qārrāt",
       "english": "continents",
-      "category": "CONTINENTS",
+      "category": "Continents",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3583,7 +3585,7 @@
       "arabicFolded": "أفريقيا",
       "pronunciation": "Afrīqiyā",
       "english": "Africa",
-      "category": "EXAMPLES",
+      "category": "Examples",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3596,7 +3598,7 @@
       "arabicFolded": "آسيا",
       "pronunciation": "Āsiyā",
       "english": "Asia",
-      "category": "EXAMPLES",
+      "category": "Examples",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3609,7 +3611,7 @@
       "arabicFolded": "أوروبا",
       "pronunciation": "Ūrūbbā",
       "english": "Europe",
-      "category": "EXAMPLES",
+      "category": "Examples",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3622,7 +3624,7 @@
       "arabicFolded": "أمريكا الشمالية",
       "pronunciation": "Amrīkā ash-Shamāliyya",
       "english": "North America",
-      "category": "EXAMPLES",
+      "category": "Examples",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3631,11 +3633,11 @@
     },
     {
       "id": "lesson-getting-to-know-each-other__examples-5",
-      "arabic": "أَمْرِيكَا الجَنُوبِيَّةُ",
+      "arabic": "أَمْرِيكَا الْجَنُوبِيَّةُ",
       "arabicFolded": "أمريكا الجنوبية",
       "pronunciation": "Amrīkā al-Janūbiyya",
       "english": "South America",
-      "category": "EXAMPLES",
+      "category": "Examples",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3648,7 +3650,7 @@
       "arabicFolded": "أستراليا",
       "pronunciation": "Ustrāliyā",
       "english": "Australia",
-      "category": "EXAMPLES",
+      "category": "Examples",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3657,11 +3659,11 @@
     },
     {
       "id": "lesson-getting-to-know-each-other__examples-7",
-      "arabic": "القَارَّةُ القُطْبِيَّةُ الجَنُوبِيَّةُ",
+      "arabic": "الْقَارَّةُ الْقُطْبِيَّةُ الْجَنُوبِيَّةُ",
       "arabicFolded": "القارة القطبية الجنوبية",
       "pronunciation": "al-Qārrah al-Quṭbiyyah al-Janūbiyyah",
       "english": "Antarctica",
-      "category": "EXAMPLES",
+      "category": "Examples",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3674,7 +3676,7 @@
       "arabicFolded": "شرق",
       "pronunciation": "sharq",
       "english": "east",
-      "category": "COMPASS DIRECTIONS",
+      "category": "Compass directions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3687,7 +3689,7 @@
       "arabicFolded": "غرب",
       "pronunciation": "gharb",
       "english": "west",
-      "category": "COMPASS DIRECTIONS",
+      "category": "Compass directions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3700,7 +3702,7 @@
       "arabicFolded": "شمال",
       "pronunciation": "shamāl",
       "english": "north",
-      "category": "COMPASS DIRECTIONS",
+      "category": "Compass directions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3713,7 +3715,7 @@
       "arabicFolded": "جنوب",
       "pronunciation": "janūb",
       "english": "south",
-      "category": "COMPASS DIRECTIONS",
+      "category": "Compass directions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -3727,8 +3729,8 @@
       "pronunciation": "Injiltirā",
       "english": "England",
       "category": "Countries",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "England",
       "nationalityArabic": "إِنْجِلِيزِيّ",
       "nationalityPronunciation": "Injilīzī",
@@ -3745,8 +3747,8 @@
       "pronunciation": "Injilīzī",
       "english": "English",
       "category": "Nationalities",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "England",
       "isExtra": false,
       "topicSlugs": [
@@ -3761,8 +3763,8 @@
       "pronunciation": "Britāniyā",
       "english": "Britain",
       "category": "Countries",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Britain",
       "nationalityArabic": "بِرِيطَانِيّ",
       "nationalityPronunciation": "Britānī",
@@ -3779,8 +3781,8 @@
       "pronunciation": "Britānī",
       "english": "British",
       "category": "Nationalities",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Britain",
       "isExtra": false,
       "topicSlugs": [
@@ -3795,8 +3797,8 @@
       "pronunciation": "Faransā",
       "english": "France",
       "category": "Countries",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "France",
       "nationalityArabic": "فَرَنْسِيّ",
       "nationalityPronunciation": "Faransī",
@@ -3813,8 +3815,8 @@
       "pronunciation": "Faransī",
       "english": "French",
       "category": "Nationalities",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "France",
       "isExtra": false,
       "topicSlugs": [
@@ -3829,8 +3831,8 @@
       "pronunciation": "Almāniyā",
       "english": "Germany",
       "category": "Countries",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Germany",
       "nationalityArabic": "أَلْمَانِيّ",
       "nationalityPronunciation": "Almānī",
@@ -3847,8 +3849,8 @@
       "pronunciation": "Almānī",
       "english": "German",
       "category": "Nationalities",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Germany",
       "isExtra": false,
       "topicSlugs": [
@@ -3863,8 +3865,8 @@
       "pronunciation": "Isbāniyā",
       "english": "Spain",
       "category": "Countries",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Spain",
       "nationalityArabic": "إِسْبَانِيّ",
       "nationalityPronunciation": "Isbānī",
@@ -3881,8 +3883,8 @@
       "pronunciation": "Isbānī",
       "english": "Spanish",
       "category": "Nationalities",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Spain",
       "isExtra": false,
       "topicSlugs": [
@@ -3897,8 +3899,8 @@
       "pronunciation": "Īṭāliyā",
       "english": "Italy",
       "category": "Countries",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Italy",
       "nationalityArabic": "إِيطَالِيّ",
       "nationalityPronunciation": "Īṭālī",
@@ -3915,8 +3917,8 @@
       "pronunciation": "Īṭālī",
       "english": "Italian",
       "category": "Nationalities",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Italy",
       "isExtra": false,
       "topicSlugs": [
@@ -3931,8 +3933,8 @@
       "pronunciation": "Hūlandā",
       "english": "Netherlands",
       "category": "Countries",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Netherlands",
       "nationalityArabic": "هُولَنْدِيّ",
       "nationalityPronunciation": "Hūlandī",
@@ -3949,8 +3951,8 @@
       "pronunciation": "Hūlandī",
       "english": "Dutch",
       "category": "Nationalities",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Netherlands",
       "isExtra": false,
       "topicSlugs": [
@@ -3965,8 +3967,8 @@
       "pronunciation": "Rūsiyā",
       "english": "Russia",
       "category": "Countries",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Russia",
       "nationalityArabic": "رُوسِيّ",
       "nationalityPronunciation": "Rūsī",
@@ -3983,8 +3985,8 @@
       "pronunciation": "Rūsī",
       "english": "Russian",
       "category": "Nationalities",
-      "subCategory": "EUROPE",
-      "continent": "EUROPE",
+      "subCategory": "Europe",
+      "continent": "Europe",
       "country": "Russia",
       "isExtra": false,
       "topicSlugs": [
@@ -3999,8 +4001,8 @@
       "pronunciation": "aṣ-Ṣīn",
       "english": "China",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "China",
       "nationalityArabic": "صِينِيّ",
       "nationalityPronunciation": "Ṣīnī",
@@ -4017,8 +4019,8 @@
       "pronunciation": "Ṣīnī",
       "english": "Chinese",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "China",
       "isExtra": false,
       "topicSlugs": [
@@ -4028,13 +4030,13 @@
     },
     {
       "id": "lesson-getting-to-know-each-other__country__japan",
-      "arabic": "اليَابَانُ",
+      "arabic": "الْيَابَانُ",
       "arabicFolded": "اليابان",
       "pronunciation": "al-Yābān",
       "english": "Japan",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Japan",
       "nationalityArabic": "يَابَانِيّ",
       "nationalityPronunciation": "Yābānī",
@@ -4051,8 +4053,8 @@
       "pronunciation": "Yābānī",
       "english": "Japanese",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Japan",
       "isExtra": false,
       "topicSlugs": [
@@ -4067,8 +4069,8 @@
       "pronunciation": "Bākistān",
       "english": "Pakistan",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Pakistan",
       "nationalityArabic": "بَاكِسْتَانِيّ",
       "nationalityPronunciation": "Bākistānī",
@@ -4085,8 +4087,8 @@
       "pronunciation": "Bākistānī",
       "english": "Pakistani",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Pakistan",
       "isExtra": false,
       "topicSlugs": [
@@ -4096,13 +4098,13 @@
     },
     {
       "id": "lesson-getting-to-know-each-other__country__india",
-      "arabic": "الهِنْدُ",
+      "arabic": "الْهِنْدُ",
       "arabicFolded": "الهند",
       "pronunciation": "al-Hind",
       "english": "India",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "India",
       "nationalityArabic": "هِنْدِيّ",
       "nationalityPronunciation": "Hindī",
@@ -4119,8 +4121,8 @@
       "pronunciation": "Hindī",
       "english": "Indian",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "India",
       "isExtra": false,
       "topicSlugs": [
@@ -4135,8 +4137,8 @@
       "pronunciation": "Banghlādīsh",
       "english": "Bangladesh",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Bangladesh",
       "nationalityArabic": "بَنْغَلَادِيشِيّ",
       "nationalityPronunciation": "Banghlādīshī",
@@ -4153,8 +4155,8 @@
       "pronunciation": "Banghlādīshī",
       "english": "Bangladeshi",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Bangladesh",
       "isExtra": false,
       "topicSlugs": [
@@ -4169,8 +4171,8 @@
       "pronunciation": "Indūnīsiyā",
       "english": "Indonesia",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Indonesia",
       "nationalityArabic": "إِنْدُونِيسِيّ",
       "nationalityPronunciation": "Indūnīsī",
@@ -4187,8 +4189,8 @@
       "pronunciation": "Indūnīsī",
       "english": "Indonesian",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Indonesia",
       "isExtra": false,
       "topicSlugs": [
@@ -4203,8 +4205,8 @@
       "pronunciation": "Mālīziyā",
       "english": "Malaysia",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Malaysia",
       "nationalityArabic": "مَالِيزِيّ",
       "nationalityPronunciation": "Mālīzī",
@@ -4221,8 +4223,8 @@
       "pronunciation": "Mālīzī",
       "english": "Malaysian",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Malaysia",
       "isExtra": false,
       "topicSlugs": [
@@ -4237,8 +4239,8 @@
       "pronunciation": "Īrān",
       "english": "Iran",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Iran",
       "nationalityArabic": "إِيرَانِيّ",
       "nationalityPronunciation": "Īrānī",
@@ -4255,8 +4257,8 @@
       "pronunciation": "Īrānī",
       "english": "Iranian",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Iran",
       "isExtra": false,
       "topicSlugs": [
@@ -4266,13 +4268,13 @@
     },
     {
       "id": "lesson-getting-to-know-each-other__country__iraq",
-      "arabic": "العِرَاقُ",
+      "arabic": "الْعِرَاقُ",
       "arabicFolded": "العراق",
       "pronunciation": "al-ʿIrāq",
       "english": "Iraq",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Iraq",
       "nationalityArabic": "عِرَاقِيّ",
       "nationalityPronunciation": "ʿIrāqī",
@@ -4289,8 +4291,8 @@
       "pronunciation": "ʿIrāqī",
       "english": "Iraqi",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Iraq",
       "isExtra": false,
       "topicSlugs": [
@@ -4305,8 +4307,8 @@
       "pronunciation": "Turkiyā",
       "english": "Turkey",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Turkey",
       "nationalityArabic": "تُرْكِيّ",
       "nationalityPronunciation": "Turkī",
@@ -4323,8 +4325,8 @@
       "pronunciation": "Turkī",
       "english": "Turkish",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Turkey",
       "isExtra": false,
       "topicSlugs": [
@@ -4339,8 +4341,8 @@
       "pronunciation": "Afghānistān",
       "english": "Afghanistan",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Afghanistan",
       "nationalityArabic": "أَفْغَانِيّ",
       "nationalityPronunciation": "Afghānī",
@@ -4357,8 +4359,8 @@
       "pronunciation": "Afghānī",
       "english": "Afghan",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Afghanistan",
       "isExtra": false,
       "topicSlugs": [
@@ -4373,8 +4375,8 @@
       "pronunciation": "Uzbakistān",
       "english": "Uzbekistan",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Uzbekistan",
       "nationalityArabic": "أُوزْبَكِيّ",
       "nationalityPronunciation": "Uzbakī",
@@ -4391,8 +4393,8 @@
       "pronunciation": "Uzbakī",
       "english": "Uzbek",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Uzbekistan",
       "isExtra": false,
       "topicSlugs": [
@@ -4407,8 +4409,8 @@
       "pronunciation": "as-Suʿūdiyyah",
       "english": "Saudi Arabia",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Saudi Arabia",
       "nationalityArabic": "سُعُودِيّ",
       "nationalityPronunciation": "Suʿūdī",
@@ -4425,8 +4427,8 @@
       "pronunciation": "Suʿūdī",
       "english": "Saudi",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Saudi Arabia",
       "isExtra": false,
       "topicSlugs": [
@@ -4436,13 +4438,13 @@
     },
     {
       "id": "lesson-getting-to-know-each-other__country__yemen",
-      "arabic": "اليَمَنُ",
+      "arabic": "الْيَمَنُ",
       "arabicFolded": "اليمن",
       "pronunciation": "al-Yaman",
       "english": "Yemen",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Yemen",
       "nationalityArabic": "يَمَنِيّ",
       "nationalityPronunciation": "Yamanī",
@@ -4459,8 +4461,8 @@
       "pronunciation": "Yamanī",
       "english": "Yemeni",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Yemen",
       "isExtra": false,
       "topicSlugs": [
@@ -4475,8 +4477,8 @@
       "pronunciation": "ʿUmān",
       "english": "Oman",
       "category": "Countries",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Oman",
       "nationalityArabic": "عُمَانِيّ",
       "nationalityPronunciation": "ʿUmānī",
@@ -4493,8 +4495,8 @@
       "pronunciation": "ʿUmānī",
       "english": "Omani",
       "category": "Nationalities",
-      "subCategory": "ASIA",
-      "continent": "ASIA",
+      "subCategory": "Asia",
+      "continent": "Asia",
       "country": "Oman",
       "isExtra": false,
       "topicSlugs": [
@@ -4509,8 +4511,8 @@
       "pronunciation": "Miṣr",
       "english": "Egypt",
       "category": "Countries",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "Egypt",
       "nationalityArabic": "مِصْرِيّ",
       "nationalityPronunciation": "Miṣrī",
@@ -4527,8 +4529,8 @@
       "pronunciation": "Miṣrī",
       "english": "Egyptian",
       "category": "Nationalities",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "Egypt",
       "isExtra": false,
       "topicSlugs": [
@@ -4543,8 +4545,8 @@
       "pronunciation": "as-Sūdān",
       "english": "Sudan",
       "category": "Countries",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "Sudan",
       "nationalityArabic": "سُودَانِيّ",
       "nationalityPronunciation": "Sūdānī",
@@ -4561,8 +4563,8 @@
       "pronunciation": "Sūdānī",
       "english": "Sudanese",
       "category": "Nationalities",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "Sudan",
       "isExtra": false,
       "topicSlugs": [
@@ -4577,8 +4579,8 @@
       "pronunciation": "aṣ-Ṣūmāl",
       "english": "Somalia",
       "category": "Countries",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "Somalia",
       "nationalityArabic": "صُومَالِيّ",
       "nationalityPronunciation": "Ṣūmālī",
@@ -4595,8 +4597,8 @@
       "pronunciation": "Ṣūmālī",
       "english": "Somali",
       "category": "Nationalities",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "Somalia",
       "isExtra": false,
       "topicSlugs": [
@@ -4608,11 +4610,11 @@
       "id": "lesson-getting-to-know-each-other__country__libya",
       "arabic": "لِيبْيَا",
       "arabicFolded": "ليبيا",
-      "pronunciation": "Lībiyā",
+      "pronunciation": "Lībyā",
       "english": "Libya",
       "category": "Countries",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "Libya",
       "nationalityArabic": "لِيبِيّ",
       "nationalityPronunciation": "Lībī",
@@ -4629,8 +4631,8 @@
       "pronunciation": "Lībī",
       "english": "Libyan",
       "category": "Nationalities",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "Libya",
       "isExtra": false,
       "topicSlugs": [
@@ -4645,8 +4647,8 @@
       "pronunciation": "Nījīriyā",
       "english": "Nigeria",
       "category": "Countries",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "Nigeria",
       "nationalityArabic": "نِيجِيرِيّ",
       "nationalityPronunciation": "Nījīrī",
@@ -4663,8 +4665,8 @@
       "pronunciation": "Nījīrī",
       "english": "Nigerian",
       "category": "Nationalities",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "Nigeria",
       "isExtra": false,
       "topicSlugs": [
@@ -4679,8 +4681,8 @@
       "pronunciation": "Janūb Afrīqiyā",
       "english": "South Africa",
       "category": "Countries",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "South Africa",
       "nationalityArabic": "جَنُوبُ أَفْرِيقِيّ",
       "nationalityPronunciation": "Janūb Afrīqī",
@@ -4697,8 +4699,8 @@
       "pronunciation": "Janūb Afrīqī",
       "english": "South African",
       "category": "Nationalities",
-      "subCategory": "AFRICA",
-      "continent": "AFRICA",
+      "subCategory": "Africa",
+      "continent": "Africa",
       "country": "South Africa",
       "isExtra": false,
       "topicSlugs": [
@@ -4713,8 +4715,8 @@
       "pronunciation": "Amrīkā",
       "english": "America",
       "category": "Countries",
-      "subCategory": "NORTH AMERICA",
-      "continent": "NORTH AMERICA",
+      "subCategory": "North America",
+      "continent": "North America",
       "country": "America",
       "nationalityArabic": "أَمْرِيكِيّ",
       "nationalityPronunciation": "Amrīkī",
@@ -4731,8 +4733,8 @@
       "pronunciation": "Amrīkī",
       "english": "American",
       "category": "Nationalities",
-      "subCategory": "NORTH AMERICA",
-      "continent": "NORTH AMERICA",
+      "subCategory": "North America",
+      "continent": "North America",
       "country": "America",
       "isExtra": false,
       "topicSlugs": [
@@ -4747,8 +4749,8 @@
       "pronunciation": "Kanadā",
       "english": "Canada",
       "category": "Countries",
-      "subCategory": "NORTH AMERICA",
-      "continent": "NORTH AMERICA",
+      "subCategory": "North America",
+      "continent": "North America",
       "country": "Canada",
       "nationalityArabic": "كَنَدِيّ",
       "nationalityPronunciation": "Kanadī",
@@ -4765,8 +4767,8 @@
       "pronunciation": "Kanadī",
       "english": "Canadian",
       "category": "Nationalities",
-      "subCategory": "NORTH AMERICA",
-      "continent": "NORTH AMERICA",
+      "subCategory": "North America",
+      "continent": "North America",
       "country": "Canada",
       "isExtra": false,
       "topicSlugs": [
@@ -4776,13 +4778,13 @@
     },
     {
       "id": "lesson-getting-to-know-each-other__country__mexico",
-      "arabic": "المَكْسِيكُ",
+      "arabic": "الْمَكْسِيكُ",
       "arabicFolded": "المكسيك",
       "pronunciation": "al-Maksīk",
       "english": "Mexico",
       "category": "Countries",
-      "subCategory": "NORTH AMERICA",
-      "continent": "NORTH AMERICA",
+      "subCategory": "North America",
+      "continent": "North America",
       "country": "Mexico",
       "nationalityArabic": "مَكْسِيكِيّ",
       "nationalityPronunciation": "Maksīkī",
@@ -4799,8 +4801,8 @@
       "pronunciation": "Maksīkī",
       "english": "Mexican",
       "category": "Nationalities",
-      "subCategory": "NORTH AMERICA",
-      "continent": "NORTH AMERICA",
+      "subCategory": "North America",
+      "continent": "North America",
       "country": "Mexico",
       "isExtra": false,
       "topicSlugs": [
@@ -4810,13 +4812,13 @@
     },
     {
       "id": "lesson-getting-to-know-each-other__country__brazil",
-      "arabic": "البِرَازِيلُ",
+      "arabic": "الْبِرَازِيلُ",
       "arabicFolded": "البرازيل",
       "pronunciation": "al-Barāzīl",
       "english": "Brazil",
       "category": "Countries",
-      "subCategory": "SOUTH AMERICA",
-      "continent": "SOUTH AMERICA",
+      "subCategory": "South America",
+      "continent": "South America",
       "country": "Brazil",
       "nationalityArabic": "بِرَازِيلِيّ",
       "nationalityPronunciation": "Barāzīlī",
@@ -4833,8 +4835,8 @@
       "pronunciation": "Barāzīlī",
       "english": "Brazilian",
       "category": "Nationalities",
-      "subCategory": "SOUTH AMERICA",
-      "continent": "SOUTH AMERICA",
+      "subCategory": "South America",
+      "continent": "South America",
       "country": "Brazil",
       "isExtra": false,
       "topicSlugs": [
@@ -4849,8 +4851,8 @@
       "pronunciation": "Ustrāliyā",
       "english": "Australia",
       "category": "Countries",
-      "subCategory": "OCEANIA",
-      "continent": "OCEANIA",
+      "subCategory": "Oceania",
+      "continent": "Oceania",
       "country": "Australia",
       "nationalityArabic": "أُسْتَرَالِيّ",
       "nationalityPronunciation": "Ustrālī",
@@ -4867,8 +4869,8 @@
       "pronunciation": "Ustrālī",
       "english": "Australian",
       "category": "Nationalities",
-      "subCategory": "OCEANIA",
-      "continent": "OCEANIA",
+      "subCategory": "Oceania",
+      "continent": "Oceania",
       "country": "Australia",
       "isExtra": false,
       "topicSlugs": [
@@ -4882,7 +4884,7 @@
       "arabicFolded": "طالب",
       "pronunciation": "ṭālib",
       "english": "student",
-      "category": "PEOPLE",
+      "category": "People",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -4895,7 +4897,7 @@
       "arabicFolded": "مدرس",
       "pronunciation": "mudarris",
       "english": "teacher",
-      "category": "PEOPLE",
+      "category": "People",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -4908,7 +4910,7 @@
       "arabicFolded": "صديق",
       "pronunciation": "ṣadīq",
       "english": "friend",
-      "category": "PEOPLE",
+      "category": "People",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -4921,7 +4923,7 @@
       "arabicFolded": "عدو",
       "pronunciation": "ʿaduww",
       "english": "enemy",
-      "category": "PEOPLE",
+      "category": "People",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -4934,7 +4936,7 @@
       "arabicFolded": "تدريب",
       "pronunciation": "tadrīb",
       "english": "exercise",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -4947,7 +4949,7 @@
       "arabicFolded": "قرأ",
       "pronunciation": "qaraʾa",
       "english": "to read",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -4960,7 +4962,7 @@
       "arabicFolded": "كتب",
       "pronunciation": "kataba",
       "english": "to write",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -4973,7 +4975,7 @@
       "arabicFolded": "أجاب",
       "pronunciation": "ajāba",
       "english": "to answer",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -4986,7 +4988,7 @@
       "arabicFolded": "صل",
       "pronunciation": "sil",
       "english": "connect",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -4999,7 +5001,7 @@
       "arabicFolded": "بدل",
       "pronunciation": "baddala",
       "english": "replace",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -5012,7 +5014,7 @@
       "arabicFolded": "سؤال",
       "pronunciation": "suʾāl",
       "english": "question",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -5025,7 +5027,7 @@
       "arabicFolded": "مثال",
       "pronunciation": "mithāl",
       "english": "example",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -5038,7 +5040,7 @@
       "arabicFolded": "فقرة",
       "pronunciation": "fiqrah",
       "english": "paragraph",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -5051,7 +5053,7 @@
       "arabicFolded": "عن",
       "pronunciation": "ʿan",
       "english": "about",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -5064,7 +5066,7 @@
       "arabicFolded": "كما",
       "pronunciation": "kamā",
       "english": "like / as",
-      "category": "COMMON TERMS IN EXCERCISE BOOKS AND QUESTIONS",
+      "category": "Common terms in exercise books and questions",
       "isExtra": false,
       "topicSlugs": [
         "getting-to-know-each-other"
@@ -5077,7 +5079,7 @@
       "arabicFolded": "مكتبة مكتبات",
       "pronunciation": "maktabah / maktabat",
       "english": "library / libraries",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5090,7 +5092,7 @@
       "arabicFolded": "مختبر مختبرات",
       "pronunciation": "mukhtabar / mukhtabarat",
       "english": "laboratory / laboratories",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5103,7 +5105,7 @@
       "arabicFolded": "ممحاة مماح",
       "pronunciation": "mimḥāh / mamāḥin",
       "english": "eraser / erasers",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5116,7 +5118,7 @@
       "arabicFolded": "مبراة مبار",
       "pronunciation": "mibrāh / mabārin",
       "english": "sharpener / sharpeners",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5129,7 +5131,7 @@
       "arabicFolded": "لوحة لوحات",
       "pronunciation": "lawhah / lawhat",
       "english": "board / boards",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5140,9 +5142,9 @@
       "id": "lesson-nouns-in-the-classroom__classroom-singular-and-plural__ممسحة__مماسح__mimsahah-mamasih__cloth-wiper-cloths-wipers",
       "arabic": "مِمْسَحَة / مَمَاسِح",
       "arabicFolded": "ممسحة مماسح",
-      "pronunciation": "mimsahah / Mamāsiḥ",
+      "pronunciation": "mimsaḥah / mamāsiḥ",
       "english": "cloth/wiper / cloths/wipers",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5155,7 +5157,7 @@
       "arabicFolded": "حجرة حجرات",
       "pronunciation": "hujrah / Ḥujurāt",
       "english": "room / rooms",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5168,7 +5170,7 @@
       "arabicFolded": "حجرة الدراسة حجرات الدراسة",
       "pronunciation": "hujra-tu d-dirasah / Ḥujurātu ad-dirāsah",
       "english": "classroom / classrooms",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5181,7 +5183,7 @@
       "arabicFolded": "مكتب مكاتب",
       "pronunciation": "maktab / makatib",
       "english": "desk/office / desks/offices",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5194,7 +5196,7 @@
       "arabicFolded": "مقعد مقاعد",
       "pronunciation": "maqʿad / maqaʿid",
       "english": "seat / seats",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5207,7 +5209,7 @@
       "arabicFolded": "نافذة نوافذ",
       "pronunciation": "nafidhah / nawafidh",
       "english": "window / windows",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5220,7 +5222,7 @@
       "arabicFolded": "مروحة مراوح",
       "pronunciation": "mirwahah / marawih",
       "english": "fan / fans",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5233,7 +5235,7 @@
       "arabicFolded": "دفتر دفاتر",
       "pronunciation": "daftar / dafatir",
       "english": "notebook / notebooks",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5246,7 +5248,7 @@
       "arabicFolded": "مسطرة مساطر",
       "pronunciation": "mistarah / masatir",
       "english": "ruler / rulers",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5257,9 +5259,9 @@
       "id": "lesson-nouns-in-the-classroom__classroom-singular-and-plural__خريطة__خراي-ط__kharitah-kharait__map-maps",
       "arabic": "خَرِيطَة / خَرَائِط",
       "arabicFolded": "خريطة خرائط",
-      "pronunciation": "kharitah / khara’it",
+      "pronunciation": "kharīṭah / kharāʾiṭ",
       "english": "map / maps",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5272,7 +5274,7 @@
       "arabicFolded": "صورة صور",
       "pronunciation": "surah / suwar",
       "english": "picture / pictures",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5285,7 +5287,7 @@
       "arabicFolded": "نقطة نقط",
       "pronunciation": "nuqtah / nuqat",
       "english": "dot/point / dots/points",
-      "category": "Classroom Singular and Plural",
+      "category": "Classroom singular and plural",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5298,7 +5300,7 @@
       "arabicFolded": "من",
       "pronunciation": "min",
       "english": "from",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5311,7 +5313,7 @@
       "arabicFolded": "إلى",
       "pronunciation": "ilā",
       "english": "to",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5324,7 +5326,7 @@
       "arabicFolded": "مع",
       "pronunciation": "maʿa",
       "english": "with",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5337,7 +5339,7 @@
       "arabicFolded": "ل",
       "pronunciation": "li",
       "english": "for / to",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5350,7 +5352,7 @@
       "arabicFolded": "ب",
       "pronunciation": "bi",
       "english": "with / by / using",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5363,7 +5365,7 @@
       "arabicFolded": "في",
       "pronunciation": "fī",
       "english": "in",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5376,7 +5378,7 @@
       "arabicFolded": "على",
       "pronunciation": "ʿalā",
       "english": "on",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5389,7 +5391,7 @@
       "arabicFolded": "بين",
       "pronunciation": "bayna",
       "english": "between",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5402,7 +5404,7 @@
       "arabicFolded": "تحت",
       "pronunciation": "taḥta",
       "english": "under",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5415,7 +5417,7 @@
       "arabicFolded": "فوق",
       "pronunciation": "fawqa",
       "english": "above",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5428,7 +5430,7 @@
       "arabicFolded": "أمام",
       "pronunciation": "amāma",
       "english": "in front",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5441,7 +5443,7 @@
       "arabicFolded": "وراء",
       "pronunciation": "warāʾa",
       "english": "behind",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5454,7 +5456,7 @@
       "arabicFolded": "عن",
       "pronunciation": "ʿan",
       "english": "about",
-      "category": "PREPOSITIONS",
+      "category": "Prepositions",
       "isExtra": false,
       "topicSlugs": [
         "nouns-in-the-classroom"
@@ -5491,7 +5493,7 @@
       "id": "lesson-the-marketplace-and-colours__professions__باي-ع__باي-عون__bai-baiun__seller-sellers",
       "arabic": "بَائِع / بَائِعُون",
       "arabicFolded": "بائع / بائعون",
-      "pronunciation": "bā’iʿ / bāʾiʿūn",
+      "pronunciation": "bāʾiʿ / bāʾiʿūn",
       "english": "seller / sellers",
       "category": "Professions",
       "isExtra": false,
@@ -5946,7 +5948,7 @@
       "id": "lesson-the-marketplace-and-colours__foods__حبة-بازلاء__بازلاء__habbat-bazila-bazilla__pea-peas",
       "arabic": "حَبَّة بَازِلَّاء / بَازِلَّاء",
       "arabicFolded": "حبة بازلاء / بازلاء",
-      "pronunciation": "ḥabbat bāzilā’ / bāzillāʾ",
+      "pronunciation": "ḥabbat bāzillāʾ / bāzillāʾ",
       "english": "pea / peas",
       "category": "Foods",
       "isExtra": false,
@@ -6052,7 +6054,7 @@
       "arabicFolded": "ممسحة / مماسح",
       "pronunciation": "mimsaḥah / mamāsiḥ",
       "english": "mop / mops",
-      "category": "Household & Cleaning",
+      "category": "Household & cleaning",
       "isExtra": false,
       "topicSlugs": [
         "the-marketplace"
@@ -6065,7 +6067,7 @@
       "arabicFolded": "جاروف / جواريف",
       "pronunciation": "jārūf / jawārīf",
       "english": "dustpan / dustpans",
-      "category": "Household & Cleaning",
+      "category": "Household & cleaning",
       "isExtra": false,
       "topicSlugs": [
         "the-marketplace"
@@ -6078,7 +6080,7 @@
       "arabicFolded": "دلو / دلاء",
       "pronunciation": "dalw / dilāʾ",
       "english": "bucket / buckets",
-      "category": "Household & Cleaning",
+      "category": "Household & cleaning",
       "isExtra": false,
       "topicSlugs": [
         "the-marketplace"
@@ -6091,7 +6093,7 @@
       "arabicFolded": "أداة نظافة / أدوات نظافة",
       "pronunciation": "adāt naẓāfah / adawāt naẓāfah",
       "english": "cleaning tool / cleaning tools",
-      "category": "Household & Cleaning",
+      "category": "Household & cleaning",
       "isExtra": false,
       "topicSlugs": [
         "the-marketplace"
@@ -6169,7 +6171,7 @@
       "arabicFolded": "ميزان / موازين",
       "pronunciation": "mīzān / mawāzīn",
       "english": "scale / scales",
-      "category": "General Objects",
+      "category": "General objects",
       "isExtra": false,
       "topicSlugs": [
         "the-marketplace"
@@ -6182,7 +6184,7 @@
       "arabicFolded": "أداة مكتبية / أدوات مكتبية",
       "pronunciation": "adāt maktabiyyah / adawāt maktabiyyah",
       "english": "stationery item / stationery",
-      "category": "General Objects",
+      "category": "General objects",
       "isExtra": false,
       "topicSlugs": [
         "the-marketplace"
@@ -6195,7 +6197,7 @@
       "arabicFolded": "نقد / نقود",
       "pronunciation": "naqd / nuqūd",
       "english": "money/cash / monies/currencies",
-      "category": "General Objects",
+      "category": "General objects",
       "isExtra": false,
       "topicSlugs": [
         "the-marketplace"
@@ -6208,7 +6210,7 @@
       "arabicFolded": "سكين / سكاكين",
       "pronunciation": "sikkīn / sakākīn",
       "english": "knife / knives",
-      "category": "General Objects",
+      "category": "General objects",
       "isExtra": false,
       "topicSlugs": [
         "the-marketplace"
@@ -6221,7 +6223,7 @@
       "arabicFolded": "عود كبريت / أعواد كبريت",
       "pronunciation": "ʿūd kibrīt / aʿwād kibrīt",
       "english": "matchstick / matchsticks",
-      "category": "General Objects",
+      "category": "General objects",
       "isExtra": false,
       "topicSlugs": [
         "the-marketplace"
@@ -6444,7 +6446,7 @@
       "arabicFolded": "إمام / أئمة",
       "pronunciation": "imām / aʾimmah",
       "english": "imam / imams",
-      "category": "Islamic Identites",
+      "category": "Islamic identities",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6457,7 +6459,7 @@
       "arabicFolded": "مسلم / مسلمون / مسلمين",
       "pronunciation": "muslim / muslimūn / muslimīn",
       "english": "Muslim / Muslims",
-      "category": "Islamic Identites",
+      "category": "Islamic identities",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6470,7 +6472,7 @@
       "arabicFolded": "رب / أرباب",
       "pronunciation": "rabb / arbāb",
       "english": "Lord / lords",
-      "category": "Islamic Identites",
+      "category": "Islamic identities",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6479,11 +6481,11 @@
     },
     {
       "id": "lesson-command-verbs-in-the-qur-an__islamic-identites__الله__allah__allah-god",
-      "arabic": "اللَّه / —",
-      "arabicFolded": "الله / —",
+      "arabic": "اللَّه",
+      "arabicFolded": "الله",
       "pronunciation": "Allāh",
-      "english": "Allah / God / —",
-      "category": "Islamic Identites",
+      "english": "Allah / God",
+      "category": "Islamic identities",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6496,7 +6498,7 @@
       "arabicFolded": "شيطان / شياطين",
       "pronunciation": "shayṭān / shayāṭīn",
       "english": "devil / devils",
-      "category": "Islamic Identites",
+      "category": "Islamic identities",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6509,7 +6511,7 @@
       "arabicFolded": "مسجد / مساجد",
       "pronunciation": "masjid / masājid",
       "english": "mosque / mosques",
-      "category": "In the Mosque",
+      "category": "In the mosque",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6522,7 +6524,7 @@
       "arabicFolded": "منبر / منابر",
       "pronunciation": "minbar / manābir",
       "english": "pulpit / pulpits",
-      "category": "In the Mosque",
+      "category": "In the mosque",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6535,7 +6537,7 @@
       "arabicFolded": "خطبة / خطب",
       "pronunciation": "khuṭbah / khuṭab",
       "english": "sermon / sermons",
-      "category": "In the Mosque",
+      "category": "In the mosque",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6548,7 +6550,7 @@
       "arabicFolded": "حمد / أحماد",
       "pronunciation": "ḥamd / aḥmād",
       "english": "praise / praises",
-      "category": "In the Mosque",
+      "category": "In the mosque",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6609,10 +6611,10 @@
     },
     {
       "id": "lesson-command-verbs-in-the-qur-an__language__العربية__al-arabiyyah__arabic-language",
-      "arabic": "العَرَبِيَّة / —",
-      "arabicFolded": "العربية / —",
+      "arabic": "الْعَرَبِيَّة",
+      "arabicFolded": "العربية",
       "pronunciation": "al-ʿarabiyyah",
-      "english": "Arabic language / —",
+      "english": "Arabic language",
       "category": "Language",
       "isExtra": false,
       "topicSlugs": [
@@ -6622,10 +6624,10 @@
     },
     {
       "id": "lesson-command-verbs-in-the-qur-an__language__قرا-ن__quran__quran",
-      "arabic": "قُرْآن / —",
-      "arabicFolded": "قرآن / —",
+      "arabic": "قُرْآن",
+      "arabicFolded": "قرآن",
       "pronunciation": "qurʾān",
-      "english": "Qur'an / —",
+      "english": "Qur'an",
       "category": "Language",
       "isExtra": false,
       "topicSlugs": [
@@ -6678,7 +6680,7 @@
       "arabicFolded": "حسنة / حسنات",
       "pronunciation": "ḥasanah / ḥasanāt",
       "english": "good deed / good deeds",
-      "category": "Character and Actions",
+      "category": "Character and actions",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6691,7 +6693,7 @@
       "arabicFolded": "سيئة / سيئات",
       "pronunciation": "sayyiʾah / sayyiʾāt",
       "english": "bad deed / sin / bad deeds",
-      "category": "Character and Actions",
+      "category": "Character and actions",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6704,7 +6706,7 @@
       "arabicFolded": "ميزان / موازين",
       "pronunciation": "mīzān / mawāzīn",
       "english": "scale / balance / scales",
-      "category": "Character and Actions",
+      "category": "Character and actions",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -6717,7 +6719,7 @@
       "arabicFolded": "قلب / قلوب",
       "pronunciation": "qalb / qulūb",
       "english": "heart / hearts",
-      "category": "Character and Actions",
+      "category": "Character and actions",
       "isExtra": false,
       "topicSlugs": [
         "command-verbs-in-the-qur-an"
@@ -10614,5 +10616,5 @@
     "name": "AMAR Arabic Programme",
     "docUrl": "https://docs.google.com/document/d/1wqbU7rsLUm0wqCjQPS2PbtCTThZOxnE2CnClxa8DETc/edit"
   },
-  "fetchedAt": "2026-12-11T06:36:17.466Z"
+  "fetchedAt": "2026-12-11T17:18:09.503Z"
 }

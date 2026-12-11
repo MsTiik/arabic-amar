@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T06:36:17.466Z",
+  "generatedAt": "2026-12-11T17:18:09.503Z",
   "totals": {
     "lessons": 12,
     "topics": 12,
@@ -11,9 +11,9 @@
   },
   "audioCoverage": {
     "vocabTotal": 450,
-    "vocabWithAudio": 291,
-    "vocabMissingAudio": 159,
-    "coveragePercent": 65,
+    "vocabWithAudio": 316,
+    "vocabMissingAudio": 134,
+    "coveragePercent": 70,
     "byTopic": [
       {
         "slug": "body-parts",
@@ -43,57 +43,57 @@
         "slug": "days-of-the-week",
         "name": "Days of the Week",
         "total": 14,
-        "withAudio": 10,
-        "missingAudio": 4,
-        "coveragePercent": 71
+        "withAudio": 14,
+        "missingAudio": 0,
+        "coveragePercent": 100
       },
       {
         "slug": "islamic-and-gregorian-months",
         "name": "Islamic and Gregorian Months",
         "total": 28,
-        "withAudio": 24,
-        "missingAudio": 4,
-        "coveragePercent": 86
+        "withAudio": 25,
+        "missingAudio": 3,
+        "coveragePercent": 89
       },
       {
         "slug": "entities",
         "name": "Entities",
         "total": 45,
-        "withAudio": 34,
-        "missingAudio": 11,
-        "coveragePercent": 76
+        "withAudio": 36,
+        "missingAudio": 9,
+        "coveragePercent": 80
       },
       {
         "slug": "getting-to-know-each-other",
         "name": "Getting to know each other",
         "total": 128,
-        "withAudio": 87,
-        "missingAudio": 41,
-        "coveragePercent": 68
+        "withAudio": 93,
+        "missingAudio": 35,
+        "coveragePercent": 73
       },
       {
         "slug": "nouns-in-the-classroom",
         "name": "Nouns in the Classroom",
         "total": 30,
-        "withAudio": 15,
-        "missingAudio": 15,
-        "coveragePercent": 50
+        "withAudio": 18,
+        "missingAudio": 12,
+        "coveragePercent": 60
       },
       {
         "slug": "verbs-in-the-classroom",
         "name": "Verbs in the Classroom",
         "total": 15,
-        "withAudio": 3,
-        "missingAudio": 12,
-        "coveragePercent": 20
+        "withAudio": 10,
+        "missingAudio": 5,
+        "coveragePercent": 67
       },
       {
         "slug": "the-marketplace",
         "name": "The Marketplace",
         "total": 59,
-        "withAudio": 32,
-        "missingAudio": 27,
-        "coveragePercent": 54
+        "withAudio": 33,
+        "missingAudio": 26,
+        "coveragePercent": 56
       },
       {
         "slug": "colours",
@@ -107,9 +107,9 @@
         "slug": "command-verbs-in-the-qur-an",
         "name": "Command Verbs in the Qur’an",
         "total": 32,
-        "withAudio": 22,
-        "missingAudio": 10,
-        "coveragePercent": 69
+        "withAudio": 23,
+        "missingAudio": 9,
+        "coveragePercent": 72
       }
     ]
   },
@@ -118,7 +118,7 @@
       "code": "missing-audio",
       "severity": "info",
       "message": "Vocabulary words do not have a matching audio-manifest entry.",
-      "count": 159,
+      "count": 134,
       "examples": [
         "lesson-body-parts: جَبِينٌ / jabīnun / Forehead",
         "lesson-body-parts: فَمٌ / famun / Mouth",

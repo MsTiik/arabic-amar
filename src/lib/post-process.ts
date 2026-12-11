@@ -8,6 +8,7 @@ import type {
   VocabEntry,
 } from "./types";
 import { foldForSearch } from "./diacritics";
+import { addArticleSukun } from "./tashkeel";
 
 const NOTE_MIN_CHARS = 60;
 const NOTE_MIN_REPEATS = 3;
@@ -290,7 +291,7 @@ const COLOURS_LESSON_ID = "lesson-colours";
 const COLOURS_SLUG = "colours";
 
 const COLOURS_TITLE = "Colours";
-const COLOURS_TITLE_ARABIC = "الأَلْوَانُ";
+const COLOURS_TITLE_ARABIC = "الْأَلْوَانُ";
 const MARKETPLACE_TITLE = "The Marketplace";
 const MARKETPLACE_TITLE_ARABIC = "السُّوقُ التِّجَارِيُّ";
 const COLOUR_CATEGORIES = new Set(["Colours"]);
@@ -659,5 +660,140 @@ export function correctConjugationLabels(content: SiteContent): SiteContent {
   return {
     ...content,
     conjugations: content.conjugations.map(correctConjugationCategory),
+  };
+}
+
+/* ---------- Level 1 house style (site audit 2.1–2.5) ---------- */
+
+/**
+ * Fully vowelled Arabic lesson titles. The source document has some titles
+ * unvowelled or wrong (الرقم is "the digit", singular), so these win over it.
+ */
+const LESSON_TITLES_ARABIC: Record<string, string> = {
+  "lesson-body-parts": "جِسْمُ الْإِنْسَانِ",
+  "lesson-numbers": "الْأَعْدَادُ",
+  "lesson-time": "السَّاعَةُ",
+  "lesson-days-of-the-week": "أَيَّامُ الْأُسْبُوعِ",
+  "lesson-islamic-and-gregorian-months": "الْأَشْهُرُ الْهِجْرِيَّةُ وَالْمِيلَادِيَّةُ",
+  "lesson-entities": "الْكَائِنَاتُ",
+  "lesson-getting-to-know-each-other": "التَّعَارُفُ",
+  "lesson-verbs-in-the-classroom": "الْأَفْعَالُ فِي حُجْرَةِ الدِّرَاسَةِ",
+};
+
+/**
+ * Transliteration slips against the house standard (ā/ī/ū, ʾ for hamza, never
+ * "oo"/"aa" or a straight apostrophe), keyed by lesson and unvowelled Arabic
+ * so they keep applying whether or not the source document is fixed. IDs are
+ * left alone, so learner progress carries over.
+ */
+const TRANSLITERATION_CORRECTIONS: ReadonlyArray<readonly [lessonId: string, arabic: string, pronunciation: string]> = [
+  ["lesson-entities", "بَرْسِيمٌ", "barsīm"],
+  ["lesson-getting-to-know-each-other", "قَارَّةٌ", "qārrah"],
+  ["lesson-getting-to-know-each-other", "قَارَّاتٌ", "qārrāt"],
+  ["lesson-getting-to-know-each-other", "لِيبْيَا", "Lībyā"],
+  ["lesson-nouns-in-the-classroom", "مِمْسَحَة / مَمَاسِح", "mimsaḥah / mamāsiḥ"],
+  ["lesson-nouns-in-the-classroom", "خَرِيطَة / خَرَائِط", "kharīṭah / kharāʾiṭ"],
+  ["lesson-the-marketplace-and-colours", "بَائِع / بَائِعُون", "bāʾiʿ / bāʾiʿūn"],
+  ["lesson-the-marketplace-and-colours", "حَبَّة بَازِلَّاء / بَازِلَّاء", "ḥabbat bāzillāʾ / bāzillāʾ"],
+];
+
+const TRANSLITERATION_CORRECTIONS_BY_KEY = new Map(
+  TRANSLITERATION_CORRECTIONS.map(([lessonId, arabic, pronunciation]) => [
+    vocabularyFormKey(lessonId, arabic),
+    pronunciation,
+  ]),
+);
+
+/** "اللَّه / —": the source table's "no plural" dash, which would render on cards. */
+const PLACEHOLDER_SEGMENT = /\s*\/\s*[—–-]\s*$/u;
+
+function dropPlaceholder(text: string): string {
+  return text.replace(PLACEHOLDER_SEGMENT, "").trim();
+}
+
+/** Glued words and typos in the source document's category labels. */
+const LABEL_WORD_FIXES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bISLAMICMONTHS\b/i, "Islamic months"],
+  [/\bGREGORIANMONTHS\b/i, "Gregorian months"],
+  [/\bexcercise\b/i, "exercise"],
+  [/\bidentites\b/i, "identities"],
+];
+
+/** Words that keep a capital inside a sentence-case label. */
+const PROPER_NOUNS = /\b(islamic|gregorian|hijri|europe|asia|africa|oceania|north america|south america|america|qur['’]an|allah)\b/gi;
+
+/**
+ * "HUNDREDS(100 - 900)" → "Hundreds (100–900)", "CORE / INTERNAL" →
+ * "Core / internal", "Household & Cleaning" → "Household & cleaning".
+ */
+export function tidyCategoryLabel(label: string): string {
+  let out = label.trim();
+  for (const [from, to] of LABEL_WORD_FIXES) out = out.replace(from, to);
+  out = out
+    .replace(/(\S)\(/g, "$1 (")
+    .replace(/(\d)\s*[-–]\s*(\d)/g, "$1–$2")
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .replace(PROPER_NOUNS, (word) => word.replace(/(^|\s)(\p{L})/gu, (_m, sp: string, ch: string) => sp + ch.toUpperCase()));
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
+
+const DAYS_TOPIC_SLUG = "days-of-the-week";
+const DAYS_TIP =
+  "The week starts on Sunday, and most day names are numbers: al-aḥad (Sunday) comes from aḥad, one; " +
+  "al-ithnayn (Monday) from ithnān, two; ath-thulāthāʾ (Tuesday) from thalāthah, three; " +
+  "al-arbiʿāʾ (Wednesday) from arbaʿah, four; al-khamīs (Thursday) from khamsah, five. " +
+  "Friday, al-jumuʿah, is the day of gathering for the congregational prayer.";
+
+/**
+ * Level 1 house style, applied last so source-document drift can't bring the
+ * old forms back:
+ * - 2.1 transliteration slips and "/ —" placeholders;
+ * - 2.2 vowelled Arabic lesson titles;
+ * - 2.3 sukūn on the article's lām before a moon letter;
+ * - 2.4 sentence-case category labels;
+ * - 2.5 a tip on the Days page explaining that the week starts on Sunday.
+ * IDs never change: they are learners' progress keys.
+ */
+export function applyLevelOneHouseStyle(content: SiteContent): SiteContent {
+  const titleFor = (lessonId: string, current: string | undefined): string | undefined =>
+    addArticleSukun(LESSON_TITLES_ARABIC[lessonId] ?? current ?? "") || current;
+  const lessonById = new Map(content.lessons.map((lesson) => [lesson.id, lesson]));
+
+  return {
+    ...content,
+    lessons: content.lessons.map((lesson) => ({
+      ...lesson,
+      titleArabic: titleFor(lesson.id, lesson.titleArabic),
+    })),
+    topics: content.topics.map((topic) => {
+      const lessonId = topic.lessonIds[0];
+      const lesson = lessonId ? lessonById.get(lessonId) : undefined;
+      const nameArabic =
+        lessonId && lesson && topic.nameArabic === lesson.titleArabic
+          ? titleFor(lessonId, topic.nameArabic)
+          : topic.nameArabic && addArticleSukun(topic.nameArabic);
+      const notes =
+        topic.slug === DAYS_TOPIC_SLUG && !(topic.notes ?? []).includes(DAYS_TIP)
+          ? [DAYS_TIP, ...(topic.notes ?? [])]
+          : topic.notes;
+      return { ...topic, nameArabic, notes };
+    }),
+    vocab: content.vocab.map((entry) => {
+      const pronunciation =
+        TRANSLITERATION_CORRECTIONS_BY_KEY.get(vocabularyFormKey(entry.lessonId, entry.arabic)) ??
+        entry.pronunciation;
+      const arabic = addArticleSukun(dropPlaceholder(entry.arabic));
+      return {
+        ...entry,
+        arabic,
+        arabicFolded: dropPlaceholder(entry.arabicFolded),
+        ...(pronunciation !== undefined ? { pronunciation: dropPlaceholder(pronunciation) } : {}),
+        english: dropPlaceholder(entry.english),
+        category: tidyCategoryLabel(entry.category),
+        ...(entry.subCategory ? { subCategory: tidyCategoryLabel(entry.subCategory) } : {}),
+        ...(entry.continent ? { continent: tidyCategoryLabel(entry.continent) } : {}),
+      };
+    }),
   };
 }

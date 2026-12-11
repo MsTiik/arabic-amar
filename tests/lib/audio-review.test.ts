@@ -46,6 +46,9 @@ describe("coreVowelling", () => {
       ["كُرْسِيٌّ", "كُرْسِيّ"],
       ["وَاحِدُ", "وَاحِد"],
       ["لَٰكِنْ", "لَكِنْ"],
+      ["اللَّه", "اللهُ"],
+      ["اللّٰهِ", "اللهِ"],
+      ["بِاللَّهِ", "بِاللهِ"],
     ];
     for (const [a, b] of same) expect(coreVowelling(a), `${a} / ${b}`).toBe(coreVowelling(b));
   });
@@ -57,6 +60,8 @@ describe("coreVowelling", () => {
       ["رَجُل", "رِجْلٌ"],
       ["صَفَر", "صِفْرٌ"],
       ["مَنْ", "مِنْ"],
+      ["لَهُ", "لِهِ"], // only the name of Allah drops its lām vowels
+      ["اللَّه", "اللَّهُمَّ"],
     ];
     for (const [a, b] of different) expect(coreVowelling(a), `${a} / ${b}`).not.toBe(coreVowelling(b));
   });

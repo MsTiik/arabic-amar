@@ -587,14 +587,16 @@ export function classifyHeaderlessTable(rows: string[][]): TableClassification {
   return { kind: "unknown" };
 }
 
+// The Arabic week starts on Sunday: al-aḥad is "the first", al-ithnayn "the
+// second", and so on, so the ordering exercise follows that order.
 const WEEKDAY_LOOKUP: Record<string, number> = {
-  monday: 1,
-  tuesday: 2,
-  wednesday: 3,
-  thursday: 4,
-  friday: 5,
-  saturday: 6,
-  sunday: 7,
+  sunday: 1,
+  monday: 2,
+  tuesday: 3,
+  wednesday: 4,
+  thursday: 5,
+  friday: 6,
+  saturday: 7,
 };
 
 // Each tuple is [name-variant, hijri-month-number]. The flat-array form

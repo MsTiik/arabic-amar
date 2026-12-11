@@ -472,8 +472,12 @@ describe("Level 2 vocabulary bank coverage", () => {
           .some((field) => field.includes(folded)),
       );
     };
-    expect(matches("continents").map((entry) => entry.arabic)).toContain("قَارَّاتٍ");
-    expect(matches("qarrat").map((entry) => entry.arabic)).toContain("قَارَّاتٍ");
+    // Level 1 also teaches قَارَّات (qārrāt), so the bank keeps one entry for
+    // the word and tags it with the Level 2 topics too.
+    const continents = (query: string) =>
+      matches(query).find((entry) => entry.arabicFolded === foldForSearch("قَارَّاتٍ"));
+    expect(continents("continents")?.topicSlugs).toContain("level-2-home-and-places-sentences");
+    expect(continents("qarrat")?.topicSlugs).toContain("level-2-home-and-places-sentences");
     expect(matches("قارات").map((entry) => entry.english)).toContain("continents");
     expect(matches("hadaiq").map((entry) => entry.arabic)).toContain("حَدَائِق");
     expect(matches("prostration").map((entry) => entry.arabic)).toContain("سُجُود");

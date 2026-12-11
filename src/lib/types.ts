@@ -25,7 +25,7 @@ export interface VocabEntry {
   isExtra: boolean;
   /** Numeric value when the entry is a number (Lesson 2). */
   numericValue?: number;
-  /** ISO weekday index (1=Mon..7=Sun) when the entry is a day of the week. */
+  /** Weekday in the Arabic week (1=Sun..7=Sat) when the entry is a day of the week. */
   weekdayIndex?: number;
   /** 1..12 month index when the entry is a Gregorian/Hijri month. */
   monthIndex?: number;

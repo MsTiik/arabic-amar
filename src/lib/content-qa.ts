@@ -1,5 +1,7 @@
 import { createAudioCoverageStats, hasAudioForWord, type AudioCoverageStats } from "./audio";
 import type { ContentWarning } from "./parser";
+import { tidyCategoryLabel } from "./post-process";
+import { hasBareArticleBeforeMoon } from "./tashkeel";
 import type { SiteContent, VocabEntry } from "./types";
 
 type QaSeverity = "info" | "warning" | "error";
@@ -118,6 +120,66 @@ export function createContentQaReport(
     });
   }
 
+  const translitSlips = content.vocab.filter((entry) => hasTranslitSlip(entry.pronunciation ?? ""));
+  if (translitSlips.length > 0) {
+    addIssue(issues, {
+      code: "translit-style",
+      severity: "error",
+      message:
+        "Transliterations break the house standard: use ā/ī/ū (not doubled vowels) and ʾ for hamza (not an apostrophe).",
+      count: translitSlips.length,
+      examples: translitSlips.map(exampleVocab),
+    });
+  }
+
+  const placeholders = content.vocab.filter((entry) =>
+    [entry.arabic, entry.pronunciation ?? "", entry.english].some(hasPlaceholder),
+  );
+  if (placeholders.length > 0) {
+    addIssue(issues, {
+      code: "placeholder-text",
+      severity: "error",
+      message: "Source-table placeholders (\"/ —\") would render on learner cards.",
+      count: placeholders.length,
+      examples: placeholders.map(exampleVocab),
+    });
+  }
+
+  const bareArticles = [
+    ...content.lessons
+      .filter((lesson) => hasBareArticleBeforeMoon(lesson.titleArabic ?? ""))
+      .map((lesson) => `lesson ${lesson.number}: ${lesson.titleArabic}`),
+    ...content.vocab.filter((entry) => hasBareArticleBeforeMoon(entry.arabic)).map(exampleVocab),
+  ];
+  if (bareArticles.length > 0) {
+    addIssue(issues, {
+      code: "article-without-sukun",
+      severity: "warning",
+      message: "The lām of the article should carry a sukūn before a moon letter (الْقَمَر).",
+      count: bareArticles.length,
+      examples: bareArticles,
+    });
+  }
+
+  const rawLabels = [
+    ...new Set(
+      content.vocab.flatMap((entry) =>
+        [entry.category, entry.subCategory, entry.continent].filter(
+          (label): label is string => Boolean(label) && tidyCategoryLabel(label!) !== label,
+        ),
+      ),
+    ),
+  ];
+  if (rawLabels.length > 0) {
+    addIssue(issues, {
+      code: "raw-category-labels",
+      severity: "warning",
+      message: "Category labels should be in sentence case with tidy spacing (\"Hundreds (100–900)\").",
+      count: rawLabels.length,
+      examples: rawLabels,
+    });
+  }
+
   const missingAudio = content.vocab.filter((entry) => !hasAudioForWord(entry.arabic));
   if (missingAudio.length > 0) {
     addIssue(issues, {
@@ -177,4 +239,14 @@ function duplicateGroups<T>(items: T[], getKey: (item: T) => string): Array<[str
     groups.set(key, [...(groups.get(key) ?? []), item]);
   }
   return [...groups.entries()].filter(([, group]) => group.length > 1);
+}
+
+/** Doubled vowels ("oo", "ee", "aa") or a straight/curly apostrophe for hamza. */
+export function hasTranslitSlip(pronunciation: string): boolean {
+  return /oo|ee|aa|ii|uu/i.test(pronunciation) || /['‘’`]/.test(pronunciation);
+}
+
+/** A "/ —" or bare "—" cell copied from the source table. */
+export function hasPlaceholder(text: string): boolean {
+  return /(^|\/)\s*[—–]\s*($|\/)/u.test(text);
 }
