@@ -1,6 +1,7 @@
 import audioLocal from "../../content/audio-local.json";
 import audioManifest from "../../content/audio-manifest.json";
-import { audioManifestKey } from "./audio-keys";
+import audioReview from "../../content/audio-review.json";
+import { audioManifestKey, coreVowelling, isVowelled } from "./audio-keys";
 import type { SiteContent } from "./types";
 
 export interface AudioEntry {
@@ -51,8 +52,42 @@ interface LocalAudioMap {
   quran: Record<string, string>;
 }
 
+/**
+ * Human + speech-recognition review of the recordings, applied at lookup so
+ * the fetched manifest (which the build refreshes) never needs hand edits.
+ */
+export interface AudioReview {
+  version: 1;
+  /** Manifest key → why the recording must never play (wrong word, poor
+   *  quality, a bare prefix…). */
+  removed: Record<string, string>;
+  /** Manifest key → the vowelled form(s) the recording actually says. Used
+   *  for keys shared by different words (كَتَبَ kataba / كُتُب kutub): the
+   *  recording plays only for words with the same core vowelling. */
+  readings: Record<string, { forms: string[]; note?: string }>;
+  /** Keys a person has listened to and kept. */
+  verified: string[];
+}
+
 const manifest = audioManifest as AudioManifest;
 const local = audioLocal as LocalAudioMap;
+const review = audioReview as AudioReview;
+
+/** Whether a reviewed recording may be used for this spelling of the word. */
+export function recordingMatches(
+  key: string,
+  arabic: string,
+  policy: AudioReview = review,
+): boolean {
+  if (key in policy.removed) return false;
+  const reading = policy.readings[key];
+  if (!reading) return true;
+  // Unvowelled text gives nothing to compare; the recording is the reading
+  // the review settled on for this spelling.
+  if (!isVowelled(arabic)) return true;
+  const core = coreVowelling(arabic);
+  return reading.forms.some((form) => coreVowelling(form) === core);
+}
 
 /** Get a playable audio URL for an Arabic word. Falls back through stripped
  *  variants the same way the build script does, so newly-added words don't
@@ -63,6 +98,7 @@ export function getAudioForWord(arabic: string): AudioEntry | undefined {
   if (!key) return undefined;
   const entry = manifest.entries[key];
   if (!entry) return undefined;
+  if (!recordingMatches(key, arabic)) return undefined;
   // Prefer the mirrored same-origin copy (small MP3, CDN + service-worker
   // cacheable) over streaming from Wikimedia Commons at play time.
   const localUrl = local.entries[key];

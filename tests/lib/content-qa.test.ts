@@ -74,9 +74,10 @@ describe("createContentQaReport", () => {
         vocab: [
           {
             id: "missing-english",
-            arabic: "قلم",
-            arabicFolded: "قلم",
-            pronunciation: "qalam",
+            // A made-up word, so it never gains a recording in the manifest.
+            arabic: "ززز",
+            arabicFolded: "ززز",
+            pronunciation: "zzz",
             english: "",
             category: "General",
             isExtra: false,
@@ -115,11 +116,11 @@ describe("createContentQaReport", () => {
         vocab: [
           {
             id: "paired",
-            arabic: "حُجْرَة / حُجُر",
-            arabicFolded: "حجرة حجر",
-            pronunciation: "ḥujrah / ḥujar",
-            english: "room → rooms",
-            category: "Classroom",
+            arabic: "قَلْب / قُلُوب",
+            arabicFolded: "قلب قلوب",
+            pronunciation: "qalb / qulūb",
+            english: "heart → hearts",
+            category: "Body",
             isExtra: false,
             topicSlugs: ["one"],
             lessonId: "lesson-one",
