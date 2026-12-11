@@ -25,7 +25,9 @@ import {
 } from "../../src/data/level-two-grammar";
 import { LEVEL_TWO_VOCAB_SETS } from "../../src/data/level-two-vocab-sets";
 import { VERB_FAMILIES } from "../../src/data/verb-families";
+import { NAMES_OF_ALLAH } from "../../src/data/names-of-allah";
 import { getSiteContent } from "../../src/lib/content";
+import { NAMES_OF_ALLAH_VOCAB } from "../../src/lib/names-of-allah";
 import { foldedSearchMatches, foldForSearch } from "../../src/lib/diacritics";
 import {
   cliticFreeArabicForms,
@@ -503,5 +505,57 @@ describe("Level 2 vocabulary bank coverage", () => {
         (entry) => entry.arabic === "كَتَبَ" && entry.english === "he wrote",
       ),
     ).toBe(true);
+  });
+});
+
+describe("Names of Allah in the vocabulary bank", () => {
+  const bank = getVocabularyBankContent(getSiteContent());
+  const namesTopic = bank.vocab.filter((entry) => entry.topicSlugs.includes("names-of-allah"));
+  const search = (query: string) => {
+    const folded = foldForSearch(query);
+    return namesTopic.filter((entry) =>
+      [
+        entry.arabicFolded,
+        ...(entry.arabicSearchForms ?? []),
+        foldForSearch(entry.pronunciation ?? ""),
+        foldForSearch(entry.english),
+      ].some((value) => foldedSearchMatches(value, folded, { exactArabic: true })),
+    );
+  };
+
+  test("every name, or its merged entry, carries the names-of-allah topic", () => {
+    for (const name of NAMES_OF_ALLAH_VOCAB) {
+      const match = namesTopic.find(
+        (entry) =>
+          entry.arabicFolded === name.arabicFolded &&
+          foldForSearch(entry.english) === foldForSearch(name.english),
+      );
+      expect(match, name.id).toBeDefined();
+    }
+  });
+
+  test("finds ar-Raḥmān by Arabic, transliteration and English", () => {
+    const rahman = NAMES_OF_ALLAH.find((name) => name.id === "ar-rahman")!;
+    const englishOf = (query: string) => search(query).map((entry) => entry.english);
+    expect(englishOf("الرحمن")).toContain(rahman.shortMeaning);
+    expect(englishOf("rahman")).toContain(rahman.shortMeaning);
+    expect(englishOf(rahman.shortMeaning)).toContain(rahman.shortMeaning);
+  });
+
+  test("lists a Names of Allah topic linking to the collection, after Level 2", () => {
+    const topic = bank.topics.find((entry) => entry.slug === "names-of-allah");
+    expect(topic).toMatchObject({
+      name: "Names of Allah",
+      href: "/vocabulary/names-of-allah",
+      ruleCount: 0,
+      conversationCount: 0,
+    });
+    expect(topic!.vocabCount).toBe(namesTopic.length);
+    expect(topic!.order).toBe(Math.max(...bank.topics.map((entry) => entry.order)));
+  });
+
+  test("names are not Level 2 entries and stay out of practice content", () => {
+    expect(getLevelTwoVocabularyEntries().some((entry) => entry.id.startsWith("names-of-allah__"))).toBe(false);
+    expect(getSiteContent().vocab.some((entry) => entry.id.startsWith("names-of-allah__"))).toBe(false);
   });
 });

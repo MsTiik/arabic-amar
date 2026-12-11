@@ -3,13 +3,19 @@ import {
   checkFillBlankAnswer,
   checkMatchPairsAnswer,
   checkOrderingAnswer,
+  gradedQuestionCount,
   makeClozeDeck,
   makeConnectingLettersDeck,
   makeMatchPairsDeck,
   makeWhichLetterDeck,
   normalizeAnswers,
 } from "../../src/lib/exercises";
-import type { GrammarRule, MatchPair, VocabEntry } from "../../src/lib/types";
+import type {
+  ExerciseDeck,
+  GrammarRule,
+  MatchPair,
+  VocabEntry,
+} from "../../src/lib/types";
 
 describe("normalizeAnswers", () => {
   test("strips macrons and case markers", () => {
@@ -297,5 +303,22 @@ describe("makeConnectingLettersDeck", () => {
       title: "x",
     });
     expect(deck.questions).toEqual([]);
+  });
+});
+
+describe("gradedQuestionCount", () => {
+  test("leaves intro cards out of the graded total", () => {
+    const deck: ExerciseDeck = {
+      id: "deck-test",
+      title: "Test",
+      questions: [
+        { id: "a", kind: "flashcard", prompt: "a", intro: true },
+        { id: "b", kind: "flashcard", prompt: "b", intro: true },
+        { id: "c", kind: "flashcard", prompt: "c" },
+        { id: "d", kind: "multiple-choice-ar-to-en", prompt: "d" },
+        { id: "e", kind: "match-pairs", prompt: "e", intro: false },
+      ],
+    };
+    expect(gradedQuestionCount(deck)).toBe(3);
   });
 });

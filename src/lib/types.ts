@@ -319,6 +319,8 @@ export interface ExerciseQuestion {
   answerDetail?: string;
   sourceLabel?: string;
   showAudio?: boolean;
+  /** Flashcard shown to meet a word: one Next button, no attempt recorded, not scored. */
+  intro?: boolean;
   options?: ExerciseOption[];
   correctAnswerId?: string;
   /** For fill-in-the-blank: accepted plain-text answers, all lowercased + whitespace-trimmed. */
@@ -345,5 +347,7 @@ export interface ExerciseDeck {
   title: string;
   topicSlug?: string;
   lessonId?: string;
+  /** Names of Allah sessions: set number 1–11, or 0 for a review-only session. */
+  setNumber?: number;
   questions: ExerciseQuestion[];
 }

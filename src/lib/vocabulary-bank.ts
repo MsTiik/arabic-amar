@@ -18,6 +18,7 @@ import { LEVEL_TWO_GRAMMAR_SHEETS, chartForms, plainArabic } from "@/data/level-
 import type { GrammarItem, LevelTwoGrammarSheet } from "@/data/level-two-grammar";
 import { VERB_FAMILIES, VERB_FORM_KEYS } from "@/data/verb-families";
 import { foldForSearch } from "@/lib/diacritics";
+import { NAMES_OF_ALLAH_TOPIC_SLUG, NAMES_OF_ALLAH_VOCAB } from "@/lib/names-of-allah";
 import type { SiteContent, Topic, VocabEntry } from "@/lib/types";
 
 export function vocabThemeTopicSlug(theme: Pick<LevelTwoVocabTheme, "slug">): string {
@@ -481,7 +482,13 @@ export function getVocabularyBankContent(base: SiteContent): {
     vocab.map((entry, index) => [entryKey(entry), index]),
   );
 
-  for (const entry of getLevelTwoVocabularyEntries()) {
+  // Names of Allah are searchable here but are not Level 2 and never enter
+  // practice/home vocab: they are appended to this vocabulary-only view.
+  const namesEntries = NAMES_OF_ALLAH_VOCAB.map((entry) => ({
+    ...entry,
+    topicSlugs: [...entry.topicSlugs],
+  }));
+  for (const entry of [...getLevelTwoVocabularyEntries(), ...namesEntries]) {
     const key = entryKey(entry);
     const existingIndex = entryIndexByContent.get(key);
     if (existingIndex === undefined) {
@@ -514,6 +521,18 @@ export function getVocabularyBankContent(base: SiteContent): {
       ruleCount: 0,
       conversationCount: 0,
     })),
+    {
+      slug: NAMES_OF_ALLAH_TOPIC_SLUG,
+      name: "Names of Allah",
+      href: "/vocabulary/names-of-allah",
+      order: firstLevelTwoOrder + LEVEL_TWO_TOPICS.length,
+      lessonIds: [NAMES_OF_ALLAH_TOPIC_SLUG],
+      vocabCount: vocab.filter((entry) =>
+        entry.topicSlugs.includes(NAMES_OF_ALLAH_TOPIC_SLUG),
+      ).length,
+      ruleCount: 0,
+      conversationCount: 0,
+    },
   ];
 
   return { vocab, topics };

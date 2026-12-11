@@ -19,6 +19,18 @@ export interface AnalyticsEvents {
     question_count: number;
     topic_slug?: string;
     lesson_id?: string;
+    /** Names of Allah sessions: set 1–11, or 0 for a review-only session. */
+    set_number?: number;
+  };
+  /** An unfinished session ended: how far the learner got before leaving. */
+  practice_session_exited: AnalyticsEvents["practice_session_started"] & {
+    /** 0-based index of the card the learner had reached. */
+    question_index: number;
+    /** Graded answers given so far (intro cards don't count). */
+    answered: number;
+    correct: number;
+    wrong: number;
+    reason: "exit_button" | "left_page";
   };
   practice_session_completed: AnalyticsEvents["practice_session_started"] & {
     correct: number;

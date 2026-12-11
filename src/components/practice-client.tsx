@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   AlertTriangle,
   CalendarClock,
@@ -48,7 +48,14 @@ import type {
   VocabEntry,
 } from "@/lib/types";
 import { ExerciseRunner } from "@/components/exercise-runner";
-import { buildNamesOfAllahFlashcardDeck } from "@/lib/names-of-allah";
+import { NamesOfAllahNudge } from "@/components/names-of-allah-nudge";
+import {
+  buildNamesOfAllahSessionDeck,
+  getCurrentNameSetIndex,
+  getDueNameIds,
+  hasStartedNames,
+  NAMES_OF_ALLAH_SET_COUNT,
+} from "@/lib/names-of-allah";
 import { getLessonIdentity } from "@/lib/lesson-identity";
 
 interface Props {
@@ -66,11 +73,30 @@ export function PracticeClient(props: Props) {
   );
 }
 
+const noopSubscribe = () => () => {};
+/** False during server render and hydration, true once stored progress is readable. */
+function useProgressReadable(): boolean {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
+
+/** `?set=N` (1–11) as a 0-based index; anything else means "Continue". */
+function parseNamesSetParam(raw: string | null): number | undefined {
+  if (!raw || !/^\d+$/.test(raw)) return undefined;
+  const n = Number(raw);
+  return n >= 1 && n <= NAMES_OF_ALLAH_SET_COUNT ? n - 1 : undefined;
+}
+
 function buildUrlDeck({
   allWordIds,
   deckParam,
   kindParam,
+  namesSetIndex,
   progress,
+  progressReadable,
   topicSlug,
   topics,
   vocab,
@@ -78,7 +104,9 @@ function buildUrlDeck({
   allWordIds: string[];
   deckParam: string | null;
   kindParam: string;
+  namesSetIndex: number | undefined;
   progress: ReturnType<typeof useProgress>;
+  progressReadable: boolean;
   topicSlug: string;
   topics: Topic[];
   vocab: VocabEntry[];
@@ -123,7 +151,11 @@ function buildUrlDeck({
     });
   }
   if (deckParam === "names-of-allah") {
-    return buildNamesOfAllahFlashcardDeck();
+    // The Names deck depends on which names were started. Until stored
+    // progress is readable (hydration) progress looks empty, and the snapshot
+    // below would lock a returning learner into set 1.
+    if (!progressReadable) return null;
+    return buildNamesOfAllahSessionDeck(progress, { setIndex: namesSetIndex });
   }
   if (topicSlug) {
     const topic = topics.find((t) => t.slug === topicSlug);
@@ -141,7 +173,8 @@ function PracticeInner({ vocab, topics, lessons, rules }: Props) {
   const topicSlug = search.get("topic") ?? "";
   const rawKindParam = search.get("kind");
   const kindParam = search.get("kind") ?? "mc"; // "flashcard" | "mc" | "fill" | "gender" | "ordering"
-  const urlDeckKey = `${deckParam ?? ""}|${topicSlug}|${kindParam}`;
+  const namesSetIndex = deckParam === "names-of-allah" ? parseNamesSetParam(search.get("set")) : undefined;
+  const urlDeckKey = `${deckParam ?? ""}|${topicSlug}|${kindParam}|${namesSetIndex ?? ""}`;
   const hasUrlParams = Boolean(deckParam || topicSlug || rawKindParam);
 
   return (
@@ -154,6 +187,7 @@ function PracticeInner({ vocab, topics, lessons, rules }: Props) {
       deckParam={deckParam}
       topicSlug={topicSlug}
       kindParam={kindParam}
+      namesSetIndex={namesSetIndex}
       hasUrlParams={hasUrlParams}
     />
   );
@@ -167,23 +201,26 @@ function PracticeSession({
   deckParam,
   topicSlug,
   kindParam,
+  namesSetIndex,
   hasUrlParams,
 }: Props & {
   deckParam: string | null;
   topicSlug: string;
   kindParam: string;
+  namesSetIndex: number | undefined;
   hasUrlParams: boolean;
 }) {
   const router = useRouter();
 
   const progress = useProgress();
+  const progressReadable = useProgressReadable();
   const allWordIds = useMemo(() => vocab.map((v) => v.id), [vocab]);
   const masteryWordIds = useMemo(() => vocab.filter((v) => !v.isExtra).map((v) => v.id), [vocab]);
   const levelTwoDecks = useMemo(
     () => topics.filter((topic) => topic.slug.startsWith("level-2-")).sort((a, b) => a.order - b.order),
     [topics],
   );
-  const urlDeckKey = `${deckParam ?? ""}|${topicSlug}|${kindParam}`;
+  const urlDeckKey = `${deckParam ?? ""}|${topicSlug}|${kindParam}|${namesSetIndex ?? ""}`;
 
   // Manually selected deck (from button clicks) takes precedence over the URL deck.
   const [manualDeck, setManualDeck] = useState<ExerciseDeck | null>(null);
@@ -197,7 +234,9 @@ function PracticeSession({
           allWordIds,
           deckParam,
           kindParam,
+          namesSetIndex,
           progress,
+          progressReadable,
           topicSlug,
           topics,
           vocab,
@@ -211,12 +250,25 @@ function PracticeSession({
       allWordIds,
       deckParam,
       kindParam,
+      namesSetIndex,
       progress,
+      progressReadable,
       topicSlug,
       topics,
       vocab,
     });
-  }, [allWordIds, deckParam, hasUrlParams, kindParam, progress, topicSlug, topics, vocab]);
+  }, [
+    allWordIds,
+    deckParam,
+    hasUrlParams,
+    kindParam,
+    namesSetIndex,
+    progress,
+    progressReadable,
+    topicSlug,
+    topics,
+    vocab,
+  ]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -251,6 +303,11 @@ function PracticeSession({
       <ExerciseRunner
         deck={activeDeck}
         masteryWordIds={masteryWordIds}
+        completionExtra={
+          activeDeck.id === "deck-due" || activeDeck.id === "deck-todays-session" ? (
+            <NamesOfAllahNudge />
+          ) : undefined
+        }
         onExit={exitActive}
         onAttempt={(wordId, correct) => {
           if (wordId)
@@ -264,6 +321,16 @@ function PracticeSession({
 
   const mistakeIds = getMistakeWords(progress, allWordIds);
   const dueIds = getDueStudyWordIds(progress, vocab);
+  const namesCurrentSet = getCurrentNameSetIndex(progress);
+  const namesDueCount = getDueNameIds(progress).length;
+  const namesDueText = `${namesDueCount} ${namesDueCount === 1 ? "name" : "names"} due`;
+  const namesDescription = !hasStartedNames(progress)
+    ? "Start with set 1 · 9 names, a few minutes"
+    : namesCurrentSet === null
+      ? `All 99 started · ${namesDueCount > 0 ? namesDueText : "nothing due today"}`
+      : `Continue · Set ${namesCurrentSet + 1} of ${NAMES_OF_ALLAH_SET_COUNT}${
+          namesDueCount > 0 ? ` · ${namesDueText}` : ""
+        }`;
   const newIds = getNewWordIds(progress, vocab);
 
   function startTodaysSession() {
@@ -415,11 +482,13 @@ function PracticeSession({
           />
           <DeckCard
             title="Names of Allah"
-            description="Practice the full 99-name collection as Arabic flashcards."
+            description={namesDescription}
             icon={Star}
             hue="gold"
             onClick={() => {
-              setManualDeck(buildNamesOfAllahFlashcardDeck());
+              const deck = buildNamesOfAllahSessionDeck(progress);
+              if (deck) setManualDeck(deck);
+              else router.push("/vocabulary/names-of-allah");
             }}
           />
           <DeckCard

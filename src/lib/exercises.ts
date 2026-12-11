@@ -10,7 +10,7 @@ import type {
 } from "./types";
 
 /** Deterministic but per-deck shuffled order. */
-function shuffle<T>(arr: T[], seed: number): T[] {
+export function shuffle<T>(arr: T[], seed: number): T[] {
   const a = [...arr];
   let s = seed || 1;
   for (let i = a.length - 1; i > 0; i--) {
@@ -65,6 +65,11 @@ const HINT_IS_NOT_TRANSLIT = new Set<ExerciseKind>(["connecting-letters"]);
  * Prefers the transliteration, which an English voice can read, and falls back
  * to the Arabic that actually plays.
  */
+/** Questions that are scored: every card except ungraded intro flashcards. */
+export function gradedQuestionCount(deck: ExerciseDeck): number {
+  return deck.questions.filter((question) => !question.intro).length;
+}
+
 export function speakerLabelFor(question: ExerciseQuestion): string {
   const arabic = question.audioArabic ?? question.promptArabic ?? "";
   const hint = question.promptHint?.trim();
