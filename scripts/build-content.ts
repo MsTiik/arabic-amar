@@ -15,11 +15,14 @@ import {
   applySpellingFixes,
   correctConjugationLabels,
   correctKnownVocabulary,
+  correctNumbersAndTime,
   dedupeLongRepeatedEnglish,
+  deriveVerbCardsForEmptyLessons,
   fillIslamicMonthGlosses,
   splitMarketplaceAndColours,
 } from "../src/lib/post-process";
 import { fetchDocxBytes, getDocId, getDocUrl } from "../src/lib/source";
+import { getLevelTwoStudyCards } from "../src/lib/study-cards";
 
 const OUTPUT_PATH = path.resolve(process.cwd(), "content", "content.json");
 const QA_OUTPUT_PATH = path.resolve(process.cwd(), "content", "content-qa.json");
@@ -41,8 +44,13 @@ async function main(): Promise<void> {
   const { content: raw, warnings } = await parseDocxBuffer(buf, { verbose: true });
   const transformed = splitMarketplaceAndColours(
     correctConjugationLabels(
-      correctKnownVocabulary(
-        fillIslamicMonthGlosses(applySpellingFixes(dedupeLongRepeatedEnglish(raw))),
+      deriveVerbCardsForEmptyLessons(
+        correctNumbersAndTime(
+          correctKnownVocabulary(
+            fillIslamicMonthGlosses(applySpellingFixes(dedupeLongRepeatedEnglish(raw))),
+          ),
+        ),
+        getLevelTwoStudyCards(),
       ),
     ),
   );
@@ -78,6 +86,18 @@ async function main(): Promise<void> {
       .join(", ")})`,
   );
   console.log(`[content] wrote ${QA_OUTPUT_PATH}`);
+
+  // A parser warning means part of the source document was dropped (e.g. a
+  // table shape the parser doesn't know). Fail loudly instead of shipping a
+  // lesson with silently missing words. The previous deployment stays live.
+  // Set CONTENT_ALLOW_PARSER_WARNINGS=1 to override for a one-off build.
+  const parserWarnings = warnings.filter((warning) => warning.code === "parser-warning");
+  if (parserWarnings.length > 0 && process.env.CONTENT_ALLOW_PARSER_WARNINGS !== "1") {
+    throw new Error(
+      `${parserWarnings.length} parser warning(s): part of the source document was not imported. ` +
+        "Teach src/lib/parser.ts the new shape, or set CONTENT_ALLOW_PARSER_WARNINGS=1 to build anyway.",
+    );
+  }
 }
 
 void main().catch((err) => {

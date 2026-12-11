@@ -1,35 +1,35 @@
 {
-  "generatedAt": "2026-10-08T12:29:31.643Z",
+  "generatedAt": "2026-12-11T06:36:17.466Z",
   "totals": {
     "lessons": 12,
     "topics": 12,
-    "vocab": 426,
+    "vocab": 450,
     "rules": 21,
     "conversations": 0,
-    "parserWarnings": 4,
-    "issues": 2
+    "parserWarnings": 0,
+    "issues": 1
   },
   "audioCoverage": {
-    "vocabTotal": 426,
-    "vocabWithAudio": 309,
-    "vocabMissingAudio": 117,
-    "coveragePercent": 73,
+    "vocabTotal": 450,
+    "vocabWithAudio": 291,
+    "vocabMissingAudio": 159,
+    "coveragePercent": 65,
     "byTopic": [
       {
         "slug": "body-parts",
         "name": "Body Parts",
         "total": 23,
-        "withAudio": 20,
-        "missingAudio": 3,
-        "coveragePercent": 87
+        "withAudio": 19,
+        "missingAudio": 4,
+        "coveragePercent": 83
       },
       {
         "slug": "numbers",
         "name": "Numbers",
-        "total": 30,
-        "withAudio": 22,
-        "missingAudio": 8,
-        "coveragePercent": 73
+        "total": 39,
+        "withAudio": 26,
+        "missingAudio": 13,
+        "coveragePercent": 67
       },
       {
         "slug": "time",
@@ -43,57 +43,57 @@
         "slug": "days-of-the-week",
         "name": "Days of the Week",
         "total": 14,
-        "withAudio": 14,
-        "missingAudio": 0,
-        "coveragePercent": 100
+        "withAudio": 10,
+        "missingAudio": 4,
+        "coveragePercent": 71
       },
       {
         "slug": "islamic-and-gregorian-months",
         "name": "Islamic and Gregorian Months",
         "total": 28,
-        "withAudio": 26,
-        "missingAudio": 2,
-        "coveragePercent": 93
+        "withAudio": 24,
+        "missingAudio": 4,
+        "coveragePercent": 86
       },
       {
         "slug": "entities",
         "name": "Entities",
         "total": 45,
-        "withAudio": 36,
-        "missingAudio": 9,
-        "coveragePercent": 80
+        "withAudio": 34,
+        "missingAudio": 11,
+        "coveragePercent": 76
       },
       {
         "slug": "getting-to-know-each-other",
         "name": "Getting to know each other",
         "total": 128,
-        "withAudio": 93,
-        "missingAudio": 35,
-        "coveragePercent": 73
+        "withAudio": 87,
+        "missingAudio": 41,
+        "coveragePercent": 68
       },
       {
         "slug": "nouns-in-the-classroom",
         "name": "Nouns in the Classroom",
         "total": 30,
-        "withAudio": 22,
-        "missingAudio": 8,
-        "coveragePercent": 73
+        "withAudio": 15,
+        "missingAudio": 15,
+        "coveragePercent": 50
       },
       {
         "slug": "verbs-in-the-classroom",
         "name": "Verbs in the Classroom",
-        "total": 0,
-        "withAudio": 0,
-        "missingAudio": 0,
-        "coveragePercent": 100
+        "total": 15,
+        "withAudio": 3,
+        "missingAudio": 12,
+        "coveragePercent": 20
       },
       {
         "slug": "the-marketplace",
         "name": "The Marketplace",
         "total": 59,
-        "withAudio": 34,
-        "missingAudio": 25,
-        "coveragePercent": 58
+        "withAudio": 32,
+        "missingAudio": 27,
+        "coveragePercent": 54
       },
       {
         "slug": "colours",
@@ -107,43 +107,31 @@
         "slug": "command-verbs-in-the-qur-an",
         "name": "Command Verbs in the Qur’an",
         "total": 32,
-        "withAudio": 23,
-        "missingAudio": 9,
-        "coveragePercent": 72
+        "withAudio": 22,
+        "missingAudio": 10,
+        "coveragePercent": 69
       }
     ]
   },
   "issues": [
     {
-      "code": "parser-warnings",
-      "severity": "error",
-      "message": "Parser warnings were produced while reading the source document.",
-      "count": 4,
-      "examples": [
-        "Unknown table shape, headers=[Topic Number, Lesson Number, Completed?] in lesson=undefined sub=undefined",
-        "Unknown table shape, headers=[TEENS (11 - 19), ١١, أَحَدَ عَشَرَ, aḥada ʿashara, Eleven] in lesson=2 sub=Vocabulary (Numbers) (lesson=2 sub=Vocabulary (Numbers) heading=2.1.2 Combined Teens)",
-        "Unknown table shape, headers=[300, +, 48] in lesson=2 sub=Vocabulary (Numbers) (lesson=2 sub=Vocabulary (Numbers) heading=2.1.3 Combined Hudreds)",
-        "Unknown table shape, headers=[1000, +, 300, +, 48 (In arabic we say 8 first then 40)] in lesson=2 sub=Vocabulary (Numbers) (lesson=2 sub=Vocabulary (Numbers) heading=2.1.4 Combined Thousands)"
-      ]
-    },
-    {
       "code": "missing-audio",
       "severity": "info",
       "message": "Vocabulary words do not have a matching audio-manifest entry.",
-      "count": 117,
+      "count": 159,
       "examples": [
         "lesson-body-parts: جَبِينٌ / jabīnun / Forehead",
+        "lesson-body-parts: فَمٌ / famun / Mouth",
         "lesson-body-parts: أَسْنَانٌ / asnānun / Teeth",
         "lesson-body-parts: كَتِفٌ / katifun / Shoulder",
         "lesson-numbers: مِائَتَانِ / miʾatāni / Two Hundred",
-        "lesson-numbers: ثَلَاثُمِائَةٌ / thalāthu-miʾa(tun) / Three Hundred",
-        "lesson-numbers: أَرْبَعُمِائَةٌ / arbaʿu-miʾa(tun) / Four Hundred",
-        "lesson-numbers: خَمْسُمِائَةٌ / khamsu-miʾa(tun) / Five Hundred",
-        "lesson-numbers: سِتُّمِائَةٌ / sittu-miʾa(tun) / Six Hundred",
-        "lesson-numbers: سَبْعُمِائَةٌ / sabʿu-miʾa(tun) / Seven Hundred",
-        "lesson-numbers: ثَمَانِمِائَةٌ / thamāni-miʾa(tun) / Eight Hundred",
-        "lesson-numbers: تِسْعُمِائَةٌ / tisʿu-miʾa(tun) / Nine Hundred",
-        "lesson-time: دَقائِق / daqāʾiq / Minute Past (for 1 - 10 minutes past)"
+        "lesson-numbers: ثَلَاثُمِائَةٍ / thalāthu-miʾatin / Three Hundred",
+        "lesson-numbers: أَرْبَعُمِائَةٍ / arbaʿu-miʾatin / Four Hundred",
+        "lesson-numbers: خَمْسُمِائَةٍ / khamsu-miʾatin / Five Hundred",
+        "lesson-numbers: سِتُّمِائَةٍ / sittu-miʾatin / Six Hundred",
+        "lesson-numbers: سَبْعُمِائَةٍ / sabʿu-miʾatin / Seven Hundred",
+        "lesson-numbers: ثَمَانِمِائَةٍ / thamāni-miʾatin / Eight Hundred",
+        "lesson-numbers: تِسْعُمِائَةٍ / tisʿu-miʾatin / Nine Hundred"
       ]
     }
   ]

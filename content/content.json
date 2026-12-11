@@ -80,7 +80,16 @@
         "lesson-numbers__hundreds-100-900-8",
         "lesson-numbers__hundreds-100-900-9",
         "lesson-numbers__large",
-        "lesson-numbers__large-2"
+        "lesson-numbers__large-2",
+        "lesson-numbers__teens-11-19",
+        "lesson-numbers__teens-11-19-2",
+        "lesson-numbers__teens-11-19-3",
+        "lesson-numbers__teens-11-19-4",
+        "lesson-numbers__teens-11-19-5",
+        "lesson-numbers__teens-11-19-6",
+        "lesson-numbers__teens-11-19-7",
+        "lesson-numbers__teens-11-19-8",
+        "lesson-numbers__teens-11-19-9"
       ],
       "ruleIds": [
         "lesson-numbers__rule-table__compound-numbers-21-99",
@@ -450,7 +459,23 @@
       "topicSlugs": [
         "verbs-in-the-classroom"
       ],
-      "vocabIds": [],
+      "vocabIds": [
+        "level-2-card__verb__kataba",
+        "lesson-verbs-in-the-classroom__verb__darasa",
+        "level-2-card__verb__fahima",
+        "level-2-card__verb__jalasa",
+        "lesson-verbs-in-the-classroom__verb__fataha",
+        "lesson-verbs-in-the-classroom__verb__aghlaqa",
+        "lesson-verbs-in-the-classroom__verb__dakhala",
+        "level-2-card__action__leave",
+        "level-2-card__verb__qaraa",
+        "level-2-card__verb__waqafa",
+        "lesson-verbs-in-the-classroom__verb__akhadha",
+        "level-2-card__verb__masha",
+        "level-2-card__verb__rasama",
+        "lesson-verbs-in-the-classroom__verb__allama",
+        "level-2-card__verb__taallama"
+      ],
       "ruleIds": [
         "lesson-verbs-in-the-classroom__rule__the-verbal-noun",
         "lesson-verbs-in-the-classroom__term-gloss__the-three-tenses",
@@ -631,7 +656,7 @@
       "lessonIds": [
         "lesson-numbers"
       ],
-      "vocabCount": 30,
+      "vocabCount": 39,
       "ruleCount": 5,
       "conversationCount": 0,
       "notes": []
@@ -724,7 +749,7 @@
       "lessonIds": [
         "lesson-verbs-in-the-classroom"
       ],
-      "vocabCount": 0,
+      "vocabCount": 15,
       "ruleCount": 4,
       "conversationCount": 0,
       "notes": []
@@ -1388,9 +1413,9 @@
     },
     {
       "id": "lesson-numbers__hundreds-100-900-3",
-      "arabic": "ثَلَاثُمِائَةٌ",
+      "arabic": "ثَلَاثُمِائَةٍ",
       "arabicFolded": "ثلاثمائة",
-      "pronunciation": "thalāthu-miʾa(tun)",
+      "pronunciation": "thalāthu-miʾatin",
       "english": "Three Hundred",
       "category": "HUNDREDS(100 - 900)",
       "isExtra": false,
@@ -1402,9 +1427,9 @@
     },
     {
       "id": "lesson-numbers__hundreds-100-900-4",
-      "arabic": "أَرْبَعُمِائَةٌ",
+      "arabic": "أَرْبَعُمِائَةٍ",
       "arabicFolded": "أربعمائة",
-      "pronunciation": "arbaʿu-miʾa(tun)",
+      "pronunciation": "arbaʿu-miʾatin",
       "english": "Four Hundred",
       "category": "HUNDREDS(100 - 900)",
       "isExtra": false,
@@ -1416,9 +1441,9 @@
     },
     {
       "id": "lesson-numbers__hundreds-100-900-5",
-      "arabic": "خَمْسُمِائَةٌ",
+      "arabic": "خَمْسُمِائَةٍ",
       "arabicFolded": "خمسمائة",
-      "pronunciation": "khamsu-miʾa(tun)",
+      "pronunciation": "khamsu-miʾatin",
       "english": "Five Hundred",
       "category": "HUNDREDS(100 - 900)",
       "isExtra": false,
@@ -1430,9 +1455,9 @@
     },
     {
       "id": "lesson-numbers__hundreds-100-900-6",
-      "arabic": "سِتُّمِائَةٌ",
+      "arabic": "سِتُّمِائَةٍ",
       "arabicFolded": "ستمائة",
-      "pronunciation": "sittu-miʾa(tun)",
+      "pronunciation": "sittu-miʾatin",
       "english": "Six Hundred",
       "category": "HUNDREDS(100 - 900)",
       "isExtra": false,
@@ -1444,9 +1469,9 @@
     },
     {
       "id": "lesson-numbers__hundreds-100-900-7",
-      "arabic": "سَبْعُمِائَةٌ",
+      "arabic": "سَبْعُمِائَةٍ",
       "arabicFolded": "سبعمائة",
-      "pronunciation": "sabʿu-miʾa(tun)",
+      "pronunciation": "sabʿu-miʾatin",
       "english": "Seven Hundred",
       "category": "HUNDREDS(100 - 900)",
       "isExtra": false,
@@ -1458,9 +1483,9 @@
     },
     {
       "id": "lesson-numbers__hundreds-100-900-8",
-      "arabic": "ثَمَانِمِائَةٌ",
+      "arabic": "ثَمَانِمِائَةٍ",
       "arabicFolded": "ثمانمائة",
-      "pronunciation": "thamāni-miʾa(tun)",
+      "pronunciation": "thamāni-miʾatin",
       "english": "Eight Hundred",
       "category": "HUNDREDS(100 - 900)",
       "isExtra": false,
@@ -1472,9 +1497,9 @@
     },
     {
       "id": "lesson-numbers__hundreds-100-900-9",
-      "arabic": "تِسْعُمِائَةٌ",
+      "arabic": "تِسْعُمِائَةٍ",
       "arabicFolded": "تسعمائة",
-      "pronunciation": "tisʿu-miʾa(tun)",
+      "pronunciation": "tisʿu-miʾatin",
       "english": "Nine Hundred",
       "category": "HUNDREDS(100 - 900)",
       "isExtra": false,
@@ -1513,6 +1538,132 @@
       "lessonId": "lesson-numbers"
     },
     {
+      "id": "lesson-numbers__teens-11-19",
+      "arabic": "أَحَدَ عَشَرَ",
+      "arabicFolded": "أحد عشر",
+      "pronunciation": "aḥada ʿashara",
+      "english": "Eleven",
+      "category": "TEENS (11 - 19)",
+      "isExtra": false,
+      "numericValue": 11,
+      "topicSlugs": [
+        "numbers"
+      ],
+      "lessonId": "lesson-numbers"
+    },
+    {
+      "id": "lesson-numbers__teens-11-19-2",
+      "arabic": "اِثْنَا عَشَرَ",
+      "arabicFolded": "اثنا عشر",
+      "pronunciation": "ithnā ʿashara",
+      "english": "Twelve",
+      "category": "TEENS (11 - 19)",
+      "isExtra": false,
+      "numericValue": 12,
+      "topicSlugs": [
+        "numbers"
+      ],
+      "lessonId": "lesson-numbers"
+    },
+    {
+      "id": "lesson-numbers__teens-11-19-3",
+      "arabic": "ثَلَاثَةَ عَشَرَ",
+      "arabicFolded": "ثلاثة عشر",
+      "pronunciation": "thalāthata ʿashara",
+      "english": "Thirteen",
+      "category": "TEENS (11 - 19)",
+      "isExtra": false,
+      "numericValue": 13,
+      "topicSlugs": [
+        "numbers"
+      ],
+      "lessonId": "lesson-numbers"
+    },
+    {
+      "id": "lesson-numbers__teens-11-19-4",
+      "arabic": "أَرْبَعَةَ عَشَرَ",
+      "arabicFolded": "أربعة عشر",
+      "pronunciation": "arbaʿata ʿashara",
+      "english": "Fourteen",
+      "category": "TEENS (11 - 19)",
+      "isExtra": false,
+      "numericValue": 14,
+      "topicSlugs": [
+        "numbers"
+      ],
+      "lessonId": "lesson-numbers"
+    },
+    {
+      "id": "lesson-numbers__teens-11-19-5",
+      "arabic": "خَمْسَةَ عَشَرَ",
+      "arabicFolded": "خمسة عشر",
+      "pronunciation": "khamsata ʿashara",
+      "english": "Fifteen",
+      "category": "TEENS (11 - 19)",
+      "isExtra": false,
+      "numericValue": 15,
+      "topicSlugs": [
+        "numbers"
+      ],
+      "lessonId": "lesson-numbers"
+    },
+    {
+      "id": "lesson-numbers__teens-11-19-6",
+      "arabic": "سِتَّةَ عَشَرَ",
+      "arabicFolded": "ستة عشر",
+      "pronunciation": "sittata ʿashara",
+      "english": "Sixteen",
+      "category": "TEENS (11 - 19)",
+      "isExtra": false,
+      "numericValue": 16,
+      "topicSlugs": [
+        "numbers"
+      ],
+      "lessonId": "lesson-numbers"
+    },
+    {
+      "id": "lesson-numbers__teens-11-19-7",
+      "arabic": "سَبْعَةَ عَشَرَ",
+      "arabicFolded": "سبعة عشر",
+      "pronunciation": "sabʿata ʿashara",
+      "english": "Seventeen",
+      "category": "TEENS (11 - 19)",
+      "isExtra": false,
+      "numericValue": 17,
+      "topicSlugs": [
+        "numbers"
+      ],
+      "lessonId": "lesson-numbers"
+    },
+    {
+      "id": "lesson-numbers__teens-11-19-8",
+      "arabic": "ثَمَانِيَةَ عَشَرَ",
+      "arabicFolded": "ثمانية عشر",
+      "pronunciation": "thamāniyata ʿashara",
+      "english": "Eighteen",
+      "category": "TEENS (11 - 19)",
+      "isExtra": false,
+      "numericValue": 18,
+      "topicSlugs": [
+        "numbers"
+      ],
+      "lessonId": "lesson-numbers"
+    },
+    {
+      "id": "lesson-numbers__teens-11-19-9",
+      "arabic": "تِسْعَةَ عَشَرَ",
+      "arabicFolded": "تسعة عشر",
+      "pronunciation": "tisʿata ʿashara",
+      "english": "Nineteen",
+      "category": "TEENS (11 - 19)",
+      "isExtra": false,
+      "numericValue": 19,
+      "topicSlugs": [
+        "numbers"
+      ],
+      "lessonId": "lesson-numbers"
+    },
+    {
       "id": "lesson-time__general",
       "arabic": "سَاعَة",
       "arabicFolded": "ساعة",
@@ -1527,10 +1678,10 @@
     },
     {
       "id": "lesson-time__general-2",
-      "arabic": "دَقيقَة",
+      "arabic": "دَقِيقَةٌ",
       "arabicFolded": "دقيقة",
-      "pronunciation": "daqīqah",
-      "english": "Minutes Past (for 11-59 minutes past)",
+      "pronunciation": "daqīqatun",
+      "english": "minute (singular): used after 1, and after 11 and above",
       "category": "GENERAL",
       "isExtra": false,
       "topicSlugs": [
@@ -1540,10 +1691,10 @@
     },
     {
       "id": "lesson-time__general-3",
-      "arabic": "دَقائِق",
+      "arabic": "دَقَائِقُ",
       "arabicFolded": "دقائق",
-      "pronunciation": "daqāʾiq",
-      "english": "Minute Past (for 1 - 10 minutes past)",
+      "pronunciation": "daqāʾiqu",
+      "english": "minutes (plural): used after 3 to 10",
       "category": "GENERAL",
       "isExtra": false,
       "topicSlugs": [
@@ -1553,10 +1704,10 @@
     },
     {
       "id": "lesson-time__general-4",
-      "arabic": "دَقيقَتان",
+      "arabic": "دَقِيقَتَانِ",
       "arabicFolded": "دقيقتان",
-      "pronunciation": "daqīqataan",
-      "english": "(exactly) “Two minutes past”",
+      "pronunciation": "daqīqatāni",
+      "english": "two minutes (dual)",
       "category": "GENERAL",
       "isExtra": false,
       "topicSlugs": [
@@ -1618,9 +1769,9 @@
     },
     {
       "id": "lesson-time__fractions",
-      "arabic": "رُبع",
+      "arabic": "رُبْعٌ",
       "arabicFolded": "ربع",
-      "pronunciation": "rubʿ",
+      "pronunciation": "rubʿun",
       "english": "quarter",
       "category": "FRACTIONS",
       "isExtra": false,
@@ -1631,9 +1782,9 @@
     },
     {
       "id": "lesson-time__fractions-2",
-      "arabic": "نِصف",
+      "arabic": "نِصْفٌ",
       "arabicFolded": "نصف",
-      "pronunciation": "niṣf",
+      "pronunciation": "niṣfun",
       "english": "half",
       "category": "FRACTIONS",
       "isExtra": false,
@@ -1644,7 +1795,7 @@
     },
     {
       "id": "lesson-time__hours-1-12",
-      "arabic": "السّاعَةُ الواحِدَةُ",
+      "arabic": "السَّاعَةُ الْوَاحِدَةُ",
       "arabicFolded": "الساعة الواحدة",
       "pronunciation": "as-sāʿatu al-wāḥidah",
       "english": "one o’clock",
@@ -1657,7 +1808,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-2",
-      "arabic": "السّاعَةُ الثّانِيَةُ",
+      "arabic": "السَّاعَةُ الثَّانِيَةُ",
       "arabicFolded": "الساعة الثانية",
       "pronunciation": "as-sāʿatu ath-thāniyah",
       "english": "two o’clock",
@@ -1670,7 +1821,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-3",
-      "arabic": "السّاعَةُ الثّالِثَةُ",
+      "arabic": "السَّاعَةُ الثَّالِثَةُ",
       "arabicFolded": "الساعة الثالثة",
       "pronunciation": "as-sāʿatu ath-thālithah",
       "english": "three o’clock",
@@ -1683,7 +1834,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-4",
-      "arabic": "السّاعَةُ الرّابِعَةُ",
+      "arabic": "السَّاعَةُ الرَّابِعَةُ",
       "arabicFolded": "الساعة الرابعة",
       "pronunciation": "as-sāʿatu ar-rābiʿah",
       "english": "four o’clock",
@@ -1696,7 +1847,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-5",
-      "arabic": "السّاعَةُ الخامِسَةُ",
+      "arabic": "السَّاعَةُ الْخَامِسَةُ",
       "arabicFolded": "الساعة الخامسة",
       "pronunciation": "as-sāʿatu al-khāmisah",
       "english": "five o’clock",
@@ -1709,7 +1860,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-6",
-      "arabic": "السّاعَةُ السّادِسَةُ",
+      "arabic": "السَّاعَةُ السَّادِسَةُ",
       "arabicFolded": "الساعة السادسة",
       "pronunciation": "as-sāʿatu as-sādisah",
       "english": "six o’clock",
@@ -1722,7 +1873,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-7",
-      "arabic": "السّاعَةُ السّابِعَةُ",
+      "arabic": "السَّاعَةُ السَّابِعَةُ",
       "arabicFolded": "الساعة السابعة",
       "pronunciation": "as-sāʿatu as-sābiʿah",
       "english": "seven o’clock",
@@ -1735,7 +1886,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-8",
-      "arabic": "السّاعَةُ الثّامِنَةُ",
+      "arabic": "السَّاعَةُ الثَّامِنَةُ",
       "arabicFolded": "الساعة الثامنة",
       "pronunciation": "as-sāʿatu ath-thāminah",
       "english": "eight o’clock",
@@ -1748,7 +1899,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-9",
-      "arabic": "السّاعَةُ التّاسِعَةُ",
+      "arabic": "السَّاعَةُ التَّاسِعَةُ",
       "arabicFolded": "الساعة التاسعة",
       "pronunciation": "as-sāʿatu at-tāsiʿah",
       "english": "nine o’clock",
@@ -1761,7 +1912,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-10",
-      "arabic": "السّاعَةُ العاشِرَةُ",
+      "arabic": "السَّاعَةُ الْعَاشِرَةُ",
       "arabicFolded": "الساعة العاشرة",
       "pronunciation": "as-sāʿatu al-ʿāshirah",
       "english": "ten o’clock",
@@ -1774,7 +1925,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-11",
-      "arabic": "السّاعَةُ الحادِيَةُ عَشَرَةَ",
+      "arabic": "السَّاعَةُ الْحَادِيَةَ عَشَرَةَ",
       "arabicFolded": "الساعة الحادية عشرة",
       "pronunciation": "as-sāʿatu al-ḥādiyata ʿasharah",
       "english": "eleven o’clock",
@@ -1787,7 +1938,7 @@
     },
     {
       "id": "lesson-time__hours-1-12-12",
-      "arabic": "السّاعَةُ الثّانِيَةُ عَشَرَةَ",
+      "arabic": "السَّاعَةُ الثَّانِيَةَ عَشَرَةَ",
       "arabicFolded": "الساعة الثانية عشرة",
       "pronunciation": "as-sāʿatu ath-thāniyata ʿasharah",
       "english": "twelve o’clock",
@@ -6702,6 +6853,726 @@
         "command-verbs-in-the-qur-an"
       ],
       "lessonId": "lesson-command-verbs-in-the-qur-an"
+    },
+    {
+      "id": "level-2-card__verb__kataba",
+      "arabic": "كَتَبَ",
+      "arabicFolded": "كتب",
+      "arabicSearchForms": [
+        "كتب",
+        "يكتب",
+        "اكتب",
+        "كتابة"
+      ],
+      "pronunciation": "kataba",
+      "english": "to write",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "كَتَبَ",
+          "pronunciation": "kataba",
+          "english": "he wrote"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَكْتُبُ",
+          "pronunciation": "yaktubu",
+          "english": "he writes"
+        },
+        {
+          "label": "Command",
+          "arabic": "اُكْتُبْ",
+          "pronunciation": "uktub",
+          "english": "write!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "كِتَابَة",
+          "pronunciation": "kitābah",
+          "english": "writing"
+        }
+      ],
+      "cardNotes": [
+        "Root ك-ت-ب",
+        "Same root: كِتَاب (book), مَكْتَب (desk / office), مَكْتَبَة (library)"
+      ]
+    },
+    {
+      "id": "lesson-verbs-in-the-classroom__verb__darasa",
+      "arabic": "دَرَسَ",
+      "arabicFolded": "درس",
+      "arabicSearchForms": [
+        "درس",
+        "يدرس",
+        "ادرس",
+        "دراسة"
+      ],
+      "pronunciation": "darasa",
+      "english": "to study",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "دَرَسَ",
+          "pronunciation": "darasa",
+          "english": "he studied"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَدْرُسُ",
+          "pronunciation": "yadrusu",
+          "english": "he studies"
+        },
+        {
+          "label": "Command",
+          "arabic": "اُدْرُسْ",
+          "pronunciation": "udrus",
+          "english": "study!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "دِرَاسَة",
+          "pronunciation": "dirāsah",
+          "english": "studying"
+        }
+      ]
+    },
+    {
+      "id": "level-2-card__verb__fahima",
+      "arabic": "فَهِمَ",
+      "arabicFolded": "فهم",
+      "arabicSearchForms": [
+        "فهم",
+        "يفهم",
+        "افهم",
+        "فهم"
+      ],
+      "pronunciation": "fahima",
+      "english": "to understand",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "فَهِمَ",
+          "pronunciation": "fahima",
+          "english": "he understood"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَفْهَمُ",
+          "pronunciation": "yafhamu",
+          "english": "he understands"
+        },
+        {
+          "label": "Command",
+          "arabic": "اِفْهَمْ",
+          "pronunciation": "ifham",
+          "english": "understand!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "فَهْم",
+          "pronunciation": "fahm",
+          "english": "understanding"
+        }
+      ],
+      "cardNotes": [
+        "Root ف-ه-م"
+      ]
+    },
+    {
+      "id": "level-2-card__verb__jalasa",
+      "arabic": "جَلَسَ",
+      "arabicFolded": "جلس",
+      "arabicSearchForms": [
+        "جلس",
+        "يجلس",
+        "اجلس",
+        "جلوس"
+      ],
+      "pronunciation": "jalasa",
+      "english": "to sit",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "جَلَسَ",
+          "pronunciation": "jalasa",
+          "english": "he sat"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَجْلِسُ",
+          "pronunciation": "yajlisu",
+          "english": "he sits"
+        },
+        {
+          "label": "Command",
+          "arabic": "اِجْلِسْ",
+          "pronunciation": "ijlis",
+          "english": "sit!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "جُلُوس",
+          "pronunciation": "julūs",
+          "english": "sitting"
+        }
+      ],
+      "cardNotes": [
+        "Root ج-ل-س",
+        "Same root: جَالِس (sitting, seated)"
+      ]
+    },
+    {
+      "id": "lesson-verbs-in-the-classroom__verb__fataha",
+      "arabic": "فَتَحَ",
+      "arabicFolded": "فتح",
+      "arabicSearchForms": [
+        "فتح",
+        "يفتح",
+        "افتح",
+        "فتح"
+      ],
+      "pronunciation": "fataḥa",
+      "english": "to open",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "فَتَحَ",
+          "pronunciation": "fataḥa",
+          "english": "he opened"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَفْتَحُ",
+          "pronunciation": "yaftaḥu",
+          "english": "he opens"
+        },
+        {
+          "label": "Command",
+          "arabic": "اِفْتَحْ",
+          "pronunciation": "iftaḥ",
+          "english": "open!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "فَتْح",
+          "pronunciation": "fatḥ",
+          "english": "opening"
+        }
+      ]
+    },
+    {
+      "id": "lesson-verbs-in-the-classroom__verb__aghlaqa",
+      "arabic": "أَغْلَقَ",
+      "arabicFolded": "أغلق",
+      "arabicSearchForms": [
+        "أغلق",
+        "يغلق",
+        "أغلق",
+        "إغلاق"
+      ],
+      "pronunciation": "aghlaqa",
+      "english": "to close",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "أَغْلَقَ",
+          "pronunciation": "aghlaqa",
+          "english": "he closed"
+        },
+        {
+          "label": "Present",
+          "arabic": "يُغْلِقُ",
+          "pronunciation": "yughliqu",
+          "english": "he closes"
+        },
+        {
+          "label": "Command",
+          "arabic": "أَغْلِقْ",
+          "pronunciation": "aghliq",
+          "english": "close!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "إِغْلَاق",
+          "pronunciation": "ighlāq",
+          "english": "closing"
+        }
+      ]
+    },
+    {
+      "id": "lesson-verbs-in-the-classroom__verb__dakhala",
+      "arabic": "دَخَلَ",
+      "arabicFolded": "دخل",
+      "arabicSearchForms": [
+        "دخل",
+        "يدخل",
+        "ادخل",
+        "دخول"
+      ],
+      "pronunciation": "dakhala",
+      "english": "to enter",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "دَخَلَ",
+          "pronunciation": "dakhala",
+          "english": "he entered"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَدْخُلُ",
+          "pronunciation": "yadkhulu",
+          "english": "he enters"
+        },
+        {
+          "label": "Command",
+          "arabic": "اُدْخُلْ",
+          "pronunciation": "udkhul",
+          "english": "enter!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "دُخُول",
+          "pronunciation": "dukhūl",
+          "english": "entering"
+        }
+      ]
+    },
+    {
+      "id": "level-2-card__action__leave",
+      "arabic": "خَرَجَ",
+      "arabicFolded": "خرج",
+      "arabicSearchForms": [
+        "خرج",
+        "يخرج",
+        "اخرج",
+        "خروج"
+      ],
+      "pronunciation": "kharaja",
+      "english": "he exits / leaves",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "خَرَجَ",
+          "pronunciation": "kharaja",
+          "english": "he went out"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَخْرُجُ",
+          "pronunciation": "yakhruju",
+          "english": "he goes out"
+        },
+        {
+          "label": "Command",
+          "arabic": "اُخْرُجْ",
+          "pronunciation": "ukhruj",
+          "english": "exit!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "خُرُوج",
+          "pronunciation": "khurūj",
+          "english": "exiting"
+        }
+      ]
+    },
+    {
+      "id": "level-2-card__verb__qaraa",
+      "arabic": "قَرَأَ",
+      "arabicFolded": "قرأ",
+      "arabicSearchForms": [
+        "قرأ",
+        "يقرأ",
+        "اقرأ",
+        "قراءة"
+      ],
+      "pronunciation": "qaraʾa",
+      "english": "to read; to recite",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "قَرَأَ",
+          "pronunciation": "qaraʾa",
+          "english": "he read / recited"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَقْرَأُ",
+          "pronunciation": "yaqraʾu",
+          "english": "he reads / recites"
+        },
+        {
+          "label": "Command",
+          "arabic": "اِقْرَأْ",
+          "pronunciation": "iqraʾ",
+          "english": "read! / recite!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "قِرَاءَة",
+          "pronunciation": "qirāʾah",
+          "english": "reading / recitation"
+        }
+      ],
+      "cardNotes": [
+        "Root ق-ر-أ",
+        "Same root: قَارِئ (reader / reciter)"
+      ]
+    },
+    {
+      "id": "level-2-card__verb__waqafa",
+      "arabic": "وَقَفَ",
+      "arabicFolded": "وقف",
+      "arabicSearchForms": [
+        "وقف",
+        "يقف",
+        "قف",
+        "وقوف"
+      ],
+      "pronunciation": "waqafa",
+      "english": "to stand; to stop",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "وَقَفَ",
+          "pronunciation": "waqafa",
+          "english": "he stood / stopped"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَقِفُ",
+          "pronunciation": "yaqifu",
+          "english": "he stands / stops"
+        },
+        {
+          "label": "Command",
+          "arabic": "قِفْ",
+          "pronunciation": "qif",
+          "english": "stand! / stop!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "وُقُوف",
+          "pronunciation": "wuqūf",
+          "english": "standing / stopping"
+        }
+      ],
+      "cardNotes": [
+        "Root و-ق-ف",
+        "Same root: وَاقِف (standing / one who stands)"
+      ]
+    },
+    {
+      "id": "lesson-verbs-in-the-classroom__verb__akhadha",
+      "arabic": "أَخَذَ",
+      "arabicFolded": "أخذ",
+      "arabicSearchForms": [
+        "أخذ",
+        "يأخذ",
+        "خذ",
+        "أخذ"
+      ],
+      "pronunciation": "akhadha",
+      "english": "to take",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "أَخَذَ",
+          "pronunciation": "akhadha",
+          "english": "he took"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَأْخُذُ",
+          "pronunciation": "ya’khudhu",
+          "english": "he takes"
+        },
+        {
+          "label": "Command",
+          "arabic": "خُذْ",
+          "pronunciation": "khudh",
+          "english": "take!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "أَخْذ",
+          "pronunciation": "akhdh",
+          "english": "taking"
+        }
+      ]
+    },
+    {
+      "id": "level-2-card__verb__masha",
+      "arabic": "مَشَى",
+      "arabicFolded": "مشى",
+      "arabicSearchForms": [
+        "مشى",
+        "يمشي",
+        "امش",
+        "مشي"
+      ],
+      "pronunciation": "mashā",
+      "english": "to walk",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "مَشَى",
+          "pronunciation": "mashā",
+          "english": "he walked"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَمْشِي",
+          "pronunciation": "yamshī",
+          "english": "he walks"
+        },
+        {
+          "label": "Command",
+          "arabic": "اِمْشِ",
+          "pronunciation": "imshi",
+          "english": "walk!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "مَشْي",
+          "pronunciation": "mashy",
+          "english": "walking"
+        }
+      ],
+      "cardNotes": [
+        "Root م-ش-ي"
+      ]
+    },
+    {
+      "id": "level-2-card__verb__rasama",
+      "arabic": "رَسَمَ",
+      "arabicFolded": "رسم",
+      "arabicSearchForms": [
+        "رسم",
+        "يرسم",
+        "ارسم",
+        "رسم"
+      ],
+      "pronunciation": "rasama",
+      "english": "to draw",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "رَسَمَ",
+          "pronunciation": "rasama",
+          "english": "he drew"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَرْسُمُ",
+          "pronunciation": "yarsumu",
+          "english": "he draws"
+        },
+        {
+          "label": "Command",
+          "arabic": "اُرْسُمْ",
+          "pronunciation": "ursum",
+          "english": "draw!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "رَسْم",
+          "pronunciation": "rasm",
+          "english": "drawing"
+        }
+      ],
+      "cardNotes": [
+        "Root ر-س-م",
+        "Same root: رَسَّام (artist)"
+      ]
+    },
+    {
+      "id": "lesson-verbs-in-the-classroom__verb__allama",
+      "arabic": "عَلَّمَ",
+      "arabicFolded": "علم",
+      "arabicSearchForms": [
+        "علم",
+        "يعلم",
+        "علم",
+        "تعليم"
+      ],
+      "pronunciation": "ʿallama",
+      "english": "to teach",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "عَلَّمَ",
+          "pronunciation": "ʿallama",
+          "english": "he taught"
+        },
+        {
+          "label": "Present",
+          "arabic": "يُعَلِّمُ",
+          "pronunciation": "yuʿallimu",
+          "english": "he teaches"
+        },
+        {
+          "label": "Command",
+          "arabic": "عَلِّمْ",
+          "pronunciation": "ʿallim",
+          "english": "teach!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "تَعْلِيم",
+          "pronunciation": "taʿlīm",
+          "english": "teaching"
+        }
+      ]
+    },
+    {
+      "id": "level-2-card__verb__taallama",
+      "arabic": "تَعَلَّمَ",
+      "arabicFolded": "تعلم",
+      "arabicSearchForms": [
+        "تعلم",
+        "يتعلم",
+        "تعلم",
+        "تعلم"
+      ],
+      "pronunciation": "taʿallama",
+      "english": "to learn",
+      "category": "Classroom verbs",
+      "subCategory": "Verb",
+      "isExtra": false,
+      "topicSlugs": [
+        "verbs-in-the-classroom"
+      ],
+      "lessonId": "lesson-verbs-in-the-classroom",
+      "cardForms": [
+        {
+          "label": "Past",
+          "arabic": "تَعَلَّمَ",
+          "pronunciation": "taʿallama",
+          "english": "he learned"
+        },
+        {
+          "label": "Present",
+          "arabic": "يَتَعَلَّمُ",
+          "pronunciation": "yataʿallamu",
+          "english": "he learns"
+        },
+        {
+          "label": "Command",
+          "arabic": "تَعَلَّمْ",
+          "pronunciation": "taʿallam",
+          "english": "learn!"
+        },
+        {
+          "label": "Verbal noun",
+          "arabic": "تَعَلُّم",
+          "pronunciation": "taʿallum",
+          "english": "learning"
+        }
+      ],
+      "cardNotes": [
+        "Root ع-ل-م",
+        "Same root: مُتَعَلِّم (learner)"
+      ]
     }
   ],
   "rules": [
@@ -7044,12 +7915,12 @@
           "english": "So 300 is:"
         },
         {
-          "arabic": "ثَلَاثُمِائَةٌ",
+          "arabic": "ثَلَاثُمِائَةٍ",
           "english": ""
         },
         {
           "arabic": "",
-          "english": "thalāthumiʾatun (not thalathatuiʾatun)"
+          "english": "thalāthu-miʾatin (not thalāthatu miʾatin)"
         },
         {
           "arabic": "",
@@ -7071,7 +7942,7 @@
           "english": "Example (348):"
         },
         {
-          "arabic": "ثَلَاثُمِائَةٌ",
+          "arabic": "ثَلَاثُمِائَةٍ",
           "english": "• Hundreds ="
         },
         {
@@ -7083,7 +7954,7 @@
           "english": "• Remaining ="
         },
         {
-          "arabic": "ثَلَاثُمِائَةٌ",
+          "arabic": "ثَلَاثُمِائَةٍ",
           "english": "= Together:  + وَ + ثَمَانِيَةٌ وَأَرْبَعُونَ"
         },
         {
@@ -7091,12 +7962,12 @@
           "english": "So 348 is:"
         },
         {
-          "arabic": "ثَلَاثُمِائَةٌ وَثَمَانِيَةٌ وَأَرْبَعُونَ",
+          "arabic": "ثَلَاثُمِائَةٍ وَثَمَانِيَةٌ وَأَرْبَعُونَ",
           "english": ""
         },
         {
           "arabic": "",
-          "english": "thalāthumiʾatun wa-thamāniyatun wa-arbaʿūna"
+          "english": "thalāthu-miʾatin wa-thamāniyatun wa-arbaʿūna"
         }
       ],
       "topicSlugs": [
@@ -7130,12 +8001,12 @@
           "english": "So 3000 is:"
         },
         {
-          "arabic": "ثَلَاثَةُ آلاف",
+          "arabic": "ثَلَاثَةُ آلَافٍ",
           "english": ""
         },
         {
           "arabic": "",
-          "english": "thalāthatu ālāf"
+          "english": "thalāthatu ālāfin"
         }
       ],
       "topicSlugs": [
@@ -9743,5 +10614,5 @@
     "name": "AMAR Arabic Programme",
     "docUrl": "https://docs.google.com/document/d/1wqbU7rsLUm0wqCjQPS2PbtCTThZOxnE2CnClxa8DETc/edit"
   },
-  "fetchedAt": "2026-10-08T12:29:31.643Z"
+  "fetchedAt": "2026-12-11T06:36:17.466Z"
 }

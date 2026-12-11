@@ -317,6 +317,9 @@ interface TableClassification {
     | "term-gloss"
     | "verb-forms"
     | "person-groups"
+    | "headerless-number-vocab"
+    | "number-sum"
+    | "progress-tracker"
     | "unknown";
   arabicCol?: number;
   pronunciationCol?: number;
@@ -536,6 +539,54 @@ function classifyTable(headers: string[]): TableClassification {
   return { kind: "unknown" };
 }
 
+const PLAIN_NUMERAL_RE = /^[0-9٠-٩]+$/;
+
+/**
+ * Tables whose first row is not a header. Called only after `classifyTable`
+ * found no known header shape.
+ *
+ * - `headerless-number-vocab`: a continuation of the Numbers vocab table,
+ *   laid out Section | Number | Arabic | Pronunciation | English, e.g.
+ *   `[TEENS (11 - 19), ١١, أَحَدَ عَشَرَ, aḥada ʿashara, Eleven]`.
+ * - `number-sum`: a worked example such as `[300, +, 48]` over its Arabic.
+ * - `progress-tracker`: the course checklist (`Topic Number | Lesson Number | Completed?`).
+ */
+export function classifyHeaderlessTable(rows: string[][]): TableClassification {
+  const first = (rows[0] ?? []).map((c) => c.trim());
+  const lower = first.map((c) => c.toLowerCase());
+
+  if (lower.includes("topic number") && lower.includes("lesson number")) {
+    return { kind: "progress-tracker" };
+  }
+
+  if (
+    first.length >= 3 &&
+    first.includes("+") &&
+    first.every((c) => c === "+" || /^[0-9٠-٩]/.test(c))
+  ) {
+    return { kind: "number-sum" };
+  }
+
+  if (
+    first.length === 5 &&
+    PLAIN_NUMERAL_RE.test(first[1]) &&
+    containsArabic(first[2]) &&
+    !containsArabic(first[3]) &&
+    first[4].length > 0
+  ) {
+    return {
+      kind: "headerless-number-vocab",
+      sectionCol: 0,
+      numberCol: 1,
+      arabicCol: 2,
+      pronunciationCol: 3,
+      englishCol: 4,
+    };
+  }
+
+  return { kind: "unknown" };
+}
+
 const WEEKDAY_LOOKUP: Record<string, number> = {
   monday: 1,
   tuesday: 2,
@@ -704,7 +755,11 @@ export async function parseDocxBuffer(
     if (!t.lessonIds.includes(lessonId)) t.lessonIds.push(lessonId);
   }
 
-  function processVocabTable(table: HTMLElement, classification: TableClassification): void {
+  function processVocabTable(
+    table: HTMLElement,
+    classification: TableClassification,
+    options: { firstRowIsData?: boolean } = {},
+  ): void {
     if (!cursor.lesson) {
       warn(`Skipped vocab table: no current lesson`);
       return;
@@ -718,8 +773,8 @@ export async function parseDocxBuffer(
       return;
     }
     const matrix = tableToMatrix(table);
-    if (matrix.length < 2) return;
-    const dataRows = matrix.slice(1);
+    const dataRows = options.firstRowIsData ? matrix : matrix.slice(1);
+    if (dataRows.length === 0) return;
 
     const categoryOverride: string | undefined =
       cursor.subSection?.qualifier ?? undefined;
@@ -738,6 +793,13 @@ export async function parseDocxBuffer(
       const pronunciation = row.cells[classification.pronunciationCol]?.trim();
       const english = row.cells[classification.englishCol]?.trim();
       if (!arabic || !pronunciation) continue;
+      if (options.firstRowIsData && classification.numberCol !== undefined) {
+        // Headerless number tables mix real entries with pattern rows
+        // ("... + ١") and full-width explanation rows; keep only rows whose
+        // number cell is a plain numeral.
+        const numberCell = row.cells[classification.numberCol]?.trim() ?? "";
+        if (!PLAIN_NUMERAL_RE.test(numberCell)) continue;
+      }
       if (classification.sectionCol !== undefined) {
         const sectionCell = row.cells[classification.sectionCol]?.trim();
         if (sectionCell) runningCategory = sectionCell;
@@ -1718,7 +1780,10 @@ export async function parseDocxBuffer(
       const matrix = tableToMatrix(node);
       if (matrix.length === 0) return;
       const headers = matrix[0].cells.map((c) => c.trim());
-      const classification = classifyTable(headers);
+      let classification = classifyTable(headers);
+      if (classification.kind === "unknown") {
+        classification = classifyHeaderlessTable(matrix.map((row) => row.cells));
+      }
 
       if (cursor.subSection?.kind === "worksheet" || cursor.subSection?.kind === "answers") {
         // Worksheets / answer sheets are images. Skip table parsing — they're rare and empty.
@@ -1773,6 +1838,21 @@ export async function parseDocxBuffer(
           break;
         case "rule-table":
           processRuleTable(node);
+          break;
+        case "headerless-number-vocab":
+          if (cursor.subSection?.kind === "vocabulary") {
+            processVocabTable(node, classification, { firstRowIsData: true });
+          } else {
+            warn(
+              `Headerless number table outside a vocabulary section: lesson=${cursor.lesson?.number} sub=${cursor.subSection?.title}`,
+            );
+          }
+          break;
+        case "number-sum":
+        case "progress-tracker":
+          // Worked sums (300 + 48 → ٣٤٨) repeat what the "Compound Hundreds"
+          // rule already teaches, and the tracker is the course checklist.
+          // Neither carries vocabulary.
           break;
         case "unknown":
         default:

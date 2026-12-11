@@ -1,4 +1,12 @@
-import type { ConjugationEntry, ContentTransformResult, Lesson, SiteContent, Topic, VocabEntry } from "./types";
+import type {
+  CardForm,
+  ConjugationEntry,
+  ContentTransformResult,
+  Lesson,
+  SiteContent,
+  Topic,
+  VocabEntry,
+} from "./types";
 import { foldForSearch } from "./diacritics";
 
 const NOTE_MIN_CHARS = 60;
@@ -34,6 +42,232 @@ const KNOWN_VOCABULARY_CORRECTIONS: Record<string, KnownVocabularyCorrection> = 
   "lesson-nouns-in-the-classroom\u0000مبراة مبرايات": SHARPENER_CORRECTION,
   "lesson-nouns-in-the-classroom\u0000مبراة مبار": SHARPENER_CORRECTION,
 };
+
+type VocabularyFormCorrection = Partial<Pick<VocabEntry, "arabic" | "pronunciation" | "english">>;
+
+/**
+ * Accuracy fixes for Numbers and Time, keyed by lesson and the *unvowelled*
+ * Arabic so they keep applying whether or not the source document has been
+ * corrected. IDs are left alone, so learner progress carries over.
+ *
+ * - Hundreds 300–900: مِائَة is the second term of an iḍāfa, so it is
+ *   genitive (-in), not nominative (-un).
+ * - Time: the singular/plural glosses for "minute" were swapped, the dual had
+ *   a transliteration typo, and several words were missing tashkīl.
+ */
+const VOCABULARY_FORM_CORRECTIONS: ReadonlyArray<
+  readonly [lessonId: string, sourceArabic: string, correction: VocabularyFormCorrection]
+> = [
+  ["lesson-numbers", "ثَلَاثُمِائَةٌ", { arabic: "ثَلَاثُمِائَةٍ", pronunciation: "thalāthu-miʾatin" }],
+  ["lesson-numbers", "أَرْبَعُمِائَةٌ", { arabic: "أَرْبَعُمِائَةٍ", pronunciation: "arbaʿu-miʾatin" }],
+  ["lesson-numbers", "خَمْسُمِائَةٌ", { arabic: "خَمْسُمِائَةٍ", pronunciation: "khamsu-miʾatin" }],
+  ["lesson-numbers", "سِتُّمِائَةٌ", { arabic: "سِتُّمِائَةٍ", pronunciation: "sittu-miʾatin" }],
+  ["lesson-numbers", "سَبْعُمِائَةٌ", { arabic: "سَبْعُمِائَةٍ", pronunciation: "sabʿu-miʾatin" }],
+  ["lesson-numbers", "ثَمَانِمِائَةٌ", { arabic: "ثَمَانِمِائَةٍ", pronunciation: "thamāni-miʾatin" }],
+  ["lesson-numbers", "تِسْعُمِائَةٌ", { arabic: "تِسْعُمِائَةٍ", pronunciation: "tisʿu-miʾatin" }],
+  [
+    "lesson-time",
+    "دَقيقَة",
+    {
+      arabic: "دَقِيقَةٌ",
+      pronunciation: "daqīqatun",
+      english: "minute (singular): used after 1, and after 11 and above",
+    },
+  ],
+  [
+    "lesson-time",
+    "دَقائِق",
+    {
+      arabic: "دَقَائِقُ",
+      pronunciation: "daqāʾiqu",
+      english: "minutes (plural): used after 3 to 10",
+    },
+  ],
+  [
+    "lesson-time",
+    "دَقيقَتان",
+    { arabic: "دَقِيقَتَانِ", pronunciation: "daqīqatāni", english: "two minutes (dual)" },
+  ],
+  ["lesson-time", "رُبع", { arabic: "رُبْعٌ", pronunciation: "rubʿun" }],
+  ["lesson-time", "نِصف", { arabic: "نِصْفٌ", pronunciation: "niṣfun" }],
+  ["lesson-time", "السّاعَةُ الواحِدَةُ", { arabic: "السَّاعَةُ الْوَاحِدَةُ" }],
+  ["lesson-time", "السّاعَةُ الثّانِيَةُ", { arabic: "السَّاعَةُ الثَّانِيَةُ" }],
+  ["lesson-time", "السّاعَةُ الثّالِثَةُ", { arabic: "السَّاعَةُ الثَّالِثَةُ" }],
+  ["lesson-time", "السّاعَةُ الرّابِعَةُ", { arabic: "السَّاعَةُ الرَّابِعَةُ" }],
+  ["lesson-time", "السّاعَةُ الخامِسَةُ", { arabic: "السَّاعَةُ الْخَامِسَةُ" }],
+  ["lesson-time", "السّاعَةُ السّادِسَةُ", { arabic: "السَّاعَةُ السَّادِسَةُ" }],
+  ["lesson-time", "السّاعَةُ السّابِعَةُ", { arabic: "السَّاعَةُ السَّابِعَةُ" }],
+  ["lesson-time", "السّاعَةُ الثّامِنَةُ", { arabic: "السَّاعَةُ الثَّامِنَةُ" }],
+  ["lesson-time", "السّاعَةُ التّاسِعَةُ", { arabic: "السَّاعَةُ التَّاسِعَةُ" }],
+  ["lesson-time", "السّاعَةُ العاشِرَةُ", { arabic: "السَّاعَةُ الْعَاشِرَةُ" }],
+  // Compound ordinals are built on fatḥa (al-ḥādiyata, as the transliteration already says).
+  ["lesson-time", "السّاعَةُ الحادِيَةُ عَشَرَةَ", { arabic: "السَّاعَةُ الْحَادِيَةَ عَشَرَةَ" }],
+  ["lesson-time", "السّاعَةُ الثّانِيَةُ عَشَرَةَ", { arabic: "السَّاعَةُ الثَّانِيَةَ عَشَرَةَ" }],
+];
+
+/** Text fixes inside the Numbers grammar rules, applied to example lines.
+ *  Each pattern only matches the uncorrected text, so re-running is a no-op. */
+const NUMBERS_RULE_TEXT_FIXES: ReadonlyArray<readonly [from: RegExp, to: string]> = [
+  [/ثَلَاثُمِائَةٌ/g, "ثَلَاثُمِائَةٍ"],
+  [/\(not thalathatuiʾatun\)/g, "(not thalāthatu miʾatin)"],
+  [/thalāthumiʾatun/g, "thalāthu-miʾatin"],
+  // آلَاف is likewise the second term of an iḍāfa: thalāthatu ālāfin.
+  [/ثَلَاثَةُ آلاف(?![\u064B-\u0652])/g, "ثَلَاثَةُ آلَافٍ"],
+  [/thalāthatu ālāf(?!in)/g, "thalāthatu ālāfin"],
+];
+
+function vocabularyFormKey(lessonId: string, arabic: string): string {
+  return `${lessonId}\u0000${foldForSearch(arabic)}`;
+}
+
+const VOCABULARY_FORM_CORRECTIONS_BY_KEY = new Map(
+  VOCABULARY_FORM_CORRECTIONS.map(([lessonId, arabic, correction]) => [
+    vocabularyFormKey(lessonId, arabic),
+    correction,
+  ]),
+);
+
+function fixRuleText(text: string): string {
+  return NUMBERS_RULE_TEXT_FIXES.reduce((out, [from, to]) => out.replace(from, to), text);
+}
+
+/** Apply `VOCABULARY_FORM_CORRECTIONS` and `NUMBERS_RULE_TEXT_FIXES`. */
+export function correctNumbersAndTime(content: SiteContent): SiteContent {
+  return {
+    ...content,
+    vocab: content.vocab.map((entry) => {
+      const correction = VOCABULARY_FORM_CORRECTIONS_BY_KEY.get(
+        vocabularyFormKey(entry.lessonId, entry.arabic),
+      );
+      if (!correction) return entry;
+      const arabic = correction.arabic ?? entry.arabic;
+      return { ...entry, ...correction, arabic, arabicFolded: foldForSearch(arabic) };
+    }),
+    rules: content.rules.map((rule) => {
+      if (rule.lessonId !== "lesson-numbers") return rule;
+      return {
+        ...rule,
+        examples: rule.examples.map((example) => ({
+          ...example,
+          arabic: fixRuleText(example.arabic),
+          ...(example.english !== undefined ? { english: fixRuleText(example.english) } : {}),
+        })),
+      };
+    }),
+  };
+}
+
+/** Verb-forms table column labels (from the parser) → card form labels, the
+ *  same labels Level 2 verb cards use so quizzes can mix them. */
+const VERB_TABLE_FORM_LABELS: ReadonlyArray<readonly [tableLabel: string, cardLabel: string]> = [
+  ["Māḍī (Past)", "Past"],
+  ["Muḍāriʿ (Present/Future)", "Present"],
+  ["Amr (Command)", "Command"],
+  ["Maṣdar", "Verbal noun"],
+];
+
+function verbIdPart(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036F]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** "write!" → "to write"; "remain! / stay!" → "to remain / stay". */
+function meaningFromCommand(command: string): string {
+  const bare = command.replace(/!/g, "").replace(/\s+/g, " ").trim();
+  return bare ? `to ${bare}` : "";
+}
+
+/** The Level 2 verb card (if any) that teaches the same verb, matched on the present form. */
+function findSharedVerbCard(present: string | undefined, cards: readonly VocabEntry[]): VocabEntry | undefined {
+  if (!present) return undefined;
+  const key = foldForSearch(present);
+  return cards.find((card) => card.cardForms?.some((form) => foldForSearch(form.arabic) === key));
+}
+
+/**
+ * A lesson whose words live only in a verb-forms table (Lesson 10, "Verbs in
+ * the Classroom") would otherwise show "0 words" and be skipped by practice.
+ * Give each table row one verb card holding all four forms. Lessons that
+ * already have vocabulary are left alone.
+ *
+ * When Level 2 already has a card for the same verb (`sharedVerbCards`), the
+ * new card takes that card's ID and wording, filling in any forms it lacks.
+ * Learners then have one card per verb, and any progress they already made on
+ * the Level 2 card counts here too.
+ */
+export function deriveVerbCardsForEmptyLessons(
+  content: SiteContent,
+  sharedVerbCards: readonly VocabEntry[] = [],
+): SiteContent {
+  const vocab = [...content.vocab];
+  const added = new Map<string, string[]>();
+
+  for (const lesson of content.lessons) {
+    if (lesson.vocabIds.length > 0) continue;
+    const verbRules = content.rules.filter(
+      (rule) => rule.lessonId === lesson.id && rule.id.includes("__verb-forms__"),
+    );
+    const ids: string[] = [];
+    for (const rule of verbRules) {
+      for (const example of rule.examples) {
+        const forms: CardForm[] = [];
+        for (const [tableLabel, cardLabel] of VERB_TABLE_FORM_LABELS) {
+          const part = example.parts?.find((candidate) => candidate.label === tableLabel);
+          if (!part?.arabic) continue;
+          const [pronunciation = "", english = ""] = (part.english ?? "").split(" — ");
+          forms.push({ label: cardLabel, arabic: part.arabic, pronunciation, english });
+        }
+        const past = forms.find((form) => form.label === "Past");
+        if (!past || !past.pronunciation) continue;
+        const shared = findSharedVerbCard(
+          forms.find((form) => form.label === "Present")?.arabic,
+          sharedVerbCards,
+        );
+        const id = shared?.id ?? `${lesson.id}__verb__${verbIdPart(past.pronunciation)}`;
+        if (ids.includes(id)) continue;
+        const command = forms.find((form) => form.label === "Command");
+        const cardForms = shared?.cardForms
+          ? [
+              ...shared.cardForms,
+              ...forms.filter((form) => !shared.cardForms!.some((own) => own.label === form.label)),
+            ]
+          : forms;
+        const arabic = shared?.arabic ?? past.arabic;
+        vocab.push({
+          id,
+          arabic,
+          arabicFolded: foldForSearch(arabic),
+          arabicSearchForms: cardForms.map((form) => foldForSearch(form.arabic)),
+          pronunciation: shared?.pronunciation ?? past.pronunciation,
+          english: shared?.english ?? ((command && meaningFromCommand(command.english)) || past.english),
+          category: "Classroom verbs",
+          subCategory: "Verb",
+          isExtra: false,
+          topicSlugs: [...rule.topicSlugs],
+          lessonId: lesson.id,
+          cardForms,
+          ...(shared?.cardNotes?.length ? { cardNotes: [...shared.cardNotes] } : {}),
+        });
+        ids.push(id);
+      }
+    }
+    if (ids.length > 0) added.set(lesson.id, ids);
+  }
+
+  if (added.size === 0) return content;
+  const lessons = content.lessons.map((lesson) =>
+    added.has(lesson.id) ? { ...lesson, vocabIds: [...added.get(lesson.id)!] } : lesson,
+  );
+  const topics = content.topics.map((topic) => {
+    const extra = topic.lessonIds.reduce((n, id) => n + (added.get(id)?.length ?? 0), 0);
+    return extra > 0 ? { ...topic, vocabCount: topic.vocabCount + extra } : topic;
+  });
+  return { ...content, vocab, lessons, topics };
+}
 
 const HIJRI_MONTH_GLOSSES: Record<number, string> = {
   1: "Muḥarram (1st Hijri month)",
