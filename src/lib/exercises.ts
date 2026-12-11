@@ -359,7 +359,7 @@ export function makeOrderingDeck(
 
 function orderingPrompt(orderBy: "numericValue" | "weekdayIndex" | "monthIndex"): string {
   if (orderBy === "numericValue") return "Arrange these numbers from smallest to largest.";
-  if (orderBy === "weekdayIndex") return "Put the days of the week in order, starting from Monday.";
+  if (orderBy === "weekdayIndex") return "Put the days of the week in order, starting from Sunday.";
   return "Put the months in calendar order.";
 }
 

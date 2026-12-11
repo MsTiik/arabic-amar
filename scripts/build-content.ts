@@ -12,6 +12,7 @@ import path from "node:path";
 import { createContentQaReport } from "../src/lib/content-qa";
 import { parseDocxBuffer } from "../src/lib/parser";
 import {
+  applyLevelOneHouseStyle,
   applySpellingFixes,
   correctConjugationLabels,
   correctKnownVocabulary,
@@ -54,7 +55,8 @@ async function main(): Promise<void> {
       ),
     ),
   );
-  const content = transformed.content;
+  // House style last, so it also covers words added by the steps above.
+  const content = applyLevelOneHouseStyle(transformed.content);
   for (const warning of transformed.warnings) {
     warnings.push({
       code: "content-transform-warning",
@@ -72,7 +74,7 @@ async function main(): Promise<void> {
   console.log(`[content] vocab=${content.vocab.length} rules=${content.rules.length}`);
   const totalNotes = content.topics.reduce((n, t) => n + (t.notes?.length ?? 0), 0);
   if (totalNotes > 0) {
-    console.log(`[content] lifted ${totalNotes} repeated explanation(s) into topic notes`);
+    console.log(`[content] ${totalNotes} topic note(s)`);
   }
 
   await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });

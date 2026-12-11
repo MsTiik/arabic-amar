@@ -61,10 +61,20 @@ export function coreVowelling(arabic: string): string {
         const shadda = canonical[last].includes(SHADDA) ? SHADDA : "";
         canonical[last] = base + shadda;
       }
+      // The name of Allah (اللَّه، لِلَّهِ، بِاللهِ) is one word however much of
+      // its vowelling is written: the shadda and fatḥa on its last lām are
+      // often left out (اللهُ).
+      const bare = clusters.map((c) => c[0]).join("");
+      if (ALLAH_WORD.test(bare)) {
+        canonical[canonical.length - 2] = canonical[canonical.length - 2][0];
+      }
       return canonical.join("");
     })
     .join(" ");
 }
+
+/** Bare letters of the name of Allah, with or without ال or a one-letter prefix. */
+const ALLAH_WORD = /^[وفبتك]?(?:ال|ل)له$/;
 
 /** True when the text carries any vowel marks at all. */
 export function isVowelled(arabic: string): boolean {

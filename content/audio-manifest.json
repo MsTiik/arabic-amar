@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "fetchedAt": "2026-10-08T12:25:37.085Z",
+  "fetchedAt": "2026-12-11T17:17:05.828Z",
   "entries": {
     "١ - محرم": {
       "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/LL-Q13955_%28ara%29-Fjmustak-%D9%85%D8%AD%D8%B1%D9%85.wav",
@@ -4077,6 +4077,20 @@
       "title": "File:LL-Q13955 (ara)-AlNatiq-هيدروجين.wav",
       "author": "AlNatiq",
       "license": "CC0-1.0"
+    },
+    "العربية": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/82/LL-Q13955_%28ara%29-Fjmustak-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source": "lingualibre",
+      "title": "File:LL-Q13955 (ara)-Fjmustak-العربية.wav",
+      "author": "Fjmustak",
+      "license": "CC-BY-SA-4.0"
+    },
+    "قرآن": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/LL-Q13955_%28ara%29-Rashed_Aljahdali-%D9%82%D8%B1%D8%A2%D9%86.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "source": "lingualibre",
+      "title": "File:LL-Q13955 (ara)-Rashed Aljahdali-قرآن.wav",
+      "author": "Rashed Aljahdali",
+      "license": "CC-BY-SA-4.0"
     }
   },
   "quran": {

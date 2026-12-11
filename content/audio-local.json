@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "builtAt": "2026-12-11T07:17:19.655Z",
+  "builtAt": "2026-12-11T17:17:06.313Z",
   "entries": {
     "١ - محرم": "/audio/words/16041a6b9a07.mp3",
     "١ - يناير": "/audio/words/8e7bc68d71de.mp3",
@@ -597,7 +597,9 @@
     "صغير": "/audio/words/9b8dbe4b3cdc.mp3",
     "ضيق": "/audio/words/6d6955193c49.mp3",
     "أشجار": "/audio/words/95521c4d5274.mp3",
-    "هيدروجين": "/audio/words/29a9e137fcc4.mp3"
+    "هيدروجين": "/audio/words/29a9e137fcc4.mp3",
+    "العربية": "/audio/words/26b1b2b0a419.mp3",
+    "قرآن": "/audio/words/22ff99ed911e.mp3"
   },
   "quran": {
     "20:14": "/audio/quran/020014.mp3",

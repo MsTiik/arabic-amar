@@ -62,6 +62,20 @@ export function NamesOfAllahClient() {
               enumeration, which Darussalam grades da&apos;if and scholars
               discuss, so Qur&apos;ān links are shown separately where available.
             </p>
+            <p className="mt-2 max-w-2xl text-xs leading-5 text-white/60">
+              Which 99: this list counts{" "}
+              <span lang="ar" dir="rtl" className="font-arabic">
+                اللَّه
+              </span>{" "}
+              (Allāh) as the first name and does not list{" "}
+              <span lang="ar" dir="rtl" className="font-arabic">
+                الْأَحَد
+              </span>{" "}
+              (al-Aḥad) separately from al-Wāḥid. Other well-known lists, including
+              some printings of the same narration, count al-Aḥad instead of
+              Allāh. Both are traditional; neither changes the meaning of the
+              names.
+            </p>
           </div>
           <div className="grid min-w-64 grid-cols-2 gap-2">
             <ProgressStat label="Known" value={`${summary.known}/${summary.total}`} variant="midnight" />
