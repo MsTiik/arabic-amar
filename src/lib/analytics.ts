@@ -43,6 +43,8 @@ export interface AnalyticsEvents {
   sync_signed_in: Props;
   sync_signed_out: Props;
   app_installed: Props;
+  /** The one-time "what's new" pop-up was closed: by trying the feature or dismissing it. */
+  whats_new_closed: { id: string; action: "try" | "dismiss" };
 }
 
 export function isAnalyticsEnabled(): boolean {

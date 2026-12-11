@@ -8,6 +8,7 @@ import { ProgressSyncProvider } from "@/components/progress-sync-provider";
 import { PwaSetup } from "@/components/pwa-setup";
 import { TabBar } from "@/components/tab-bar";
 import { Topbar } from "@/components/topbar";
+import { WhatsNewDialog } from "@/components/whats-new-dialog";
 import { SALAHFLOW_URL, SITE_CONTACT_EMAIL } from "@/lib/site";
 import { themeBootstrapScript } from "@/lib/theme";
 import "./globals.css";
@@ -156,6 +157,7 @@ export default function RootLayout({
           </footer>
           <TabBar />
           <PwaSetup />
+          <WhatsNewDialog />
         </ProgressSyncProvider>
         <Analytics />
       </body>
