@@ -1,21 +1,100 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, BookOpen, ChevronDown, Sparkles } from "lucide-react";
 
 import { ArabicText } from "@/components/arabic-text";
 import { MasteryDots } from "@/components/mastery-dots";
 import { TranslitReveal } from "@/components/translit-reveal";
-import { NAMES_OF_ALLAH } from "@/data/names-of-allah";
+import type { NameOfAllah } from "@/data/names-of-allah";
+import { cn } from "@/lib/cn";
 import {
+  getCurrentNameSetIndex,
+  getDueNameIds,
+  getNameSetProgress,
+  hasStartedNames,
+  NAMES_OF_ALLAH_SET_COUNT,
   nameOfAllahWordId,
+  setIndexForNameId,
   summarizeNamesOfAllahProgress,
+  type NameSetProgress,
 } from "@/lib/names-of-allah";
 import { useProgress } from "@/lib/progress";
+import type { Mastery } from "@/lib/types";
 
 export function NamesOfAllahClient() {
   const progress = useProgress();
   const summary = summarizeNamesOfAllahProgress(progress);
+  const sets = getNameSetProgress(progress);
+  const currentSet = getCurrentNameSetIndex(progress);
+  const dueCount = getDueNameIds(progress).length;
+  const started = hasStartedNames(progress);
+
+  // null = follow the learner's current set (it changes once stored progress
+  // loads after hydration); a Set once the learner opens/closes one.
+  const [openSets, setOpenSets] = useState<Set<number> | null>(null);
+  const [expandedNames, setExpandedNames] = useState<Set<string>>(() => new Set());
+  const [scrollTarget, setScrollTarget] = useState<string | null>(null);
+  const defaultOpen = currentSet ?? 0;
+  const isSetOpen = (index: number) =>
+    openSets ? openSets.has(index) : index === defaultOpen;
+
+  function toggleSet(index: number) {
+    setOpenSets((current) => {
+      const next = new Set(current ?? [defaultOpen]);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }
+
+  function toggleName(id: string) {
+    setExpandedNames((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  // `#<name-id>` deep links (e.g. from verb families): open that name's set,
+  // expand the name and scroll to it.
+  useEffect(() => {
+    function openFromHash() {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const index = id ? setIndexForNameId(id) : -1;
+      if (index < 0) return;
+      setOpenSets((current) => new Set([...(current ?? []), index]));
+      setExpandedNames((current) => new Set([...current, id]));
+      setScrollTarget(id);
+    }
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, []);
+
+  useEffect(() => {
+    if (!scrollTarget) return;
+    document.getElementById(scrollTarget)?.scrollIntoView({ block: "center" });
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setScrollTarget(null);
+  }, [scrollTarget]);
+
+  const primaryAction =
+    currentSet !== null
+      ? {
+          href: "/practice?deck=names-of-allah",
+          label: started
+            ? `Continue · Set ${currentSet + 1} of ${NAMES_OF_ALLAH_SET_COUNT}`
+            : "Start set 1",
+        }
+      : dueCount > 0
+        ? {
+            href: "/practice?deck=names-of-allah",
+            label: `Review ${dueCount} due ${dueCount === 1 ? "name" : "names"}`,
+          }
+        : null;
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:py-10">
@@ -37,8 +116,9 @@ export function NamesOfAllahClient() {
             <p className="mt-2 max-w-2xl text-sm text-white/75 sm:text-base">
               Study the traditional Asmā&apos; al-Ḥusnā 99-name list, with
               Qur&apos;ān references where the name or closely related attribute
-              wording appears. Each card includes Arabic, a pronunciation
-              reveal, a concise meaning, a longer explanation, and sources.
+              wording appears. The names are grouped into 11 sets of 9, in list
+              order. Each name includes Arabic, a pronunciation reveal, a
+              concise meaning, a longer explanation, and sources.
             </p>
             <p className="mt-2 max-w-2xl text-xs leading-5 text-white/60">
               Source note: the general 99 Names hadith is authentic in{" "}
@@ -84,14 +164,20 @@ export function NamesOfAllahClient() {
             <ProgressStat label="New" value={String(summary.new)} variant="midnight" />
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link
-            href="/practice?deck=names-of-allah"
-            className="btn cta-glow bg-primary text-primary-foreground focus-ring"
-          >
-            Practice Names of Allah
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {primaryAction ? (
+            <Link
+              href={primaryAction.href}
+              className="btn cta-glow bg-primary text-primary-foreground focus-ring"
+            >
+              {primaryAction.label}
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          ) : (
+            <p className="chip !bg-white/10 !text-white">
+              All 99 started · nothing due today
+            </p>
+          )}
           <Link
             href="/vocabulary"
             className="btn bg-white/10 text-white ring-1 ring-inset ring-white/20 hover:bg-white/15 focus-ring"
@@ -101,59 +187,173 @@ export function NamesOfAllahClient() {
         </div>
       </header>
 
-      <section>
+      <section aria-labelledby="names-sets-heading">
         <div className="mb-4 flex items-center gap-2">
           <BookOpen className="h-5 w-5 text-primary" aria-hidden />
-          <h2 className="section-title">
-            99 names of Allah
+          <h2 id="names-sets-heading" className="section-title">
+            99 names of Allah in 11 sets
           </h2>
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {NAMES_OF_ALLAH.map((name) => {
-            const wordId = nameOfAllahWordId(name);
-            const mastery = progress.words[wordId]?.mastery ?? 0;
-            return (
-              <article
-                key={name.id}
-                id={name.id}
-                className="surface p-5 sm:p-6"
-              >
-                <div>
-                  <ArabicText variant="display" className="text-5xl sm:text-6xl">
-                    {name.arabic}
-                  </ArabicText>
-                  <TranslitReveal text={name.transliteration} className="mx-0" />
-                </div>
-                <div className="mt-4 space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-lg font-semibold tracking-tight">
-                      {name.shortMeaning}
-                    </h3>
-                    <MasteryDots mastery={mastery} />
-                  </div>
-                  <p className="text-sm leading-6 text-foreground-soft">
-                    {name.explanation}
-                  </p>
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {name.sources.map((source) => (
-                    <a
-                      key={`${name.id}-${source.reference}`}
-                      href={source.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="chip text-muted-foreground hover:text-foreground focus-ring"
-                    >
-                      {source.reference}
-                    </a>
-                  ))}
-                </div>
-              </article>
-            );
-          })}
+        <div className="space-y-3">
+          {sets.map((set) => (
+            <NameSetSection
+              key={set.index}
+              set={set}
+              isCurrent={set.index === currentSet}
+              open={isSetOpen(set.index)}
+              onToggle={() => toggleSet(set.index)}
+              expandedNames={expandedNames}
+              onToggleName={toggleName}
+              masteryFor={(name) => progress.words[nameOfAllahWordId(name)]?.mastery ?? 0}
+            />
+          ))}
         </div>
       </section>
     </div>
+  );
+}
+
+function NameSetSection({
+  set,
+  isCurrent,
+  open,
+  onToggle,
+  expandedNames,
+  onToggleName,
+  masteryFor,
+}: {
+  set: NameSetProgress;
+  isCurrent: boolean;
+  open: boolean;
+  onToggle: () => void;
+  expandedNames: Set<string>;
+  onToggleName: (id: string) => void;
+  masteryFor: (name: NameOfAllah) => Mastery;
+}) {
+  const panelId = `names-set-${set.number}`;
+  const first = set.names[0];
+  const last = set.names[set.names.length - 1];
+  return (
+    <section className="surface overflow-hidden">
+      <div className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="flex w-full min-w-0 items-center gap-3 rounded-[10px] text-left focus-ring sm:w-auto sm:flex-1"
+        >
+          <ChevronDown
+            className={cn(
+              "h-5 w-5 shrink-0 text-muted-foreground transition-transform",
+              open && "rotate-180",
+            )}
+            aria-hidden
+          />
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="text-base font-semibold tracking-tight">
+                Set {set.number}
+              </span>
+              {isCurrent ? (
+                <span className="chip bg-accent-gold-soft px-2 py-0.5 text-[11px] font-bold text-foreground">
+                  Current
+                </span>
+              ) : null}
+            </span>
+            <span className="block text-sm text-muted-foreground" lang="ar-Latn">
+              {first.transliteration} – {last.transliteration}
+            </span>
+          </span>
+          <span className="ml-auto shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+            {set.started} of {set.total} started
+            <span className="block">{set.known} known</span>
+          </span>
+        </button>
+        <Link
+          href={`/practice?deck=names-of-allah&set=${set.number}`}
+          className="btn-chunky w-full shrink-0 rounded-[14px] border border-hairline bg-background-soft px-3 py-1.5 text-center text-sm font-semibold hover:bg-muted focus-ring sm:w-auto"
+        >
+          Practise this set
+        </Link>
+      </div>
+      <div
+        id={panelId}
+        hidden={!open}
+        className="grid grid-cols-1 gap-2 border-t border-hairline p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3"
+      >
+        {set.names.map((name) => (
+          <NameRow
+            key={name.id}
+            name={name}
+            mastery={masteryFor(name)}
+            expanded={expandedNames.has(name.id)}
+            onToggle={() => onToggleName(name.id)}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function NameRow({
+  name,
+  mastery,
+  expanded,
+  onToggle,
+}: {
+  name: NameOfAllah;
+  mastery: Mastery;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const detailId = `${name.id}-detail`;
+  return (
+    <article
+      id={name.id}
+      className={cn(
+        "scroll-mt-24 rounded-[12px] border border-hairline bg-background-soft p-3",
+        expanded && "border-primary/40",
+      )}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-controls={detailId}
+        className="flex w-full items-center justify-between gap-3 rounded-[8px] text-left focus-ring"
+      >
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold leading-snug">{name.shortMeaning}</span>
+          <span className="text-xs text-muted-foreground">
+            {expanded ? "Hide explanation" : "Show explanation"}
+          </span>
+        </span>
+        <ArabicText variant="display" className="shrink-0 text-3xl">
+          {name.arabic}
+        </ArabicText>
+      </button>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <TranslitReveal text={name.transliteration} variant="inline" className="mx-0" />
+        <MasteryDots mastery={mastery} />
+      </div>
+      <div id={detailId} hidden={!expanded} className="mt-3 space-y-3">
+        <p className="text-sm leading-6 text-foreground-soft">{name.explanation}</p>
+        <div className="flex flex-wrap gap-2">
+          {name.sources.map((source) => (
+            <a
+              key={`${name.id}-${source.reference}`}
+              href={source.url}
+              target="_blank"
+              rel="noreferrer"
+              className="chip text-muted-foreground hover:text-foreground focus-ring"
+            >
+              {source.reference}
+            </a>
+          ))}
+        </div>
+      </div>
+    </article>
   );
 }
 

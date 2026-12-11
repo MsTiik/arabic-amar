@@ -2,15 +2,24 @@ import { describe, expect, test } from "vitest";
 
 import { NAMES_OF_ALLAH } from "../../src/data/names-of-allah";
 import {
-  buildNamesOfAllahFlashcardDeck,
+  buildNamesOfAllahSessionDeck,
+  getCurrentNameSetIndex,
+  getDueNameIds,
+  getNamesNudge,
+  markNamesNudgeShown,
+  getNameSetProgress,
+  getNamesOfAllahSets,
+  hasStartedNames,
   nameOfAllahSourceLabel,
   nameOfAllahWordId,
   NAMES_OF_ALLAH_TOPIC_SLUG,
   NAMES_OF_ALLAH_VOCAB,
   NAMES_OF_ALLAH_WORD_IDS,
+  setIndexForNameId,
+  shouldShowNamesNudge,
   summarizeNamesOfAllahProgress,
 } from "../../src/lib/names-of-allah";
-import type { UserProgress } from "../../src/lib/types";
+import type { Mastery, UserProgress } from "../../src/lib/types";
 
 function emptyProgress(): UserProgress {
   return {
@@ -78,27 +87,6 @@ describe("Names of Allah data", () => {
       expect(vocab.arabicFolded.trim()).not.toBe("");
     }
   });
-
-  test("builds flashcards with transliteration, explanation, and source labels", () => {
-    const deck = buildNamesOfAllahFlashcardDeck();
-
-    expect(deck.title).toBe("Names of Allah");
-    expect(deck.questions).toHaveLength(NAMES_OF_ALLAH.length);
-
-    for (const [index, question] of deck.questions.entries()) {
-      const name = NAMES_OF_ALLAH[index];
-      expect(question).toMatchObject({
-        kind: "flashcard",
-        wordId: nameOfAllahWordId(name),
-        prompt: name.shortMeaning,
-        promptArabic: name.arabic,
-        promptHint: name.transliteration,
-        answerDetail: name.explanation,
-        sourceLabel: nameOfAllahSourceLabel(name),
-        showAudio: false,
-      });
-    }
-  });
 });
 
 describe("Names of Allah progress summary", () => {
@@ -137,5 +125,248 @@ describe("Names of Allah progress summary", () => {
       learning: 1,
       new: 96,
     });
+  });
+});
+
+const NOW = new Date("2026-06-15T12:00:00.000Z");
+const DAY = 24 * 60 * 60 * 1000;
+
+function startName(
+  progress: UserProgress,
+  index: number,
+  opts: { mastery?: Mastery; dueOffsetDays?: number } = {},
+) {
+  const due = new Date(NOW.getTime() + (opts.dueOffsetDays ?? 1) * DAY);
+  progress.words[NAMES_OF_ALLAH_WORD_IDS[index]] = {
+    attempts: 1,
+    correct: 1,
+    streak: 1,
+    mastery: opts.mastery ?? 1,
+    lastSeen: "2026-06-01T00:00:00.000Z",
+    nextDue: due.toISOString(),
+  };
+}
+
+describe("Names of Allah sets", () => {
+  test("splits 99 names into 11 sets of 9 in list order", () => {
+    const sets = getNamesOfAllahSets();
+    expect(sets).toHaveLength(11);
+    expect(sets.every((s) => s.length === 9)).toBe(true);
+    expect(sets.flat().map((n) => n.id)).toEqual(NAMES_OF_ALLAH.map((n) => n.id));
+  });
+
+  test("setIndexForNameId", () => {
+    expect(setIndexForNameId(NAMES_OF_ALLAH[0].id)).toBe(0);
+    expect(setIndexForNameId(NAMES_OF_ALLAH[9].id)).toBe(1);
+    const baqi = NAMES_OF_ALLAH.findIndex((n) => n.id === "al-baqi");
+    expect(baqi).toBeGreaterThan(-1);
+    expect(setIndexForNameId("al-baqi")).toBe(Math.floor(baqi / 9));
+    expect(setIndexForNameId("nope")).toBe(-1);
+  });
+
+  test("fresh learner starts at set 0 with nothing due", () => {
+    const p = emptyProgress();
+    expect(getCurrentNameSetIndex(p)).toBe(0);
+    expect(getDueNameIds(p, NOW)).toEqual([]);
+    expect(hasStartedNames(p)).toBe(false);
+  });
+
+  test("legacy progress resumes at the first set with an unstarted name", () => {
+    const p = emptyProgress();
+    for (let i = 0; i < 15; i += 1) startName(p, i, { mastery: i < 5 ? 3 : 1 });
+    expect(hasStartedNames(p)).toBe(true);
+    expect(getCurrentNameSetIndex(p)).toBe(1);
+    const sets = getNameSetProgress(p);
+    expect(sets[0]).toMatchObject({ index: 0, number: 1, started: 9, total: 9 });
+    expect(sets[1]).toMatchObject({ index: 1, number: 2, started: 6, total: 9 });
+    expect(sets[2].started).toBe(0);
+  });
+
+  test("a gap in an earlier set sends the learner back to it", () => {
+    const p = emptyProgress();
+    for (let i = 0; i < 15; i += 1) if (i !== 3) startName(p, i);
+    expect(getCurrentNameSetIndex(p)).toBe(0);
+  });
+
+  test("due names are started names past nextDue, most overdue first", () => {
+    const p = emptyProgress();
+    startName(p, 0, { dueOffsetDays: -1 });
+    startName(p, 1, { dueOffsetDays: -7 });
+    startName(p, 2, { dueOffsetDays: 1 });
+    expect(getDueNameIds(p, NOW)).toEqual([
+      NAMES_OF_ALLAH_WORD_IDS[1],
+      NAMES_OF_ALLAH_WORD_IDS[0],
+    ]);
+  });
+
+  test("all 99 started → current set is null", () => {
+    const p = emptyProgress();
+    for (let i = 0; i < 99; i += 1) startName(p, i);
+    expect(getCurrentNameSetIndex(p)).toBeNull();
+  });
+
+  test("known counts mastery >= 2", () => {
+    const p = emptyProgress();
+    startName(p, 0, { mastery: 1 });
+    startName(p, 1, { mastery: 2 });
+    startName(p, 2, { mastery: 3 });
+    expect(getNameSetProgress(p)[0]).toMatchObject({ started: 3, known: 2 });
+  });
+});
+
+describe("Names of Allah session deck", () => {
+  const SET0_IDS = NAMES_OF_ALLAH_WORD_IDS.slice(0, 9);
+
+  test("fresh learner: 9 intro cards, then 9 multiple choice, then 1 match round of 9", () => {
+    const deck = buildNamesOfAllahSessionDeck(emptyProgress(), { now: NOW });
+    expect(deck).not.toBeNull();
+    if (!deck) return;
+    expect(deck.id).toBe("deck-names-of-allah");
+    expect(deck.topicSlug).toBe(NAMES_OF_ALLAH_TOPIC_SLUG);
+    expect(deck.title).toBe("Names of Allah · Set 1 of 11");
+    expect(deck.setNumber).toBe(1);
+    expect(deck.questions.map((q) => q.kind)).toEqual([
+      ...Array(9).fill("flashcard"),
+      ...Array(9).fill("multiple-choice-ar-to-en"),
+      "match-pairs",
+    ]);
+    const intros = deck.questions.slice(0, 9);
+    expect(intros.every((q) => q.intro === true && q.showAudio === false)).toBe(true);
+    expect(intros.map((q) => q.wordId)).toEqual(SET0_IDS);
+    expect(intros[0]).toMatchObject({
+      promptArabic: NAMES_OF_ALLAH[0].arabic,
+      promptHint: NAMES_OF_ALLAH[0].transliteration,
+      prompt: NAMES_OF_ALLAH[0].shortMeaning,
+      answerDetail: NAMES_OF_ALLAH[0].explanation,
+      sourceLabel: nameOfAllahSourceLabel(NAMES_OF_ALLAH[0]),
+    });
+    const mc = deck.questions.slice(9, 18);
+    expect(mc.every((q) => q.intro !== true)).toBe(true);
+    expect(new Set(mc.map((q) => q.wordId))).toEqual(new Set(SET0_IDS));
+    expect(deck.questions[18].pairs).toHaveLength(9);
+    expect(new Set(deck.questions.map((q) => q.id)).size).toBe(deck.questions.length);
+  });
+
+  test("continue mixes due names into multiple choice, capped at 9", () => {
+    const p = emptyProgress();
+    for (let i = 0; i < 9; i += 1) startName(p, i, { dueOffsetDays: -1 - i });
+    for (let i = 9; i < 12; i += 1) startName(p, i, { dueOffsetDays: -20 - i });
+    // 12 due names (set 0 + three of set 1); set 1 is current with 6 unstarted.
+    const deck = buildNamesOfAllahSessionDeck(p, { now: NOW });
+    if (!deck) throw new Error("expected a deck");
+    expect(deck.setNumber).toBe(2);
+    const intros = deck.questions.filter((q) => q.intro);
+    expect(intros.map((q) => q.wordId)).toEqual(NAMES_OF_ALLAH_WORD_IDS.slice(12, 18));
+    const mc = deck.questions.filter((q) => q.kind === "multiple-choice-ar-to-en");
+    expect(mc).toHaveLength(6 + 9);
+    const mcIds = new Set(mc.map((q) => q.wordId));
+    for (const id of NAMES_OF_ALLAH_WORD_IDS.slice(12, 18)) expect(mcIds.has(id)).toBe(true);
+    const match = deck.questions.filter((q) => q.kind === "match-pairs");
+    expect(match).toHaveLength(1);
+    expect(match[0].pairs).toHaveLength(9);
+  });
+
+  test("12 due names with a fully new set: 9 new + 9 due", () => {
+    const p = emptyProgress();
+    for (let i = 0; i < 9; i += 1) startName(p, i, { dueOffsetDays: -1 - i });
+    for (let i = 18; i < 21; i += 1) startName(p, i, { dueOffsetDays: -2 });
+    // set 1 (names 10–18) is untouched and current; 12 names are due.
+    const deck = buildNamesOfAllahSessionDeck(p, { now: NOW });
+    if (!deck) throw new Error("expected a deck");
+    expect(deck.setNumber).toBe(2);
+    const mc = deck.questions.filter((q) => q.kind === "multiple-choice-ar-to-en");
+    expect(mc).toHaveLength(9 + 9);
+  });
+
+  test("explicit setIndex practises the whole set", () => {
+    const p = emptyProgress();
+    for (let i = 0; i < 9; i += 1) startName(p, i);
+    const deck = buildNamesOfAllahSessionDeck(p, { setIndex: 0, now: NOW });
+    if (!deck) throw new Error("expected a deck");
+    expect(deck.setNumber).toBe(1);
+    expect(deck.questions.filter((q) => q.intro)).toHaveLength(0);
+    const mc = deck.questions.filter((q) => q.kind === "multiple-choice-ar-to-en");
+    expect(new Set(mc.map((q) => q.wordId))).toEqual(new Set(SET0_IDS));
+    expect(mc).toHaveLength(9);
+  });
+
+  test("returns null when nothing is new and nothing is due", () => {
+    const p = emptyProgress();
+    for (let i = 0; i < 99; i += 1) startName(p, i, { dueOffsetDays: 3 });
+    expect(buildNamesOfAllahSessionDeck(p, { now: NOW })).toBeNull();
+  });
+
+  test("review-only when all started and some due", () => {
+    const p = emptyProgress();
+    for (let i = 0; i < 99; i += 1) startName(p, i, { dueOffsetDays: i < 4 ? -1 : 3 });
+    const deck = buildNamesOfAllahSessionDeck(p, { now: NOW });
+    if (!deck) throw new Error("expected a deck");
+    expect(deck.setNumber).toBe(0);
+    expect(deck.title).toBe("Names of Allah · Review");
+    expect(deck.questions.filter((q) => q.intro)).toHaveLength(0);
+    expect(deck.questions.filter((q) => q.kind === "multiple-choice-ar-to-en")).toHaveLength(4);
+    const match = deck.questions.filter((q) => q.kind === "match-pairs");
+    expect(match).toHaveLength(1);
+    expect(match[0].pairs).toHaveLength(4);
+  });
+
+  test("every question for a name uses the names-of-allah__ word id", () => {
+    const deck = buildNamesOfAllahSessionDeck(emptyProgress(), { now: NOW });
+    if (!deck) throw new Error("expected a deck");
+    for (const q of deck.questions) {
+      if (q.wordId) expect(q.wordId.startsWith("names-of-allah__")).toBe(true);
+      for (const pair of q.pairs ?? []) expect(pair.id.startsWith("pair-names-of-allah__")).toBe(true);
+    }
+  });
+});
+
+describe("Names of Allah end-screen nudge", () => {
+  test("no nudge before any name is started", () => {
+    expect(getNamesNudge(emptyProgress(), NOW)).toBeNull();
+  });
+
+  test("due nudge counts due names", () => {
+    const p = emptyProgress();
+    startName(p, 0, { dueOffsetDays: -1 });
+    startName(p, 1, { dueOffsetDays: -2 });
+    startName(p, 2, { dueOffsetDays: 2 });
+    expect(getNamesNudge(p, NOW)).toEqual({ kind: "due", dueCount: 2 });
+  });
+
+  test("continue nudge when nothing due", () => {
+    const p = emptyProgress();
+    for (let i = 0; i < 12; i += 1) startName(p, i, { dueOffsetDays: 2 });
+    expect(getNamesNudge(p, NOW)).toEqual({ kind: "continue", setNumber: 2, newCount: 6 });
+  });
+
+  test("null when all started and nothing due", () => {
+    const p = emptyProgress();
+    for (let i = 0; i < 99; i += 1) startName(p, i, { dueOffsetDays: 2 });
+    expect(getNamesNudge(p, NOW)).toBeNull();
+  });
+
+  test("shown at most once per day", () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+    };
+    expect(shouldShowNamesNudge(storage, "2026-06-15")).toBe(true);
+    markNamesNudgeShown(storage, "2026-06-15");
+    expect(shouldShowNamesNudge(storage, "2026-06-15")).toBe(false);
+    expect(shouldShowNamesNudge(storage, "2026-06-16")).toBe(true);
+  });
+
+  test("storage errors never break the end screen", () => {
+    const broken = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("blocked");
+      },
+    };
+    expect(shouldShowNamesNudge(broken, "2026-06-15")).toBe(true);
+    expect(() => markNamesNudgeShown(broken, "2026-06-15")).not.toThrow();
   });
 });

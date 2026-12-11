@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { ArrowLeft, Check, Flame, RotateCcw, Trophy, X } from "lucide-react";
 
 import { ArabicText } from "@/components/arabic-text";
@@ -9,6 +17,7 @@ import { Prose } from "@/components/prose";
 import { SpeakerButton } from "@/components/speaker-button";
 import { TranslitReveal } from "@/components/translit-reveal";
 import { trackEvent } from "@/lib/analytics";
+import { createExitTracker, type ExitTracker } from "@/lib/session-exit";
 import { cn } from "@/lib/cn";
 import {
   prefetchWordAudio,
@@ -30,6 +39,7 @@ import {
   checkFillBlankAnswer,
   checkMatchPairsAnswer,
   checkOrderingAnswer,
+  gradedQuestionCount,
   speakerLabelFor,
 } from "@/lib/exercises";
 import {
@@ -46,6 +56,8 @@ interface Props {
   onAttempt: (wordId: string | undefined, correct: boolean) => void;
   /** Every word that counts toward "words mastered" (Level 1 and Level 2 cards). */
   masteryWordIds?: string[];
+  /** Extra content on the completion screen, under the stats. */
+  completionExtra?: ReactNode;
 }
 
 const MasteryWordIdsContext = createContext<string[] | undefined>(undefined);
@@ -58,7 +70,12 @@ export function ExerciseRunner({ masteryWordIds, ...props }: Props) {
   );
 }
 
-function ExerciseRunnerInner({ deck, onExit, onAttempt }: Omit<Props, "masteryWordIds">) {
+function ExerciseRunnerInner({
+  deck,
+  onExit,
+  onAttempt,
+  completionExtra,
+}: Omit<Props, "masteryWordIds">) {
   // Immersive mode: on phones the site chrome (topbar, tab bar, footer) is
   // hidden via this body class while a deck is running, so the whole
   // viewport belongs to the session.
@@ -106,6 +123,7 @@ function ExerciseRunnerInner({ deck, onExit, onAttempt }: Omit<Props, "masteryWo
       question_count: deck.questions.length,
       topic_slug: deck.topicSlug,
       lesson_id: deck.lessonId,
+      ...(deck.setNumber !== undefined ? { set_number: deck.setNumber } : {}),
     }),
     [deck],
   );
@@ -122,12 +140,49 @@ function ExerciseRunnerInner({ deck, onExit, onAttempt }: Omit<Props, "masteryWo
   const [bestCombo, setBestCombo] = useState(0);
   const [done, setDone] = useState(false);
 
+  // Drop-off analytics: one `practice_session_exited` per unfinished run,
+  // whether the learner taps exit, closes the tab or navigates away.
+  // Latest position lives in refs so the pagehide/unmount handlers see it.
+  const exitStateRef = useRef({ sessionInfo, index, results });
+  useEffect(() => {
+    exitStateRef.current = { sessionInfo, index, results };
+  }, [sessionInfo, index, results]);
+  const exitTrackerRef = useRef<ExitTracker | null>(null);
+  function exitTracker(): ExitTracker {
+    exitTrackerRef.current ??= createExitTracker((reason) => {
+      const state = exitStateRef.current;
+      trackEvent("practice_session_exited", {
+        ...state.sessionInfo,
+        question_index: state.index,
+        answered: state.results.correct + state.results.wrong,
+        correct: state.results.correct,
+        wrong: state.results.wrong,
+        reason,
+      });
+    });
+    return exitTrackerRef.current;
+  }
+  useEffect(() => {
+    if (!hasQuestions) return;
+    const tracker = exitTracker();
+    tracker.reset();
+    const onPageHide = () => tracker.exit("left_page");
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      tracker.exit("left_page");
+    };
+    // The tracker is created once per runner; only (re)arm on mount.
+  }, [hasQuestions]);
+
   // A word read out on this question (e.g. on a flashcard flip) must never
   // carry over into the next one.
   useEffect(() => stopAutoplay, [index]);
 
   const question = deck.questions[index];
   const total = deck.questions.length;
+  // Intro cards are shown but not scored, so accuracy is out of graded cards.
+  const gradedTotal = gradedQuestionCount(deck);
   const ratio = total === 0 ? 0 : index / total;
 
   if (deck.questions.length === 0) {
@@ -151,12 +206,14 @@ function ExerciseRunnerInner({ deck, onExit, onAttempt }: Omit<Props, "masteryWo
     return (
       <CompletionScreen
         deckTitle={deck.title}
-        total={total}
+        total={gradedTotal}
         correct={results.correct}
         wrong={results.wrong}
         bestCombo={bestCombo}
+        extra={completionExtra}
         onRunAgain={() => {
           trackEvent("practice_session_started", sessionInfo);
+          exitTracker().reset();
           setIndex(0);
           setResults({ correct: 0, wrong: 0 });
           setCombo(0);
@@ -184,16 +241,33 @@ function ExerciseRunnerInner({ deck, onExit, onAttempt }: Omit<Props, "masteryWo
       setCombo(0);
     }
     if (index + 1 >= total) {
-      const finalCorrect = results.correct + (correct ? 1 : 0);
-      const finalWrong = results.wrong + (correct ? 0 : 1);
-      trackEvent("practice_session_completed", {
-        ...sessionInfo,
-        correct: finalCorrect,
-        wrong: finalWrong,
-        accuracy: total > 0 ? Math.round((finalCorrect / total) * 100) : 0,
-        best_combo: Math.max(bestCombo, correct ? combo + 1 : 0),
-      });
-      setDone(true);
+      finish(
+        results.correct + (correct ? 1 : 0),
+        results.wrong + (correct ? 0 : 1),
+        Math.max(bestCombo, correct ? combo + 1 : 0),
+      );
+    } else {
+      setIndex(index + 1);
+    }
+  }
+
+  function finish(finalCorrect: number, finalWrong: number, finalBestCombo: number) {
+    trackEvent("practice_session_completed", {
+      ...sessionInfo,
+      correct: finalCorrect,
+      wrong: finalWrong,
+      accuracy:
+        gradedTotal > 0 ? Math.round((finalCorrect / gradedTotal) * 100) : 0,
+      best_combo: finalBestCombo,
+    });
+    exitTracker().complete();
+    setDone(true);
+  }
+
+  /** Intro cards record no attempt and leave the score and combo alone. */
+  function advanceIntro() {
+    if (index + 1 >= total) {
+      finish(results.correct, results.wrong, bestCombo);
     } else {
       setIndex(index + 1);
     }
@@ -204,7 +278,10 @@ function ExerciseRunnerInner({ deck, onExit, onAttempt }: Omit<Props, "masteryWo
       <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={onExit}
+          onClick={() => {
+            exitTracker().exit("exit_button");
+            onExit();
+          }}
           className="icon-btn"
           aria-label="Exit deck"
         >
@@ -249,7 +326,11 @@ function ExerciseRunnerInner({ deck, onExit, onAttempt }: Omit<Props, "masteryWo
         key={question.id}
         className="question-enter flex flex-1 flex-col justify-center sm:block"
       >
-        <QuestionView question={question} onAnswer={recordAndAdvance} />
+        {question.intro ? (
+          <IntroCardView question={question} onNext={advanceIntro} />
+        ) : (
+          <QuestionView question={question} onAnswer={recordAndAdvance} />
+        )}
       </div>
     </div>
   );
@@ -326,6 +407,7 @@ function CompletionScreen({
   correct,
   wrong,
   bestCombo,
+  extra,
   onRunAgain,
   onExit,
 }: {
@@ -334,6 +416,7 @@ function CompletionScreen({
   correct: number;
   wrong: number;
   bestCombo: number;
+  extra?: ReactNode;
   onRunAgain: () => void;
   onExit: () => void;
 }) {
@@ -406,6 +489,7 @@ function CompletionScreen({
         ) : null}
         <MasteryChip />
       </div>
+      {extra}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
@@ -587,6 +671,77 @@ function QuestionView({
     case "cloze":
       return <ClozeView question={question} onAnswer={onAnswer} />;
   }
+}
+
+/**
+ * Ungraded "meet this word" card: everything on one face, one Next button.
+ * Used before a word's first graded question so nobody is asked to mark
+ * themselves on something they have never seen.
+ */
+function IntroCardView({
+  question,
+  onNext,
+}: {
+  question: ExerciseQuestion;
+  onNext: () => void;
+}) {
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    nextRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  return (
+    <div className="surface p-4 text-center sm:p-10">
+      <p className="chip mx-auto w-fit bg-accent-gold-soft text-foreground">
+        New · read, then continue
+      </p>
+      <div className="mt-4 flex flex-col items-center gap-3 rounded-[14px] border-2 border-hairline bg-background-soft p-6 sm:mt-6 sm:p-8">
+        {question.promptArabic ? (
+          <ArabicText
+            variant="display"
+            className={cn(
+              "w-full max-w-full break-words px-1 leading-relaxed text-balance",
+              arabicDisplaySize(question.promptArabic),
+            )}
+          >
+            {question.promptArabic}
+          </ArabicText>
+        ) : null}
+        {question.promptHint ? (
+          <TranslitReveal text={question.promptHint} />
+        ) : null}
+        {question.promptArabic && question.showAudio !== false ? (
+          <SpeakerButton
+            arabic={question.audioArabic ?? question.promptArabic}
+            label={speakerLabelFor(question)}
+            size="sm"
+            showUnavailable
+          />
+        ) : null}
+        <p className="mt-1 w-full max-w-full break-words px-1 text-2xl font-semibold leading-snug tracking-tight text-balance sm:text-3xl">
+          {question.prompt}
+        </p>
+        {question.answerDetail ? (
+          <p className="max-w-xl text-sm leading-6 text-foreground-soft">
+            {question.answerDetail}
+          </p>
+        ) : null}
+        {question.sourceLabel ? (
+          <p className="text-xs font-medium text-muted-foreground">
+            Source: {question.sourceLabel}
+          </p>
+        ) : null}
+      </div>
+      <button
+        ref={nextRef}
+        type="button"
+        onClick={onNext}
+        className="btn-chunky btn-chunky-primary mt-6 w-full rounded-[14px] bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground focus-ring"
+      >
+        Next →
+      </button>
+    </div>
+  );
 }
 
 function FlashcardView({
