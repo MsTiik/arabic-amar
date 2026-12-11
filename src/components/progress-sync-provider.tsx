@@ -24,7 +24,13 @@ import {
   type SyncStatus,
 } from "@/lib/supabase-progress";
 import { identifyLearner, resetLearner, trackEvent } from "@/lib/analytics";
-import { mergeProgress, replaceProgress, useProgress, useProgressStorageSync } from "@/lib/progress";
+import {
+  mergeProgress,
+  replaceProgress,
+  useProgress,
+  useProgressStorageStatus,
+  useProgressStorageSync,
+} from "@/lib/progress";
 import { useThemeSync } from "@/lib/theme";
 
 interface ProgressSyncContextValue {
@@ -199,7 +205,38 @@ export function ProgressSyncProvider({ children }: { children: ReactNode }) {
     [configured, error, status, syncNow, user],
   );
 
-  return <ProgressSyncContext.Provider value={value}>{children}</ProgressSyncContext.Provider>;
+  return (
+    <ProgressSyncContext.Provider value={value}>
+      {children}
+      <StorageSaveWarning />
+    </ProgressSyncContext.Provider>
+  );
+}
+
+/** Shown when this device refuses to store progress (full storage or a
+ *  private window), so a learner isn't surprised by lost work later. */
+function StorageSaveWarning() {
+  const storageStatus = useProgressStorageStatus();
+  const [dismissed, setDismissed] = useState(false);
+  if (storageStatus !== "save-failed" || dismissed) return null;
+  return (
+    <div
+      role="status"
+      className="fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-md items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-lg md:bottom-6 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-50"
+    >
+      <p className="flex-1">
+        Progress couldn&apos;t be saved on this device. Your browser may be in private mode or out
+        of storage space.
+      </p>
+      <button
+        type="button"
+        onClick={() => setDismissed(true)}
+        className="rounded-md px-2 py-1 font-medium underline underline-offset-2"
+      >
+        Dismiss
+      </button>
+    </div>
+  );
 }
 
 export function useProgressSync(): ProgressSyncContextValue {

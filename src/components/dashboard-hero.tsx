@@ -20,7 +20,13 @@ import { ProgressRing } from "@/components/progress-ring";
 import { useProgressSync } from "@/components/progress-sync-provider";
 import type { DailyPathPlan, DailyPathStep } from "@/lib/progress";
 import type { CourseProgress } from "@/lib/course-progress";
-import { buildDailyPathPlan, progressActions, summarizeMastery, useProgress } from "@/lib/progress";
+import {
+  buildDailyPathPlan,
+  localDateIso,
+  progressActions,
+  summarizeMastery,
+  useProgress,
+} from "@/lib/progress";
 import { getCourseProgress } from "@/lib/course-progress";
 import { cn } from "@/lib/cn";
 import type { Topic, VocabEntry } from "@/lib/types";
@@ -41,7 +47,7 @@ export function DashboardHero({ vocab, topics }: { vocab: VocabEntry[]; topics: 
   const accuracy = seen > 0 ? Math.round((correctToday / seen) * 100) : null;
   const goalReached = seen >= goal;
   const freezesAvailable = progress.streak.freezesAvailable ?? 0;
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = localDateIso();
   const freezeJustConsumed = progress.streak.lastFreezeConsumedAt === todayIso;
 
   function openGoalDialog() {

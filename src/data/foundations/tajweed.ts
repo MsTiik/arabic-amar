@@ -78,7 +78,7 @@ const QALQALAH: TajweedGroup = {
       nameArabic: "قَلْقَلَة صُغْرَى",
       summary: "Small bounce — when a qalqalah letter has a sukūn in the middle of a word.",
       explanation:
-        "You'll hear a short, sharp echo immediately after the letter. The bounce is small — don't add a full vowel, just a quick “uh” sound.",
+        "You'll hear a short, sharp echo immediately after the letter. The bounce is small and has no vowel of its own: don't let it turn into “uh”, “ih” or “ah”.",
       triggerLetters: [
         { arabic: "ق", translit: "qāf" },
         { arabic: "ط", translit: "ṭā'" },
@@ -105,7 +105,7 @@ const QALQALAH: TajweedGroup = {
       slug: "qalqalah-kubra",
       name: "Greater Qalqalah",
       nameArabic: "قَلْقَلَة كُبْرَى",
-      summary: "Bigger bounce — when the qalqalah letter is the last letter you stop on at the end of an ayah.",
+      summary: "Bigger bounce — whenever you stop on a qalqalah letter, at the end of an āyah or at any pause.",
       explanation:
         "Because you're stopping, the echo is more pronounced. Same 5 letters, just a stronger vibration because the word is ending.",
       examples: [
@@ -175,7 +175,7 @@ const NUN_SAKINAH: TajweedGroup = {
       nameArabic: "إِدْغَام",
       summary: "When one of 6 specific letters follows, the n sound melts into that letter.",
       explanation:
-        "The 6 letters are ي ر م ل و ن. With 4 of them (ي ن م و) you keep a nasal hum (“ghunnah”) for about 2 beats. With ل and ر there's no hum — just a clean merge. You won't hear an n at all; it turns into the next letter.",
+        "The 6 letters are ي ر م ل و ن. With 4 of them (ي ن م و) you keep a nasal hum (“ghunnah”) for about 2 beats. With ل and ر there's no hum — just a clean merge. You won't hear an n at all; it turns into the next letter. Idghām only happens across two words: inside a single word the nūn stays clear, as in دُنْيَا، بُنْيَان، صِنْوَان، قِنْوَان.",
       triggerLetters: [
         { arabic: "ي", translit: "yā' — with ghunnah" },
         { arabic: "ر", translit: "rā' — no ghunnah" },
@@ -374,7 +374,7 @@ const HEAVY_LIGHT: TajweedGroup = {
       nameArabic: "الحُرُوف المُعَلَّقَة",
       summary: "ر (rā'), ل in “Allāh”, and alif change weight based on the vowel.",
       explanation:
-        "• ر is heavy with fatḥa or ḍamma (رَ رُ رْا), light with kasra (رِ).  • ل is only heavy inside the word “Allāh” when it follows a fatḥa or ḍamma (قَالَ ٱللَّهُ), light when it follows a kasra (بِٱللَّهِ).  • alif inherits the weight of the letter before it.",
+        "• ر is heavy with fatḥa or ḍamma (رَ رُ) and light with kasra (رِ). A ر with sukūn takes its weight from the letter before it: heavy after a fatḥa or ḍamma (مَرْيَم، قُرْآن), light after a kasra (فِرْعَوْن), unless a heavy letter follows (قِرْطَاس).  • ل is only heavy inside the word “Allāh” when it follows a fatḥa or ḍamma (قَالَ ٱللَّهُ), light when it follows a kasra (بِٱللَّهِ).  • alif inherits the weight of the letter before it.",
       examples: [
         {
           arabic: "رَبِّ",

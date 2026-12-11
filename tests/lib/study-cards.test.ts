@@ -221,7 +221,14 @@ describe("Level 2 flashcards in exercises", () => {
 });
 
 describe("choosing where new words come from", () => {
-  const levelTwoCard = study.vocab.find((entry) => entry.id === "level-2-card__verb__kataba")!;
+  // A verb only Level 2 teaches (kataba is shared with Level 1's Lesson 10, so it matches both levels).
+  const levelTwoCard = study.vocab.find(
+    (entry) =>
+      entry.id.startsWith("level-2-card__verb__") &&
+      entry.topicSlugs.includes(LEVEL_TWO_DECKS.actionVerbs.slug) &&
+      !entry.topicSlugs.includes(LEVEL_TWO_DECKS.homeAndPlaces.slug) &&
+      entry.topicSlugs.every((slug) => slug.startsWith("level-2-")),
+  )!;
   const levelOneCard = study.vocab.find((entry) => !entry.topicSlugs.some((slug) => slug.startsWith("level-2-")))!;
 
   test("matches words by level or by deck", () => {
@@ -232,6 +239,12 @@ describe("choosing where new words come from", () => {
     expect(matchesNewWordSource(levelOneCard, "level-2")).toBe(false);
     expect(matchesNewWordSource(levelTwoCard, LEVEL_TWO_DECKS.actionVerbs.slug)).toBe(true);
     expect(matchesNewWordSource(levelTwoCard, LEVEL_TWO_DECKS.homeAndPlaces.slug)).toBe(false);
+  });
+
+  test("a verb taught in both levels matches either level", () => {
+    const shared = study.vocab.find((entry) => entry.id === "level-2-card__verb__kataba")!;
+    expect(matchesNewWordSource(shared, "level-1")).toBe(true);
+    expect(matchesNewWordSource(shared, "level-2")).toBe(true);
   });
 
   test("new words come from the chosen deck, and the lesson step opens its topic page", () => {

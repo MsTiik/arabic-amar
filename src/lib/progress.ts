@@ -24,16 +24,26 @@ export const MAX_FREEZES = 2;
 /** Freeze refills every N days of activity (capped at MAX_FREEZES). */
 const FREEZE_REGEN_DAYS = 7;
 
-function isoDate(d: Date = new Date()): string {
-  return d.toISOString().slice(0, 10);
+/** The learner's *local* calendar date as YYYY-MM-DD. Streaks, the daily
+ *  goal and same-day SRS checks all key off this, so a "day" starts at the
+ *  learner's own midnight rather than at UTC midnight. */
+export function localDateIso(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
+
+const isoDate = localDateIso;
 
 function todayIso(): string {
   return isoDate(new Date());
 }
 
+/** Whole calendar days from `a` to `b` (both YYYY-MM-DD). Both sides are
+ *  parsed as UTC midnight so daylight-saving shifts can't skew the gap. */
 function daysBetween(a: string, b: string): number {
-  const ms = new Date(b).getTime() - new Date(a).getTime();
+  const ms = new Date(`${b}T00:00:00Z`).getTime() - new Date(`${a}T00:00:00Z`).getTime();
   return Math.round(ms / (1000 * 60 * 60 * 24));
 }
 
@@ -58,13 +68,64 @@ function defaultProgress(): UserProgress {
   };
 }
 
+/** Prefix for backups of a stored record we could not read. */
+export const CORRUPT_PROGRESS_KEY_PREFIX = "arabic-amar:progress:corrupt:";
+
+export type ProgressStorageStatus = "ok" | "save-failed";
+
+let storageStatus: ProgressStorageStatus = "ok";
+/** True when the stored record could not be read *and* could not be backed
+ *  up. Saving would then destroy the only copy, so writes are skipped. */
+let writesBlocked = false;
+
+/** Copy an unreadable record aside before we fall back to a blank one, so a
+ *  single bad write can never permanently wipe a learner's progress. */
+function backUpUnreadable(raw: string): void {
+  try {
+    const storage = window.localStorage;
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key?.startsWith(CORRUPT_PROGRESS_KEY_PREFIX) && storage.getItem(key) === raw) return;
+    }
+    storage.setItem(`${CORRUPT_PROGRESS_KEY_PREFIX}${Date.now()}`, raw);
+  } catch {
+    writesBlocked = true;
+  }
+}
+
+function isUsableProgress(value: unknown): value is UserProgress {
+  if (!value || typeof value !== "object") return false;
+  const p = value as Partial<UserProgress>;
+  return (
+    p.version === 1 &&
+    !!p.streak &&
+    typeof p.streak === "object" &&
+    !!p.daily &&
+    typeof p.daily === "object" &&
+    !!p.daily.today &&
+    !!p.words &&
+    typeof p.words === "object" &&
+    !!p.topics &&
+    typeof p.topics === "object"
+  );
+}
+
 function loadFromStorage(): UserProgress {
   if (typeof window === "undefined") return defaultProgress();
+  let raw: string | null;
   try {
-    const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-    if (!raw) return defaultProgress();
-    const parsed = JSON.parse(raw) as UserProgress;
-    if (parsed.version !== 1) return defaultProgress();
+    raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+  } catch {
+    // Storage is unavailable (e.g. blocked by the browser): run in memory.
+    return defaultProgress();
+  }
+  if (!raw) return defaultProgress();
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!isUsableProgress(parsed)) {
+      backUpUnreadable(raw);
+      return defaultProgress();
+    }
     // Roll over the per-day counter when a new day begins
     if (parsed.daily.today.date !== todayIso()) {
       parsed.daily.today = { date: todayIso(), cardsSeen: 0, correct: 0 };
@@ -78,17 +139,49 @@ function loadFromStorage(): UserProgress {
     }
     return parsed;
   } catch {
+    backUpUnreadable(raw);
     return defaultProgress();
   }
 }
 
+function setStorageStatus(next: ProgressStorageStatus): void {
+  if (storageStatus === next) return;
+  storageStatus = next;
+  for (const l of statusListeners) l();
+}
+
 function saveToStorage(p: UserProgress): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(p));
+  if (writesBlocked) {
+    setStorageStatus("save-failed");
+    return;
+  }
+  try {
+    window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(p));
+    setStorageStatus("ok");
+  } catch {
+    // Quota exceeded or storage disabled (private mode). Keep the in-memory
+    // copy so the session carries on, and let the UI tell the learner.
+    setStorageStatus("save-failed");
+  }
+}
+
+let persistRequested = false;
+/** Ask the browser to treat this site's storage as persistent, which makes
+ *  Safari/iOS far less likely to evict a guest's progress after 7 days. */
+function requestPersistentStorage(): void {
+  if (persistRequested || typeof navigator === "undefined") return;
+  persistRequested = true;
+  try {
+    void navigator.storage?.persist?.().catch(() => undefined);
+  } catch {
+    // Unsupported: nothing to do.
+  }
 }
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
+const statusListeners = new Set<Listener>();
 let cached: UserProgress | null = null;
 
 function getSnapshot(): UserProgress {
@@ -126,6 +219,30 @@ function update(mutator: (p: UserProgress) => UserProgress | void): void {
 
 export function useProgress(): UserProgress {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+function subscribeStatus(l: Listener): () => void {
+  statusListeners.add(l);
+  return () => {
+    statusListeners.delete(l);
+  };
+}
+
+/** "save-failed" when the last write to this device's storage did not stick. */
+export function useProgressStorageStatus(): ProgressStorageStatus {
+  return useSyncExternalStore(
+    subscribeStatus,
+    () => storageStatus,
+    () => "ok",
+  );
+}
+
+/** Test-only: reset module state between cases. */
+export function __resetProgressStoreForTests(): void {
+  cached = null;
+  storageStatus = "ok";
+  writesBlocked = false;
+  persistRequested = false;
 }
 
 /**
@@ -322,7 +439,8 @@ export function replaceProgress(next: UserProgress): void {
 function addDaysIso(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
-  return isoDate(d);
+  // Pure calendar arithmetic: read the date back in UTC, the zone it was built in.
+  return d.toISOString().slice(0, 10);
 }
 
 /** Refill freeze budget by 1 for every FREEZE_REGEN_DAYS that have elapsed
@@ -415,6 +533,7 @@ export const progressActions = {
       // Streak counter only ticks once per day, when at least one attempt is made.
       recordStreak(p);
     });
+    requestPersistentStorage();
   },
 
   setNewWordSource(source: string): void {

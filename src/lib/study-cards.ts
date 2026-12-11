@@ -644,16 +644,22 @@ export function getStudyContent(base: SiteContent): { vocab: VocabEntry[]; topic
 
   const vocab = base.vocab.map((entry) => ({ ...entry, topicSlugs: [...entry.topicSlugs] }));
   const levelOneByKey = new Map<string, VocabEntry>();
+  // Level 1 cards built from a Level 2 card carry its ID (see
+  // deriveVerbCardsForEmptyLessons): they are the same card.
+  const levelOneById = new Map<string, VocabEntry>();
   for (const entry of vocab) {
     const key = wordKey(entry.arabic);
     if (!levelOneByKey.has(key)) levelOneByKey.set(key, entry);
+    levelOneById.set(entry.id, entry);
   }
 
   // Each deck lists its cards in the order its topic teaches them, including Level 1 cards it shares.
   const deckOrder = new Map<string, string[]>(LEVEL_TWO_DECK_LIST.map((deck) => [deck.slug, []]));
   const entryFor = new Map<Card, VocabEntry>();
   for (const card of buildLevelTwoCardsOnce()) {
-    const existing = card.key.startsWith("word:") ? levelOneByKey.get(card.key.slice("word:".length)) : undefined;
+    const existing =
+      levelOneById.get(card.entry.id) ??
+      (card.key.startsWith("word:") ? levelOneByKey.get(card.key.slice("word:".length)) : undefined);
     const entry = existing ?? { ...card.entry, topicSlugs: [...card.entry.topicSlugs] };
     if (existing) {
       for (const slug of card.entry.topicSlugs) {
