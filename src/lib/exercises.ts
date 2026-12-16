@@ -70,6 +70,41 @@ export function gradedQuestionCount(deck: ExerciseDeck): number {
   return deck.questions.filter((question) => !question.intro).length;
 }
 
+/** Suffix on the id of a re-asked copy of a missed question. */
+export const REQUEUE_SUFFIX = "__again";
+
+export function isRequeuedCopy(question: ExerciseQuestion): boolean {
+  return question.id.endsWith(REQUEUE_SUFFIX);
+}
+
+/**
+ * Re-ask a missed question once: insert a copy (id suffixed `__again`) `gap`
+ * questions after the next one, or at the end if the deck is shorter. Intro
+ * cards, match-pairs questions and copies themselves are never requeued.
+ * Returns a new array; the input is untouched.
+ */
+export function requeueMissed(
+  questions: ExerciseQuestion[],
+  index: number,
+  gap = 3,
+): ExerciseQuestion[] {
+  const missed = questions[index];
+  if (
+    !missed ||
+    missed.intro ||
+    missed.kind === "match-pairs" ||
+    isRequeuedCopy(missed)
+  ) {
+    return questions;
+  }
+  const at = Math.min(index + 1 + gap, questions.length);
+  return [
+    ...questions.slice(0, at),
+    { ...missed, id: missed.id + REQUEUE_SUFFIX },
+    ...questions.slice(at),
+  ];
+}
+
 export function speakerLabelFor(question: ExerciseQuestion): string {
   const arabic = question.audioArabic ?? question.promptArabic ?? "";
   const hint = question.promptHint?.trim();

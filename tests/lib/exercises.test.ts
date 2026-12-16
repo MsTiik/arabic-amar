@@ -9,9 +9,11 @@ import {
   makeMatchPairsDeck,
   makeWhichLetterDeck,
   normalizeAnswers,
+  requeueMissed,
 } from "../../src/lib/exercises";
 import type {
   ExerciseDeck,
+  ExerciseQuestion,
   GrammarRule,
   MatchPair,
   VocabEntry,
@@ -320,5 +322,44 @@ describe("gradedQuestionCount", () => {
       ],
     };
     expect(gradedQuestionCount(deck)).toBe(3);
+  });
+});
+
+describe("requeueMissed", () => {
+  const q = (id: string, extra: Partial<ExerciseQuestion> = {}): ExerciseQuestion => ({
+    id,
+    kind: "multiple-choice-ar-to-en",
+    prompt: "p",
+    ...extra,
+  });
+  const list = (n: number) => Array.from({ length: n }, (_, i) => q(`q${i}`));
+
+  test("inserts a copy three questions after the next one (index + 4)", () => {
+    const out = requeueMissed(list(10), 1);
+    expect(out).toHaveLength(11);
+    expect(out[5].id).toBe("q1__again");
+    expect(out[5].prompt).toBe("p");
+  });
+
+  test("clamps to the end of the list", () => {
+    const out = requeueMissed(list(4), 2);
+    expect(out.map((x) => x.id)).toEqual(["q0", "q1", "q2", "q3", "q2__again"]);
+  });
+
+  test("never requeues a copy", () => {
+    const qs = [q("a__again"), q("b")];
+    expect(requeueMissed(qs, 0)).toEqual(qs);
+  });
+
+  test("ignores intro and match-pairs questions", () => {
+    const qs = [q("i", { intro: true }), q("m", { kind: "match-pairs" })];
+    expect(requeueMissed(qs, 0)).toEqual(qs);
+    expect(requeueMissed(qs, 1)).toEqual(qs);
+  });
+
+  test("does not mutate the input", () => {
+    const qs = list(6);
+    requeueMissed(qs, 0);
+    expect(qs).toHaveLength(6);
   });
 });

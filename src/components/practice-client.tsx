@@ -309,11 +309,20 @@ function PracticeSession({
           ) : undefined
         }
         onExit={exitActive}
-        onAttempt={(wordId, correct) => {
-          if (wordId)
-            progressActions.recordAttempt(wordId, correct, {
-              dueReview: activeDeck.id === "deck-due",
-            });
+        onAttempt={(wordId, correct, question) => {
+          const dueReview = activeDeck.id === "deck-due";
+          if (question.wordIds?.length) {
+            // A paired unit: one answer counts for each word, but only the
+            // first moves the daily counters.
+            question.wordIds.forEach((id, i) =>
+              progressActions.recordAttempt(id, correct, {
+                dueReview,
+                countInDaily: i === 0,
+              }),
+            );
+          } else if (wordId) {
+            progressActions.recordAttempt(wordId, correct, { dueReview });
+          }
         }}
       />
     );
