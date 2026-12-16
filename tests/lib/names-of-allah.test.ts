@@ -9,6 +9,9 @@ import {
   markNamesNudgeShown,
   getNameSetProgress,
   getNamesOfAllahSets,
+  getNameUnits,
+  getSetUnits,
+  NAME_PAIRS,
   hasStartedNames,
   nameOfAllahSourceLabel,
   nameOfAllahWordId,
@@ -148,19 +151,38 @@ function startName(
 }
 
 describe("Names of Allah sets", () => {
-  test("splits 99 names into 11 sets of 9 in list order", () => {
+  test("splits 99 names into 11 sets in list order", () => {
     const sets = getNamesOfAllahSets();
     expect(sets).toHaveLength(11);
-    expect(sets.every((s) => s.length === 9)).toBe(true);
     expect(sets.flat().map((n) => n.id)).toEqual(NAMES_OF_ALLAH.map((n) => n.id));
+  });
+
+  test("set sizes are [9,9,9,9,9,9,9,9,10,8,9]", () => {
+    expect(getNamesOfAllahSets().map((s) => s.length)).toEqual([9, 9, 9, 9, 9, 9, 9, 9, 10, 8, 9]);
+  });
+
+  test("no pair crosses a set boundary", () => {
+    for (const [a, b] of NAME_PAIRS) {
+      expect(setIndexForNameId(a)).toBeGreaterThan(-1);
+      expect(setIndexForNameId(a)).toBe(setIndexForNameId(b));
+    }
+  });
+
+  test("units total 94 (99 minus five merged pairs) and cover all 99 names once", () => {
+    const units = getNameUnits();
+    expect(units).toHaveLength(94);
+    expect(units.flatMap((u) => u.names.map((n) => n.id))).toEqual(NAMES_OF_ALLAH.map((n) => n.id));
+    const pair = units.find((u) => u.id === "pair__al-qabid__al-basit");
+    expect(pair?.wordIds).toEqual(["names-of-allah__al-qabid", "names-of-allah__al-basit"]);
+    expect(getSetUnits(8).flatMap((u) => u.names)).toEqual(getNamesOfAllahSets()[8]);
   });
 
   test("setIndexForNameId", () => {
     expect(setIndexForNameId(NAMES_OF_ALLAH[0].id)).toBe(0);
     expect(setIndexForNameId(NAMES_OF_ALLAH[9].id)).toBe(1);
-    const baqi = NAMES_OF_ALLAH.findIndex((n) => n.id === "al-baqi");
-    expect(baqi).toBeGreaterThan(-1);
-    expect(setIndexForNameId("al-baqi")).toBe(Math.floor(baqi / 9));
+    expect(setIndexForNameId("al-muntaqim")).toBe(8);
+    expect(setIndexForNameId("al-afuw")).toBe(8);
+    expect(setIndexForNameId("ar-rauf")).toBe(9);
     expect(setIndexForNameId("nope")).toBe(-1);
   });
 

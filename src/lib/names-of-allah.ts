@@ -34,24 +34,96 @@ export const NAMES_OF_ALLAH_SET_COUNT = Math.ceil(
   NAMES_OF_ALLAH.length / NAMES_OF_ALLAH_SET_SIZE,
 );
 
-const NAME_SETS: NameOfAllah[][] = Array.from(
-  { length: NAMES_OF_ALLAH_SET_COUNT },
-  (_, index) =>
-    NAMES_OF_ALLAH.slice(
-      index * NAMES_OF_ALLAH_SET_SIZE,
-      (index + 1) * NAMES_OF_ALLAH_SET_SIZE,
-    ),
-);
+/** Names taught together as one unit: contrasting names that only make sense side by side. */
+export const NAME_PAIRS: readonly [string, string][] = [
+  ["al-qabid", "al-basit"],
+  ["al-khafid", "ar-rafi"],
+  ["al-muizz", "al-mudhill"],
+  ["al-muntaqim", "al-afuw"],
+  ["ad-darr", "an-nafi"],
+];
 
-/** The 99 names in list order, split into 11 numbered sets of 9. */
+export interface NameUnit {
+  /** The name id, or `pair__<a>__<b>` for a pair. */
+  id: string;
+  names: NameOfAllah[];
+  wordIds: string[];
+}
+
+function makeUnit(id: string, names: NameOfAllah[]): NameUnit {
+  return { id, names, wordIds: names.map(nameOfAllahWordId) };
+}
+
+const NAME_UNITS: NameUnit[] = (() => {
+  const partnerOf = new Map(NAME_PAIRS.map(([a, b]) => [a, b]));
+  const second = new Set(NAME_PAIRS.map(([, b]) => b));
+  const units: NameUnit[] = [];
+  for (let i = 0; i < NAMES_OF_ALLAH.length; i += 1) {
+    const name = NAMES_OF_ALLAH[i];
+    if (second.has(name.id)) continue;
+    const partnerId = partnerOf.get(name.id);
+    if (partnerId) {
+      const partner = NAMES_OF_ALLAH.find((n) => n.id === partnerId);
+      if (!partner) throw new Error(`Unknown paired name: ${partnerId}`);
+      units.push(makeUnit(`pair__${name.id}__${partnerId}`, [name, partner]));
+    } else {
+      units.push(makeUnit(name.id, [name]));
+    }
+  }
+  return units;
+})();
+
+/** Study units in list order: 94 (single names plus the five pairs). */
+export function getNameUnits(): NameUnit[] {
+  return NAME_UNITS;
+}
+
+/**
+ * Chunk names in 9s, but a boundary that would split a pair moves one name
+ * later so the pair stays together.
+ */
+const NAME_SETS: NameOfAllah[][] = (() => {
+  const partner = new Map<string, string>();
+  for (const [a, b] of NAME_PAIRS) {
+    partner.set(a, b);
+    partner.set(b, a);
+  }
+  const sets: NameOfAllah[][] = [];
+  let start = 0;
+  let target = NAMES_OF_ALLAH_SET_SIZE;
+  while (start < NAMES_OF_ALLAH.length) {
+    let end = Math.min(target, NAMES_OF_ALLAH.length);
+    if (
+      end < NAMES_OF_ALLAH.length &&
+      partner.get(NAMES_OF_ALLAH[end - 1].id) === NAMES_OF_ALLAH[end].id
+    ) {
+      end += 1;
+    }
+    sets.push(NAMES_OF_ALLAH.slice(start, end));
+    start = end;
+    target += NAMES_OF_ALLAH_SET_SIZE;
+  }
+  return sets;
+})();
+
+/** The 99 names in list order, split into 11 numbered sets (about 9 each, pairs kept whole). */
 export function getNamesOfAllahSets(): NameOfAllah[][] {
   return NAME_SETS;
 }
 
+/** The study units of one set, in order. */
+export function getSetUnits(setIndex: number): NameUnit[] {
+  const ids = new Set((NAME_SETS[setIndex] ?? []).map((name) => name.id));
+  return NAME_UNITS.filter((unit) => unit.names.every((name) => ids.has(name.id)));
+}
+
+const SET_INDEX_BY_NAME_ID = new Map<string, number>(
+  NAME_SETS.flatMap((names, index) => names.map((name) => [name.id, index] as const)),
+);
+
 /** 0-based set index for a name id, or -1 if the id is unknown. */
 export function setIndexForNameId(nameId: string): number {
-  const index = NAMES_OF_ALLAH.findIndex((name) => name.id === nameId);
-  return index < 0 ? -1 : Math.floor(index / NAMES_OF_ALLAH_SET_SIZE);
+  return SET_INDEX_BY_NAME_ID.get(nameId) ?? -1;
 }
 
 /** A name is "started" once it has any progress record. */
