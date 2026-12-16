@@ -74,6 +74,26 @@ const NAME_UNITS: NameUnit[] = (() => {
   return units;
 })();
 
+const UNIT_BY_WORD_ID = new Map(
+  NAME_UNITS.flatMap((unit) => unit.wordIds.map((id) => [id, unit] as const)),
+);
+
+/**
+ * A unit is new until every name in it has a record. A half-started pair
+ * (possible for learners from before pairs, when old set boundaries split
+ * al-Muntaqim / al-ʿAfuww) is still new: it gets its intro card and is not
+ * reviewed until then.
+ */
+function isUnitNew(progress: UserProgress, unit: NameUnit): boolean {
+  return unit.wordIds.some((id) => !progress.words[id]);
+}
+
+/** Started, and not part of a unit that is still waiting to be introduced. */
+function isReviewableName(progress: UserProgress, wordId: string): boolean {
+  const unit = UNIT_BY_WORD_ID.get(wordId);
+  return Boolean(progress.words[wordId]) && !(unit && isUnitNew(progress, unit));
+}
+
 /** Study units in list order: 94 (single names plus the five pairs). */
 export function getNameUnits(): NameUnit[] {
   return NAME_UNITS;
@@ -282,11 +302,13 @@ export function getNamesPlan(
   const activeIds = NAME_SETS[activeSet].map(nameOfAllahWordId);
   const activeHasNew = activeIds.some((id) => !progress.words[id]);
 
-  const dueIds = getDueNameIds(progress, now);
-  const learningIds = activeIds.filter((id) => isStillLearningToday(progress, id, today));
+  const dueIds = getDueNameIds(progress, now).filter((id) => isReviewableName(progress, id));
+  const learningIds = activeIds.filter(
+    (id) => isReviewableName(progress, id) && isStillLearningToday(progress, id, today),
+  );
   const reviewable = new Set([...dueIds, ...learningIds]).size;
-  const trickyCount = NAMES_OF_ALLAH_WORD_IDS.filter((id) =>
-    isTrickyName(progress, id),
+  const trickyCount = NAMES_OF_ALLAH_WORD_IDS.filter(
+    (id) => isReviewableName(progress, id) && isTrickyName(progress, id),
   ).length;
   const anyNew = NAMES_OF_ALLAH_WORD_IDS.some((id) => !progress.words[id]);
 
@@ -329,19 +351,12 @@ const MATCH_MAX_TILES = 6;
 const NAMES_DECK_ID = "deck-names-of-allah";
 const VOCAB_BY_ID = new Map(NAMES_OF_ALLAH_VOCAB.map((entry) => [entry.id, entry]));
 const DAY_MS = 24 * 60 * 60 * 1000;
-const UNIT_BY_WORD_ID = new Map(
-  NAME_UNITS.flatMap((unit) => unit.wordIds.map((id) => [id, unit] as const)),
-);
 const PAIR_UNITS = NAME_UNITS.filter((unit) => unit.names.length > 1);
 
 const unitArabic = (unit: NameUnit) => unit.names.map((name) => name.arabic).join(" ");
 const unitMeaning = (unit: NameUnit) => unit.names.map((name) => name.shortMeaning).join(", ");
 const unitTransliteration = (unit: NameUnit) =>
   unit.names.map((name) => name.transliteration).join(", ");
-
-function isUnitNew(progress: UserProgress, unit: NameUnit): boolean {
-  return unit.wordIds.every((id) => !progress.words[id]);
-}
 
 /** The units of `wordIds`, each once, in first-seen order. */
 function unitsOf(wordIds: string[]): NameUnit[] {
@@ -441,9 +456,10 @@ function matchQuestion(units: NameUnit[]): ExerciseQuestion {
 
 /**
  * One Names of Allah session, built by mode (see the pacing design spec):
- * due reviews (most overdue first, up to 8), then still-learning names of the
- * active set not yet correct today (up to 6), then new units — intro cards,
- * then their recall questions shuffled — then a short match round when the
+ * intro cards for new units first, then due reviews (most overdue first, up
+ * to 8) and still-learning names of the active set not yet correct today (up
+ * to 6), then the new units' recall questions (shuffled) so reviews sit
+ * between meeting a name and recalling it, then a short match round when the
  * session has 3+ units. A pair is one unit and one question.
  *
  * - continue: up to today's pace left, from the active set (or the next one
@@ -487,8 +503,9 @@ export function buildNamesOfAllahSessionDeck(
   let title = "Names of Allah · Review";
 
   if (mode === "tricky") {
-    learning = NAME_UNITS.filter((unit) =>
-      unit.wordIds.some((id) => isTrickyName(progress, id)),
+    learning = NAME_UNITS.filter(
+      (unit) =>
+        !isUnitNew(progress, unit) && unit.wordIds.some((id) => isTrickyName(progress, id)),
     ).slice(0, SESSION_MAX_TRICKY);
     title = "Names of Allah · Tricky names";
   } else if (mode === "set") {
@@ -496,19 +513,22 @@ export function buildNamesOfAllahSessionDeck(
     const setUnits = getSetUnits(setIndex);
     const inSet = new Set(setUnits.map((unit) => unit.id));
     due = unitsOf(getDueNameIds(progress, now))
-      .filter((unit) => !inSet.has(unit.id))
+      .filter((unit) => !inSet.has(unit.id) && !isUnitNew(progress, unit))
       .slice(0, SESSION_MAX_DUE);
     learning = setUnits.filter((unit) => !isUnitNew(progress, unit));
     fresh = newUnitsOf(setIndex).slice(0, pace);
     setNumber = setIndex + 1;
     title = setTitle(setIndex);
   } else {
-    due = unitsOf(getDueNameIds(progress, now)).slice(0, SESSION_MAX_DUE);
+    due = unitsOf(getDueNameIds(progress, now))
+      .filter((unit) => !isUnitNew(progress, unit))
+      .slice(0, SESSION_MAX_DUE);
     const dueIds = new Set(due.map((unit) => unit.id));
     learning = getSetUnits(active)
       .filter(
         (unit) =>
           !dueIds.has(unit.id) &&
+          !isUnitNew(progress, unit) &&
           unit.wordIds.some((id) => isStillLearningToday(progress, id, today)),
       )
       .slice(0, SESSION_MAX_LEARNING);
@@ -545,8 +565,8 @@ export function buildNamesOfAllahSessionDeck(
     setNumber,
     requeueMisses: true,
     questions: [
-      ...recallQuestions(reviews, seed),
       ...fresh.map(introCard),
+      ...recallQuestions(reviews, seed),
       ...shuffle(recallQuestions(fresh, seed), seed),
       ...(sessionUnits.length >= MATCH_MIN_UNITS ? [matchQuestion(sessionUnits)] : []),
     ],

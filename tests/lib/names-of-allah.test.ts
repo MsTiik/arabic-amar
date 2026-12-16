@@ -325,23 +325,65 @@ describe("Names of Allah session deck", () => {
     expect(new Set(deck.questions.map((q) => q.id)).size).toBe(deck.questions.length);
   });
 
-  test("continue introduces at most 3 units and puts reviews first", () => {
+  test("continue introduces at most 3 units: intros first, then reviews, then new recall", () => {
     const p = emptyProgress();
     const set0 = idsOfSet(0);
     rec(p, set0[0], { reps: 3, dueOffsetDays: -2 });
     rec(p, set0[1], { reps: 1, lastCorrectDay: YESTERDAY });
     const deck = buildNamesOfAllahSessionDeck(p, { mode: "continue", now: NOW });
     if (!deck) throw new Error("expected a deck");
-    expect(deck.questions[0]).toMatchObject({ wordId: set0[0], kind: "multiple-choice-ar-to-en" });
-    expect(deck.questions[1]).toMatchObject({ wordId: set0[1], kind: "multiple-choice-ar-to-en" });
-    expect(intros(deck).map((q) => q.wordId)).toEqual(set0.slice(2, 5));
-    const firstIntro = deck.questions.findIndex((q) => q.intro);
-    expect(firstIntro).toBe(2);
-    // New names are quizzed after their intro cards.
-    const newRecall = deck.questions
-      .slice(firstIntro + 3)
-      .filter((q) => q.kind === "multiple-choice-ar-to-en");
-    expect(new Set(newRecall.map((q) => q.wordId))).toEqual(new Set(set0.slice(2, 5)));
+    expect(deck.questions.slice(0, 3).map((q) => [q.intro, q.wordId])).toEqual(
+      set0.slice(2, 5).map((id) => [true, id]),
+    );
+    expect(deck.questions[3]).toMatchObject({ wordId: set0[0], kind: "multiple-choice-ar-to-en" });
+    expect(deck.questions[4]).toMatchObject({ wordId: set0[1], kind: "multiple-choice-ar-to-en" });
+    expect(new Set(deck.questions.slice(5, 8).map((q) => q.wordId))).toEqual(
+      new Set(set0.slice(2, 5)),
+    );
+    expect(deck.questions[8].kind).toBe("match-pairs");
+  });
+
+  test("reviews sit between a new name's intro and its recall, even with one new unit", () => {
+    const p = emptyProgress();
+    const set0 = idsOfSet(0);
+    rec(p, set0[0], { reps: 3, dueOffsetDays: -1 });
+    rec(p, set0[1], { firstSeenDay: TODAY, lastCorrectDay: TODAY });
+    rec(p, set0[2], { firstSeenDay: TODAY, lastCorrectDay: TODAY });
+    const deck = buildNamesOfAllahSessionDeck(p, { now: NOW });
+    if (!deck) throw new Error("expected a deck");
+    const introAt = deck.questions.findIndex((q) => q.intro && q.wordId === set0[3]);
+    const recallAt = deck.questions.findIndex((q) => !q.intro && q.wordId === set0[3]);
+    expect(introAt).toBe(0);
+    expect(recallAt).toBeGreaterThan(introAt + 1);
+    expect(deck.questions.slice(introAt + 1, recallAt).some((q) => !q.intro)).toBe(true);
+  });
+
+  test("a half-started pair is still new: introduced and quizzed together", () => {
+    const pairSet = setIndexForNameId("al-muntaqim");
+    const pair = getNameUnits().find((u) => u.id === "pair__al-muntaqim__al-afuw")!;
+    const p = emptyProgress();
+    for (let s = 0; s < pairSet; s += 1) settle(p, idsOfSet(s));
+    // Old 9-name sets split this pair: al-Muntaqim started, al-ʿAfuww never seen.
+    settle(p, idsOfSet(pairSet).filter((id) => !pair.wordIds.includes(id)));
+    rec(p, pair.wordIds[0], { reps: 1, lastCorrectDay: YESTERDAY, dueOffsetDays: -1 });
+
+    const plan = getNamesPlan(p, { pace: 3, now: NOW });
+    expect(plan.primary).toEqual({ kind: "continue", setIndex: pairSet });
+    expect(plan.dueCount).toBe(0);
+    expect(plan.learningCount).toBe(0);
+    expect(isSetReady(p, pairSet)).toBe(false);
+
+    const deck = buildNamesOfAllahSessionDeck(p, { now: NOW });
+    if (!deck) throw new Error("expected a deck");
+    expect(intros(deck).map(idsOf)).toEqual([pair.wordIds]);
+    expect(recall(deck).map(idsOf)).toEqual([pair.wordIds]);
+
+    const keep = buildNamesOfAllahSessionDeck(p, { mode: "keep", now: NOW });
+    expect(keep).toBeNull();
+    const set = buildNamesOfAllahSessionDeck(p, { mode: "set", setIndex: pairSet, now: NOW });
+    expect(intros(set!).map(idsOf)).toEqual([pair.wordIds]);
+    expect(recall(set!).filter((q) => q.wordIds)).toHaveLength(1);
+    expect(recall(set!).some((q) => q.wordId === pair.wordIds[0])).toBe(false);
   });
 
   test("continue introduces only the pace left today", () => {
@@ -525,7 +567,7 @@ describe("Names of Allah session deck", () => {
     const recalled = recall(deck).flatMap(idsOf);
     expect(new Set(recalled)).toEqual(new Set(units.flatMap((u) => u.wordIds)));
 
-    // One name of a pair introduced today uses one unit of pace, not two.
+    // A pair (both names) introduced today uses one unit of pace, not two.
     const q = emptyProgress();
     for (let s = 0; s < PAIR_SET; s += 1) settle(q, idsOfSet(s));
     for (const id of PAIR_UNIT.wordIds) rec(q, id, { firstSeenDay: TODAY, lastCorrectDay: TODAY });
