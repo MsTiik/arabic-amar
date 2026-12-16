@@ -3,8 +3,15 @@ import { describe, expect, test } from "vitest";
 import { NAMES_OF_ALLAH } from "../../src/data/names-of-allah";
 import {
   buildNamesOfAllahSessionDeck,
+  getActiveSetIndex,
   getCurrentNameSetIndex,
   getDueNameIds,
+  getNamesPlan,
+  getNameState,
+  isSetReady,
+  isTrickyName,
+  NAMES_OF_ALLAH_SET_COUNT,
+  unitsIntroducedToday,
   getNamesNudge,
   markNamesNudgeShown,
   getNameSetProgress,
@@ -22,6 +29,7 @@ import {
   shouldShowNamesNudge,
   summarizeNamesOfAllahProgress,
 } from "../../src/lib/names-of-allah";
+import { learningRepsOf, localDateIso } from "../../src/lib/progress";
 import type { Mastery, UserProgress } from "../../src/lib/types";
 
 function emptyProgress(): UserProgress {
@@ -390,5 +398,247 @@ describe("Names of Allah end-screen nudge", () => {
     };
     expect(shouldShowNamesNudge(broken, "2026-06-15")).toBe(true);
     expect(() => markNamesNudgeShown(broken, "2026-06-15")).not.toThrow();
+  });
+});
+
+describe("Names of Allah learner plan", () => {
+  const TODAY = localDateIso(NOW);
+  const YESTERDAY = localDateIso(new Date(NOW.getTime() - DAY));
+  const SETS = getNamesOfAllahSets();
+
+  function record(
+    progress: UserProgress,
+    wordId: string,
+    opts: {
+      reps?: number;
+      firstSeenDay?: string;
+      dueOffsetDays?: number;
+      lastCorrectDay?: string;
+      attempts?: number;
+      correct?: number;
+    } = {},
+  ) {
+    progress.words[wordId] = {
+      attempts: opts.attempts ?? 1,
+      correct: opts.correct ?? 1,
+      streak: 1,
+      mastery: (opts.reps ?? 0) >= 3 ? 2 : 1,
+      lastSeen: "2026-06-01T00:00:00.000Z",
+      nextDue: new Date(NOW.getTime() + (opts.dueOffsetDays ?? 1) * DAY).toISOString(),
+      intervalDays: 1,
+      learningReps: opts.reps ?? 0,
+      firstSeenDay: opts.firstSeenDay ?? YESTERDAY,
+      ...(opts.lastCorrectDay ? { lastCorrectDay: opts.lastCorrectDay } : {}),
+    };
+  }
+
+  function idsOfSet(setIndex: number): string[] {
+    return SETS[setIndex].map(nameOfAllahWordId);
+  }
+
+  function fillSet(
+    progress: UserProgress,
+    setIndex: number,
+    opts: Parameters<typeof record>[2] = {},
+  ) {
+    for (const id of idsOfSet(setIndex)) record(progress, id, opts);
+  }
+
+  test("learningRepsOf derives legacy records from the mastery ladder", () => {
+    const base = {
+      attempts: 1,
+      correct: 1,
+      lastSeen: NOW.toISOString(),
+      nextDue: NOW.toISOString(),
+    };
+    expect(learningRepsOf({ ...base, streak: 0, mastery: 0 })).toBe(0);
+    expect(learningRepsOf({ ...base, streak: 1, mastery: 1 })).toBe(1);
+    expect(learningRepsOf({ ...base, streak: 2, mastery: 2 })).toBe(3);
+    expect(learningRepsOf({ ...base, streak: 0, mastery: 1, learningReps: 2, intervalDays: 1 })).toBe(2);
+  });
+
+  test("getNameState: new, learning, solid, learned", () => {
+    const progress = emptyProgress();
+    const [a, b, c, d, e] = NAMES_OF_ALLAH_WORD_IDS;
+    record(progress, b, { reps: 0 });
+    record(progress, c, { reps: 1 });
+    record(progress, d, { reps: 2 });
+    record(progress, e, { reps: 3 });
+    expect(getNameState(progress, a)).toBe("new");
+    expect(getNameState(progress, b)).toBe("learning");
+    expect(getNameState(progress, c)).toBe("learning");
+    expect(getNameState(progress, d)).toBe("solid");
+    expect(getNameState(progress, e)).toBe("learned");
+  });
+
+  test("isTrickyName: started, not graduated, missed 3+ times", () => {
+    const progress = emptyProgress();
+    const [a, b, c, d] = NAMES_OF_ALLAH_WORD_IDS;
+    record(progress, a, { reps: 1, attempts: 5, correct: 2 });
+    record(progress, b, { reps: 1, attempts: 4, correct: 2 });
+    record(progress, c, { reps: 3, attempts: 9, correct: 3 });
+    expect(isTrickyName(progress, a)).toBe(true);
+    expect(isTrickyName(progress, b)).toBe(false);
+    expect(isTrickyName(progress, c)).toBe(false);
+    expect(isTrickyName(progress, d)).toBe(false);
+  });
+
+  test("getActiveSetIndex: highest set with a started name, else 0", () => {
+    const progress = emptyProgress();
+    expect(getActiveSetIndex(progress)).toBe(0);
+    fillSet(progress, 0);
+    record(progress, idsOfSet(3)[0]);
+    expect(getActiveSetIndex(progress)).toBe(3);
+  });
+
+  test("isSetReady: all introduced and at least 7 names solid or learned", () => {
+    const progress = emptyProgress();
+    const ids = idsOfSet(0);
+    ids.forEach((id, i) => record(progress, id, { reps: i < 6 ? 2 : 1 }));
+    expect(isSetReady(progress, 0)).toBe(false);
+    record(progress, ids[6], { reps: 3 });
+    expect(isSetReady(progress, 0)).toBe(true);
+    delete progress.words[ids[8]];
+    expect(isSetReady(progress, 0)).toBe(false);
+  });
+
+  test("unitsIntroducedToday counts a pair once", () => {
+    const progress = emptyProgress();
+    const pair = getNameUnits().find((unit) => unit.names.length === 2)!;
+    for (const id of pair.wordIds) record(progress, id, { firstSeenDay: TODAY });
+    record(progress, NAMES_OF_ALLAH_WORD_IDS[0], { firstSeenDay: TODAY });
+    record(progress, NAMES_OF_ALLAH_WORD_IDS[1], { firstSeenDay: YESTERDAY });
+    const legacy = NAMES_OF_ALLAH_WORD_IDS[2];
+    record(progress, legacy);
+    delete progress.words[legacy].firstSeenDay;
+    expect(unitsIntroducedToday(progress, TODAY)).toBe(2);
+  });
+
+  test("row 1: active set has new names and pace left -> continue(A)", () => {
+    const progress = emptyProgress();
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.activeSet).toBe(0);
+    expect(plan.paceLeft).toBe(3);
+    expect(plan.primary).toEqual({ kind: "continue", setIndex: 0 });
+    expect(plan.secondary).toBeNull();
+
+    const ids = idsOfSet(0);
+    ids.slice(0, 2).forEach((id) => record(progress, id, { firstSeenDay: TODAY }));
+    const partway = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(partway.paceLeft).toBe(1);
+    expect(partway.primary).toEqual({ kind: "continue", setIndex: 0 });
+  });
+
+  test("row 2: active set fully introduced and ready, pace left -> continue(A+1)", () => {
+    const progress = emptyProgress();
+    fillSet(progress, 0, { reps: 2 });
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.activeSet).toBe(0);
+    expect(plan.ready).toBe(true);
+    expect(plan.primary).toEqual({ kind: "continue", setIndex: 1 });
+    expect(plan.secondary).toBeNull();
+  });
+
+  test("row 3: active set fully introduced, not ready -> keep(A) / move(A+1), even with no pace left", () => {
+    const progress = emptyProgress();
+    fillSet(progress, 0, { reps: 1 });
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.ready).toBe(false);
+    expect(plan.primary).toEqual({ kind: "keep", setIndex: 0 });
+    expect(plan.secondary).toEqual({ kind: "move", setIndex: 1 });
+
+    fillSet(progress, 0, { reps: 1, firstSeenDay: TODAY });
+    const noPace = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(noPace.paceLeft).toBe(0);
+    expect(noPace.primary).toEqual({ kind: "keep", setIndex: 0 });
+    expect(noPace.secondary).toEqual({ kind: "move", setIndex: 1 });
+  });
+
+  test("row 4: pace used with something reviewable -> review(count) / more", () => {
+    const progress = emptyProgress();
+    const ids = idsOfSet(0);
+    // Three introduced today (still learning, answered correctly today).
+    ids.slice(0, 3).forEach((id) =>
+      record(progress, id, { firstSeenDay: TODAY, lastCorrectDay: TODAY }),
+    );
+    // Earlier names: one due, one still learning and not correct today.
+    record(progress, ids[3], { reps: 3, dueOffsetDays: -1 });
+    record(progress, ids[4], { reps: 1, lastCorrectDay: YESTERDAY });
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.paceLeft).toBe(0);
+    expect(plan.dueCount).toBe(1);
+    expect(plan.learningCount).toBe(1);
+    expect(plan.primary).toEqual({ kind: "review", count: 2 });
+    expect(plan.secondary).toEqual({ kind: "more" });
+  });
+
+  test("row 4: a due still-learning name is counted once", () => {
+    const progress = emptyProgress();
+    const ids = idsOfSet(0);
+    ids.slice(0, 3).forEach((id) =>
+      record(progress, id, { firstSeenDay: TODAY, lastCorrectDay: TODAY }),
+    );
+    record(progress, ids[3], { reps: 1, dueOffsetDays: -1 });
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.primary).toEqual({ kind: "review", count: 1 });
+  });
+
+  test("row 5: pace used, nothing reviewable -> done / more", () => {
+    const progress = emptyProgress();
+    idsOfSet(0)
+      .slice(0, 3)
+      .forEach((id) => record(progress, id, { firstSeenDay: TODAY, lastCorrectDay: TODAY }));
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.primary).toEqual({ kind: "done" });
+    expect(plan.secondary).toEqual({ kind: "more" });
+  });
+
+  test("tricky names are counted", () => {
+    const progress = emptyProgress();
+    record(progress, NAMES_OF_ALLAH_WORD_IDS[0], { reps: 1, attempts: 6, correct: 2 });
+    expect(getNamesPlan(progress, { pace: 3, now: NOW }).trickyCount).toBe(1);
+  });
+
+  test("last set fully introduced and not ready -> review rows only, no move", () => {
+    const progress = emptyProgress();
+    for (let s = 0; s < NAMES_OF_ALLAH_SET_COUNT; s += 1) fillSet(progress, s, { reps: 3 });
+    fillSet(progress, NAMES_OF_ALLAH_SET_COUNT - 1, { reps: 1, lastCorrectDay: TODAY });
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.activeSet).toBe(NAMES_OF_ALLAH_SET_COUNT - 1);
+    expect(plan.primary).toEqual({ kind: "done" });
+    expect(plan.secondary).toBeNull();
+  });
+
+  test("review focus 1: legacy progress (sets 1-2 fully seen, low reps) -> keep(1) / move(2)", () => {
+    const progress = emptyProgress();
+    for (let i = 0; i < SETS[0].length + SETS[1].length; i += 1) startName(progress, i);
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.activeSet).toBe(1);
+    expect(plan.paceLeft).toBe(3);
+    expect(plan.primary).toEqual({ kind: "keep", setIndex: 1 });
+    expect(plan.secondary).toEqual({ kind: "move", setIndex: 2 });
+  });
+
+  test("review focus 2: all 99 graduated, none due -> done, no secondary", () => {
+    const progress = emptyProgress();
+    for (const id of NAMES_OF_ALLAH_WORD_IDS) record(progress, id, { reps: 3 });
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.primary).toEqual({ kind: "done" });
+    expect(plan.secondary).toBeNull();
+    expect(plan.dueCount).toBe(0);
+  });
+
+  test("review focus 3: moved on (set 3 has one started name) -> active is set 3, set 2 due names counted", () => {
+    const progress = emptyProgress();
+    fillSet(progress, 0, { reps: 3 });
+    const set2 = idsOfSet(1);
+    set2.forEach((id, i) => record(progress, id, { reps: 1, dueOffsetDays: i < 4 ? -1 : 1 }));
+    record(progress, idsOfSet(2)[0], { firstSeenDay: TODAY });
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.activeSet).toBe(2);
+    expect(isSetReady(progress, 1)).toBe(false);
+    expect(plan.dueCount).toBe(4);
+    expect(plan.paceLeft).toBe(2);
+    expect(plan.primary).toEqual({ kind: "continue", setIndex: 2 });
   });
 });

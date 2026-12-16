@@ -298,6 +298,11 @@ function srsOf(word: WordProgress): { intervalDays: number; learningReps: number
   return { intervalDays: 1, learningReps: word.streak >= 1 ? 1 : 0 };
 }
 
+/** Distinct days correct while learning (legacy records derived from mastery). */
+export function learningRepsOf(word: WordProgress): number {
+  return srsOf(word).learningReps;
+}
+
 function isGraduated(word: WordProgress): boolean {
   return srsOf(word).learningReps >= LEARNING_REPS_TO_GRADUATE;
 }

@@ -1,6 +1,7 @@
 import { NAMES_OF_ALLAH, type NameOfAllah } from "@/data/names-of-allah";
 import { foldForSearch } from "@/lib/diacritics";
 import { makeMatchPairsDeck, makeMultipleChoiceDeck, shuffle } from "@/lib/exercises";
+import { LEARNING_REPS_TO_GRADUATE, learningRepsOf, localDateIso } from "@/lib/progress";
 import type { ExerciseDeck, ExerciseQuestion, UserProgress, VocabEntry } from "@/lib/types";
 
 export const NAMES_OF_ALLAH_TOPIC_SLUG = "names-of-allah";
@@ -181,6 +182,135 @@ export function getDueNameIds(progress: UserProgress, now: Date = new Date()): s
 
 export function hasStartedNames(progress: UserProgress): boolean {
   return NAMES_OF_ALLAH_WORD_IDS.some((id) => Boolean(progress.words[id]));
+}
+
+export type NameState = "new" | "learning" | "solid" | "learned";
+
+/** new = no record; learning = < 2 correct days; solid = 2; learned = graduated. */
+export function getNameState(progress: UserProgress, wordId: string): NameState {
+  const record = progress.words[wordId];
+  if (!record) return "new";
+  const reps = learningRepsOf(record);
+  if (reps >= LEARNING_REPS_TO_GRADUATE) return "learned";
+  return reps >= 2 ? "solid" : "learning";
+}
+
+/** Started, not graduated, and missed 3+ times. */
+export function isTrickyName(progress: UserProgress, wordId: string): boolean {
+  const record = progress.words[wordId];
+  if (!record) return false;
+  if (learningRepsOf(record) >= LEARNING_REPS_TO_GRADUATE) return false;
+  return record.attempts - record.correct >= 3;
+}
+
+/** Highest set with any started name, else 0. */
+export function getActiveSetIndex(progress: UserProgress): number {
+  for (let index = NAME_SETS.length - 1; index > 0; index -= 1) {
+    if (NAME_SETS[index].some((name) => isNameStarted(progress, name))) return index;
+  }
+  return 0;
+}
+
+/** Solid-or-learned names a set needs before moving on is suggested. */
+export const NAMES_SET_READY_SOLID = 7;
+
+/** Every name introduced and at least 7 of them solid or learned. */
+export function isSetReady(progress: UserProgress, setIndex: number): boolean {
+  const names = NAME_SETS[setIndex] ?? [];
+  if (names.length === 0) return false;
+  let solid = 0;
+  for (const name of names) {
+    const state = getNameState(progress, nameOfAllahWordId(name));
+    if (state === "new") return false;
+    if (state !== "learning") solid += 1;
+  }
+  return solid >= NAMES_SET_READY_SOLID;
+}
+
+/** Units (a pair counts once) with any name first seen on `today` (YYYY-MM-DD). */
+export function unitsIntroducedToday(progress: UserProgress, today: string): number {
+  return NAME_UNITS.filter((unit) =>
+    unit.wordIds.some((id) => progress.words[id]?.firstSeenDay === today),
+  ).length;
+}
+
+export type NamesPrimary =
+  | { kind: "continue"; setIndex: number }
+  | { kind: "keep"; setIndex: number }
+  | { kind: "review"; count: number }
+  | { kind: "done" };
+
+export interface NamesPlan {
+  activeSet: number;
+  ready: boolean;
+  paceLeft: number;
+  primary: NamesPrimary;
+  secondary: { kind: "move"; setIndex: number } | { kind: "more" } | null;
+  /** Still-learning names of the active set not answered correctly today. */
+  learningCount: number;
+  /** Tricky names across all sets. */
+  trickyCount: number;
+  /** Started names (any set) whose review is due. */
+  dueCount: number;
+}
+
+/**
+ * What the Names practice should offer now: the primary button (continue,
+ * keep practising, review, done) and the optional second choice (move on,
+ * learn more anyway). See the pacing design spec's state table.
+ */
+export function getNamesPlan(
+  progress: UserProgress,
+  opts: { pace: number; now?: Date },
+): NamesPlan {
+  const now = opts.now ?? new Date();
+  const today = localDateIso(now);
+  const activeSet = getActiveSetIndex(progress);
+  const ready = isSetReady(progress, activeSet);
+  const paceLeft = Math.max(0, opts.pace - unitsIntroducedToday(progress, today));
+  const isLastSet = activeSet >= NAMES_OF_ALLAH_SET_COUNT - 1;
+  const activeIds = NAME_SETS[activeSet].map(nameOfAllahWordId);
+  const activeHasNew = activeIds.some((id) => !progress.words[id]);
+
+  const dueIds = getDueNameIds(progress, now);
+  const learningIds = activeIds.filter((id) => {
+    const record = progress.words[id];
+    return (
+      record !== undefined &&
+      learningRepsOf(record) < LEARNING_REPS_TO_GRADUATE &&
+      record.lastCorrectDay !== today
+    );
+  });
+  const reviewable = new Set([...dueIds, ...learningIds]).size;
+  const trickyCount = NAMES_OF_ALLAH_WORD_IDS.filter((id) =>
+    isTrickyName(progress, id),
+  ).length;
+  const anyNew = NAMES_OF_ALLAH_WORD_IDS.some((id) => !progress.words[id]);
+
+  let primary: NamesPrimary;
+  let secondary: NamesPlan["secondary"] = null;
+  if (activeHasNew && paceLeft > 0) {
+    primary = { kind: "continue", setIndex: activeSet };
+  } else if (!activeHasNew && !ready && !isLastSet) {
+    primary = { kind: "keep", setIndex: activeSet };
+    secondary = { kind: "move", setIndex: activeSet + 1 };
+  } else if (!activeHasNew && ready && paceLeft > 0 && !isLastSet) {
+    primary = { kind: "continue", setIndex: activeSet + 1 };
+  } else {
+    primary = reviewable > 0 ? { kind: "review", count: reviewable } : { kind: "done" };
+    secondary = anyNew ? { kind: "more" } : null;
+  }
+
+  return {
+    activeSet,
+    ready,
+    paceLeft,
+    primary,
+    secondary,
+    learningCount: learningIds.length,
+    trickyCount,
+    dueCount: dueIds.length,
+  };
 }
 
 export const NAMES_OF_ALLAH_MAX_DUE_PER_SESSION = 9;
