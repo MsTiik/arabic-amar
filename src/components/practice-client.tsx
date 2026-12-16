@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import {
+  attemptsToRecord,
   makeClozeDeck,
   makeConnectingLettersDeck,
   makeFillBlankDeck,
@@ -54,9 +55,11 @@ import {
   buildNamesOfAllahSessionDeck,
   getNamesPlan,
   hasStartedNames,
+  isStaleNamesPracticeUrl,
   NAMES_OF_ALLAH_SET_COUNT,
   NAMES_OF_ALLAH_TOPIC_SLUG,
   namesPlanSummary,
+  namesSessionHref,
   parseNamesSessionMode,
   type NamesSessionMode,
 } from "@/lib/names-of-allah";
@@ -93,6 +96,22 @@ function parseNamesSetParam(raw: string | null): number | undefined {
   if (!raw || !/^\d+$/.test(raw)) return undefined;
   const n = Number(raw);
   return n >= 1 && n <= NAMES_OF_ALLAH_SET_COUNT ? n - 1 : undefined;
+}
+
+/**
+ * Identity of the URL deck. For the Names deck the one-shot `mode`/`set` are
+ * left out: once the deck is built the URL is swapped for the plain Names
+ * href, and that swap must not remount the session or rebuild its deck.
+ */
+function urlDeckKeyOf(
+  deckParam: string | null,
+  topicSlug: string,
+  kindParam: string,
+  namesSetIndex: number | undefined,
+  namesMode: NamesSessionMode | undefined,
+): string {
+  if (deckParam === "names-of-allah") return "names-of-allah";
+  return `${deckParam ?? ""}|${topicSlug}|${kindParam}|${namesSetIndex ?? ""}|${namesMode ?? ""}`;
 }
 
 function buildUrlDeck({
@@ -189,8 +208,9 @@ function PracticeInner({ vocab, topics, lessons, rules }: Props) {
   const namesSetIndex = deckParam === "names-of-allah" ? parseNamesSetParam(search.get("set")) : undefined;
   const namesMode =
     deckParam === "names-of-allah" ? parseNamesSessionMode(search.get("mode")) : undefined;
-  const urlDeckKey = `${deckParam ?? ""}|${topicSlug}|${kindParam}|${namesSetIndex ?? ""}|${namesMode ?? ""}`;
+  const urlDeckKey = urlDeckKeyOf(deckParam, topicSlug, kindParam, namesSetIndex, namesMode);
   const hasUrlParams = Boolean(deckParam || topicSlug || rawKindParam);
+  const namesUrlStale = isStaleNamesPracticeUrl(search);
 
   return (
     <PracticeSession
@@ -204,6 +224,7 @@ function PracticeInner({ vocab, topics, lessons, rules }: Props) {
       kindParam={kindParam}
       namesMode={namesMode}
       namesSetIndex={namesSetIndex}
+      namesUrlStale={namesUrlStale}
       hasUrlParams={hasUrlParams}
     />
   );
@@ -219,6 +240,7 @@ function PracticeSession({
   kindParam,
   namesMode,
   namesSetIndex,
+  namesUrlStale,
   hasUrlParams,
 }: Props & {
   deckParam: string | null;
@@ -226,6 +248,7 @@ function PracticeSession({
   kindParam: string;
   namesMode: NamesSessionMode | undefined;
   namesSetIndex: number | undefined;
+  namesUrlStale: boolean;
   hasUrlParams: boolean;
 }) {
   const router = useRouter();
@@ -239,7 +262,7 @@ function PracticeSession({
     () => topics.filter((topic) => topic.slug.startsWith("level-2-")).sort((a, b) => a.order - b.order),
     [topics],
   );
-  const urlDeckKey = `${deckParam ?? ""}|${topicSlug}|${kindParam}|${namesSetIndex ?? ""}|${namesMode ?? ""}`;
+  const urlDeckKey = urlDeckKeyOf(deckParam, topicSlug, kindParam, namesSetIndex, namesMode);
 
   // Bumped to restart the runner on a new deck from its own end screen.
   const [runKey, setRunKey] = useState(0);
@@ -312,6 +335,15 @@ function PracticeSession({
 
   const activeDeck = manualDeck ?? urlDeckSnapshot.deck;
 
+  // Once a Names session is running (built from the URL, or restarted in
+  // place from its end screen), drop the one-shot ?mode / ?set so a reload,
+  // back or restored tab can't start another move/more batch. The plain
+  // Names href is Continue, which is idempotent.
+  const namesSessionRunning = activeDeck !== null;
+  useEffect(() => {
+    if (namesUrlStale && namesSessionRunning) router.replace(namesSessionHref());
+  }, [namesUrlStale, namesSessionRunning, router]);
+
   function exitActive() {
     setManualDeck(null);
     setUrlDeckSnapshot((current) =>
@@ -349,19 +381,10 @@ function PracticeSession({
           ) : undefined
         }
         onExit={exitActive}
-        onAttempt={(wordId, correct, question) => {
+        onAttempt={(_wordId, correct, question) => {
           const dueReview = activeDeck.id === "deck-due";
-          if (question.wordIds?.length) {
-            // A paired unit: one answer counts for each word, but only the
-            // first moves the daily counters.
-            question.wordIds.forEach((id, i) =>
-              progressActions.recordAttempt(id, correct, {
-                dueReview,
-                countInDaily: i === 0,
-              }),
-            );
-          } else if (wordId) {
-            progressActions.recordAttempt(wordId, correct, { dueReview });
+          for (const a of attemptsToRecord(question, correct, { dueReview })) {
+            progressActions.recordAttempt(a.wordId, a.correct, a.opts);
           }
         }}
       />

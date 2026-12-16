@@ -1,7 +1,7 @@
 import { NAMES_OF_ALLAH, type NameOfAllah } from "@/data/names-of-allah";
 import { foldForSearch } from "@/lib/diacritics";
 import { makeMultipleChoiceDeck, shuffle } from "@/lib/exercises";
-import { LEARNING_REPS_TO_GRADUATE, learningRepsOf, localDateIso } from "@/lib/progress";
+import { LEARNING_REPS_TO_GRADUATE, learningRepsOf, localDateIso } from "@/lib/srs";
 import type { ExerciseDeck, ExerciseQuestion, UserProgress, VocabEntry } from "@/lib/types";
 
 export const NAMES_OF_ALLAH_TOPIC_SLUG = "names-of-allah";
@@ -277,7 +277,13 @@ function isStillLearningToday(progress: UserProgress, wordId: string, today: str
 export type NamesPrimary =
   | { kind: "continue"; setIndex: number }
   | { kind: "keep"; setIndex: number }
-  | { kind: "review"; count: number }
+  /**
+   * `count`: every reviewable name now (due started names plus the active
+   * set's still-learning names not correct today). `sessionCount`: the names
+   * one review session actually asks (due/learning caps applied, a pair is
+   * two names) — what the "Review N names" button promises.
+   */
+  | { kind: "review"; count: number; sessionCount: number }
   | { kind: "done" };
 
 export interface NamesPlan {
@@ -335,7 +341,13 @@ export function getNamesPlan(
   } else if (!activeHasNew && ready && paceLeft > 0 && !isLastSet) {
     primary = { kind: "continue", setIndex: activeSet + 1 };
   } else {
-    primary = reviewable > 0 ? { kind: "review", count: reviewable } : { kind: "done" };
+    if (reviewable > 0) {
+      const { due, learning } = reviewUnitsFor(progress, now, activeSet);
+      const asked = [...due, ...learning].reduce((sum, unit) => sum + unit.wordIds.length, 0);
+      primary = { kind: "review", count: reviewable, sessionCount: Math.min(reviewable, asked) };
+    } else {
+      primary = { kind: "done" };
+    }
     secondary = anyNew ? { kind: "more" } : null;
   }
 
@@ -358,6 +370,33 @@ export const NAMES_DEFAULT_PACE = 3;
 const SESSION_MAX_DUE = 8;
 const SESSION_MAX_LEARNING = 6;
 const SESSION_MAX_TRICKY = 12;
+
+/**
+ * The review part of a continue/keep/move/more session: due started units
+ * (most overdue first, up to 8) and the active set's still-learning units not
+ * yet correct today (up to 6). Shared with the plan so the "Review N names"
+ * label matches what the session asks.
+ */
+function reviewUnitsFor(
+  progress: UserProgress,
+  now: Date,
+  activeSet: number,
+): { due: NameUnit[]; learning: NameUnit[] } {
+  const today = localDateIso(now);
+  const due = unitsOf(getDueNameIds(progress, now))
+    .filter((unit) => !isUnitNew(progress, unit))
+    .slice(0, SESSION_MAX_DUE);
+  const dueIds = new Set(due.map((unit) => unit.id));
+  const learning = getSetUnits(activeSet)
+    .filter(
+      (unit) =>
+        !dueIds.has(unit.id) &&
+        !isUnitNew(progress, unit) &&
+        unit.wordIds.some((id) => isStillLearningToday(progress, id, today)),
+    )
+    .slice(0, SESSION_MAX_LEARNING);
+  return { due, learning };
+}
 const MATCH_MIN_UNITS = 3;
 const MATCH_MAX_TILES = 6;
 
@@ -483,7 +522,7 @@ function matchQuestion(units: NameUnit[]): ExerciseQuestion {
  * Titled "Set N of 11" by the set it introduces from (keep: its set; set:
  * that set); a continue/move/more session that introduces nothing is
  * titled "Review" with setNumber 0.
- * - tricky: only tricky units (up to 12), nothing else.
+ * - tricky: only tricky units (up to 12) as recall questions; no match round.
  * - set: practise one set — all of it once fully introduced, else up to
  *   `pace` of its new units plus its started names.
  *
@@ -495,7 +534,6 @@ export function buildNamesOfAllahSessionDeck(
   opts: { mode?: NamesSessionMode; setIndex?: number; pace?: number; now?: Date } = {},
 ): ExerciseDeck | null {
   const now = opts.now ?? new Date();
-  const today = localDateIso(now);
   const pace = opts.pace ?? NAMES_DEFAULT_PACE;
   const seed = Math.floor(now.getTime() / DAY_MS);
   const validSetIndex =
@@ -537,18 +575,7 @@ export function buildNamesOfAllahSessionDeck(
     setNumber = setIndex + 1;
     title = setTitle(setIndex);
   } else {
-    due = unitsOf(getDueNameIds(progress, now))
-      .filter((unit) => !isUnitNew(progress, unit))
-      .slice(0, SESSION_MAX_DUE);
-    const dueIds = new Set(due.map((unit) => unit.id));
-    learning = getSetUnits(active)
-      .filter(
-        (unit) =>
-          !dueIds.has(unit.id) &&
-          !isUnitNew(progress, unit) &&
-          unit.wordIds.some((id) => isStillLearningToday(progress, id, today)),
-      )
-      .slice(0, SESSION_MAX_LEARNING);
+    ({ due, learning } = reviewUnitsFor(progress, now, active));
 
     let target = active;
     if (mode === "continue") {
@@ -590,7 +617,10 @@ export function buildNamesOfAllahSessionDeck(
       ...fresh.map(introCard),
       ...recallQuestions(reviews, seed),
       ...shuffle(recallQuestions(fresh, seed), seed),
-      ...(sessionUnits.length >= MATCH_MIN_UNITS ? [matchQuestion(sessionUnits)] : []),
+      // Tricky sessions are recall questions only.
+      ...(mode !== "tricky" && sessionUnits.length >= MATCH_MIN_UNITS
+        ? [matchQuestion(sessionUnits)]
+        : []),
     ],
   };
 }
@@ -725,6 +755,17 @@ export function parseNamesSessionMode(raw: string | null): NamesSessionMode | un
 export function namesSessionHref(mode?: NamesSessionMode): string {
   return mode ? `/practice?deck=names-of-allah&mode=${mode}` : "/practice?deck=names-of-allah";
 }
+
+/**
+ * True when a Names practice URL still carries a one-shot choice (`mode` or
+ * `set`). Once that session's deck is built the page swaps the URL for the
+ * plain `namesSessionHref()`, so a reload, back or restored tab opens the
+ * idempotent Continue session instead of starting another move/more batch.
+ */
+export function isStaleNamesPracticeUrl(params: Pick<URLSearchParams, "get" | "has">): boolean {
+  return params.get("deck") === "names-of-allah" && (params.has("mode") || params.has("set"));
+}
+
 const namesCount = (count: number, noun = "name") => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 /**
@@ -754,7 +795,7 @@ export function namesPrimaryAction(primary: NamesPrimary): NamesAction {
     case "review":
       // Continue with today's pace used is the review-only session.
       return {
-        label: `Review ${namesCount(primary.count)}`,
+        label: `Review ${namesCount(primary.sessionCount)}`,
         mode: "continue",
         href: namesSessionHref("continue"),
       };

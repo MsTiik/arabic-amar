@@ -18,6 +18,7 @@ import {
   NAMES_PACE_CHOICES,
   NAMES_PACE_STORAGE_KEY,
   parseNamesSessionMode,
+  isStaleNamesPracticeUrl,
   readNamesPace,
   writeNamesPace,
   markNamesNudgeShown,
@@ -597,6 +598,9 @@ describe("Names of Allah session deck", () => {
     const asked = recall(deck).map((q) => q.wordId!);
     expect(asked).toHaveLength(12);
     for (const id of asked) expect(isTrickyName(p, id)).toBe(true);
+    // Recall questions only: no match round, even with 3+ units.
+    expect(deck.questions.some((q) => q.kind === "match-pairs")).toBe(false);
+    expect(deck.questions).toHaveLength(12);
 
     expect(buildNamesOfAllahSessionDeck(emptyProgress(), { mode: "tricky", now: NOW })).toBeNull();
   });
@@ -896,7 +900,7 @@ describe("Names of Allah learner plan", () => {
     expect(plan.paceLeft).toBe(0);
     expect(plan.dueCount).toBe(1);
     expect(plan.learningCount).toBe(1);
-    expect(plan.primary).toEqual({ kind: "review", count: 2 });
+    expect(plan.primary).toEqual({ kind: "review", count: 2, sessionCount: 2 });
     expect(plan.secondary).toEqual({ kind: "more" });
   });
 
@@ -908,7 +912,46 @@ describe("Names of Allah learner plan", () => {
     );
     record(progress, ids[3], { reps: 1, dueOffsetDays: -1 });
     const plan = getNamesPlan(progress, { pace: 3, now: NOW });
-    expect(plan.primary).toEqual({ kind: "review", count: 1 });
+    expect(plan.primary).toEqual({ kind: "review", count: 1, sessionCount: 1 });
+  });
+
+  test("review label counts only what one session asks; count keeps every reviewable name", () => {
+    const progress = emptyProgress();
+    fillSet(progress, 0, { reps: 3, dueOffsetDays: -1 });
+    idsOfSet(1).forEach((id, i) =>
+      record(progress, id, { reps: 3, firstSeenDay: TODAY, dueOffsetDays: i < 3 ? -1 : 1 }),
+    );
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.paceLeft).toBe(0);
+    expect(plan.primary).toMatchObject({ kind: "review", count: 12 });
+    const deck = buildNamesOfAllahSessionDeck(progress, { mode: "continue", now: NOW });
+    if (!deck) throw new Error("expected a deck");
+    const askedNames = deck.questions
+      .filter((q) => !q.intro && q.kind !== "match-pairs")
+      .flatMap((q) => q.wordIds ?? (q.wordId ? [q.wordId] : []));
+    expect(askedNames.length).toBeLessThan(12);
+    expect(plan.primary).toEqual({ kind: "review", count: 12, sessionCount: askedNames.length });
+    expect(namesPrimaryAction(plan.primary).label).toBe(`Review ${askedNames.length} names`);
+  });
+
+  test("fully introduced and ready, no pace left, not the last set -> review/done, not continue", () => {
+    const progress = emptyProgress();
+    fillSet(progress, 0, { reps: 2, firstSeenDay: TODAY, lastCorrectDay: TODAY });
+    const done = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(done.ready).toBe(true);
+    expect(done.paceLeft).toBe(0);
+    expect(done.primary).toEqual({ kind: "done" });
+    expect(done.secondary).toEqual({ kind: "more" });
+
+    record(progress, idsOfSet(0)[0], {
+      reps: 2,
+      firstSeenDay: TODAY,
+      lastCorrectDay: TODAY,
+      dueOffsetDays: -1,
+    });
+    const review = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(review.primary).toEqual({ kind: "review", count: 1, sessionCount: 1 });
+    expect(review.secondary).toEqual({ kind: "more" });
   });
 
   test("row 5: pace used, nothing reviewable -> done / more", () => {
@@ -956,7 +999,7 @@ describe("Names of Allah learner plan", () => {
     expect(plan.dueCount).toBe(0);
   });
 
-  test("review focus 3: moved on (set 3 has one started name) -> active is set 3, set 2 due names counted", () => {
+  test("review focus 3: moved on (Set 3 has one started name) -> active Set 3 (index 2), Set 2 due names counted", () => {
     const progress = emptyProgress();
     fillSet(progress, 0, { reps: 3 });
     const set2 = idsOfSet(1);
@@ -1061,6 +1104,18 @@ describe("Names of Allah pace setting", () => {
 });
 
 describe("Names of Allah routes and labels", () => {
+  test("a Names practice URL carrying a one-shot mode or set is stale once the deck is built", () => {
+    const q = (s: string) => new URLSearchParams(s);
+    expect(isStaleNamesPracticeUrl(q("deck=names-of-allah&mode=move"))).toBe(true);
+    expect(isStaleNamesPracticeUrl(q("deck=names-of-allah&mode=more"))).toBe(true);
+    expect(isStaleNamesPracticeUrl(q("deck=names-of-allah&mode=continue"))).toBe(true);
+    expect(isStaleNamesPracticeUrl(q("deck=names-of-allah&set=3"))).toBe(true);
+    expect(isStaleNamesPracticeUrl(q("deck=names-of-allah&mode=bogus"))).toBe(true);
+    expect(isStaleNamesPracticeUrl(q("deck=names-of-allah"))).toBe(false);
+    expect(isStaleNamesPracticeUrl(q("deck=due&mode=move"))).toBe(false);
+    expect(isStaleNamesPracticeUrl(q(""))).toBe(false);
+  });
+
   test("mode param uses an allow-list", () => {
     for (const mode of ["continue", "keep", "move", "more", "tricky", "set"] as const) {
       expect(parseNamesSessionMode(mode)).toBe(mode);
@@ -1082,12 +1137,13 @@ describe("Names of Allah routes and labels", () => {
       mode: "keep",
       href: "/practice?deck=names-of-allah&mode=keep",
     });
-    expect(namesPrimaryAction({ kind: "review", count: 4 })).toEqual({
+    // The label promises what one session asks, not every reviewable name.
+    expect(namesPrimaryAction({ kind: "review", count: 20, sessionCount: 4 })).toEqual({
       label: "Review 4 names",
       mode: "continue",
       href: "/practice?deck=names-of-allah&mode=continue",
     });
-    expect(namesPrimaryAction({ kind: "review", count: 1 }).label).toBe("Review 1 name");
+    expect(namesPrimaryAction({ kind: "review", count: 1, sessionCount: 1 }).label).toBe("Review 1 name");
     expect(namesPrimaryAction({ kind: "done" })).toEqual({ label: "Done for today", mode: null, href: null });
   });
 
@@ -1124,7 +1180,7 @@ describe("Names of Allah routes and labels", () => {
     expect(
       namesPlanSummary({ ...base, learningCount: 1, primary: { kind: "keep", setIndex: 1 } }, { started: true, pace: 3 }),
     ).toBe("Keep practising Set 2 · 1 name still learning");
-    expect(namesPlanSummary({ ...base, primary: { kind: "review", count: 5 } }, { started: true, pace: 3 })).toBe(
+    expect(namesPlanSummary({ ...base, primary: { kind: "review", count: 5, sessionCount: 5 } }, { started: true, pace: 3 })).toBe(
       "5 names to review",
     );
     expect(namesPlanSummary({ ...base, primary: { kind: "done" } }, { started: true, pace: 3 })).toBe(

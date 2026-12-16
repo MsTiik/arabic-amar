@@ -421,37 +421,35 @@ function HadithLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** "New names per day: 3 (recommended) · 5 · 9", saved on this device on click. */
+/**
+ * "New names per day: [3 (recommended)] [5] [9]", saved on this device on
+ * click. The pill buttons are spaced with gap (no "·" text), so a wrap on a
+ * narrow phone never leaves a dangling separator.
+ */
 function PacePicker({ pace }: { pace: number }) {
   return (
     <div
       role="group"
       aria-label="New names per day"
-      className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm text-white/75"
+      className="mt-4 flex flex-wrap items-center gap-2 text-sm text-white/75"
     >
-      <span className="mr-1">New names per day:</span>
-      {NAMES_PACE_CHOICES.map((choice, index) => (
-        <span key={choice} className="flex items-center gap-1.5">
-          {index > 0 ? (
-            <span aria-hidden className="text-white/40">
-              ·
-            </span>
-          ) : null}
-          <button
-            type="button"
-            aria-pressed={pace === choice}
-            onClick={() => setNamesPace(choice)}
-            className={cn(
-              "rounded-[10px] px-2.5 py-1 font-semibold ring-1 ring-inset focus-ring",
-              pace === choice
-                ? "bg-white/20 text-white ring-2 ring-accent-gold"
-                : "bg-white/10 text-white ring-white/20 hover:bg-white/15",
-            )}
-          >
-            {choice}
-            {choice === 3 ? " (recommended)" : ""}
-          </button>
-        </span>
+      <span>New names per day:</span>
+      {NAMES_PACE_CHOICES.map((choice) => (
+        <button
+          key={choice}
+          type="button"
+          aria-pressed={pace === choice}
+          onClick={() => setNamesPace(choice)}
+          className={cn(
+            "rounded-[10px] px-2.5 py-1 font-semibold ring-1 ring-inset focus-ring",
+            pace === choice
+              ? "bg-white/20 text-white ring-2 ring-accent-gold"
+              : "bg-white/10 text-white ring-white/20 hover:bg-white/15",
+          )}
+        >
+          {choice}
+          {choice === 3 ? " (recommended)" : ""}
+        </button>
       ))}
     </div>
   );

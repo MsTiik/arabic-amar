@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  attemptsToRecord,
   checkFillBlankAnswer,
   checkMatchPairsAnswer,
   checkOrderingAnswer,
@@ -361,5 +362,40 @@ describe("requeueMissed", () => {
     const qs = list(6);
     requeueMissed(qs, 0);
     expect(qs).toHaveLength(6);
+  });
+});
+
+describe("attemptsToRecord", () => {
+  const q = (id: string, extra: Partial<ExerciseQuestion> = {}): ExerciseQuestion => ({
+    id,
+    kind: "multiple-choice-ar-to-en",
+    prompt: "p",
+    wordId: "w1",
+    ...extra,
+  });
+
+  test("a single-word question records one counted attempt", () => {
+    expect(attemptsToRecord(q("a"), true, { dueReview: true })).toEqual([
+      { wordId: "w1", correct: true, opts: { dueReview: true } },
+    ]);
+  });
+
+  test("a paired unit records each word, counting only the first in the daily totals", () => {
+    expect(attemptsToRecord(q("a", { wordIds: ["w1", "w2"] }), false, { dueReview: false })).toEqual([
+      { wordId: "w1", correct: false, opts: { dueReview: false, countInDaily: true } },
+      { wordId: "w2", correct: false, opts: { dueReview: false, countInDaily: false } },
+    ]);
+  });
+
+  test("a question with no word records nothing", () => {
+    expect(attemptsToRecord(q("a", { wordId: undefined }), true, { dueReview: false })).toEqual([]);
+  });
+
+  test("a re-asked copy records nothing (no SRS change, no daily counters)", () => {
+    expect(attemptsToRecord(q("a__again"), true, { dueReview: true })).toEqual([]);
+    expect(attemptsToRecord(q("a__again"), false, { dueReview: false })).toEqual([]);
+    expect(
+      attemptsToRecord(q("a__again", { wordIds: ["w1", "w2"] }), true, { dueReview: false }),
+    ).toEqual([]);
   });
 });

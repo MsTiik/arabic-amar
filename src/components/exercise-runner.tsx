@@ -249,7 +249,8 @@ function ExerciseRunnerInner({
 
   function recordAndAdvance(correct: boolean) {
     onAttempt(question.wordId, correct, question);
-    // A re-asked copy still records an attempt (above) but is not scored.
+    // A re-asked copy is extra practice: it is not scored, and the parent
+    // records no progress attempt for it (see attemptsToRecord).
     const scored = !isRequeuedCopy(question);
     if (scored) {
       setResults((r) =>

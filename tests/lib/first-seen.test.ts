@@ -55,6 +55,35 @@ describe("recordAttempt firstSeenDay", () => {
     expect(saved().words.w1.firstSeenDay).toBe(day1);
     expect(saved().words.w1.attempts).toBe(2);
   });
+
+  test("is not stamped onto an existing legacy record that lacks it", () => {
+    vi.setSystemTime(new Date(2026, 11, 10, 12, 0, 0));
+    const legacy = {
+      attempts: 4,
+      correct: 3,
+      streak: 2,
+      mastery: 1,
+      lastSeen: new Date(2026, 11, 1).toISOString(),
+      nextDue: new Date(2026, 11, 2).toISOString(),
+      intervalDays: 1,
+      learningReps: 1,
+    };
+    storage.setItem(
+      PROGRESS_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        startedAt: new Date(2026, 10, 1).toISOString(),
+        streak: { count: 0, lastDay: "", freezesAvailable: 2, lastFreezeRegenAt: "2026-11-01" },
+        daily: { goalCards: 20, today: { date: "2026-12-10", cardsSeen: 0, correct: 0 } },
+        words: { w1: legacy },
+        topics: {},
+      }),
+    );
+    __resetProgressStoreForTests();
+    progressActions.recordAttempt("w1", true);
+    expect(saved().words.w1.attempts).toBe(5);
+    expect(saved().words.w1.firstSeenDay).toBeUndefined();
+  });
 });
 
 describe("recordAttempt countInDaily", () => {
