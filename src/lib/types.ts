@@ -316,6 +316,9 @@ export interface ExerciseQuestion {
   kind: ExerciseKind;
   /** The vocab entry this question is about (if any). */
   wordId?: string;
+  /** Several vocab entries answered together (a paired Names of Allah unit).
+   *  Set instead of `wordId`; one answer records an attempt for each id. */
+  wordIds?: string[];
   prompt: string;
   promptArabic?: string;
   promptHint?: string;
@@ -352,5 +355,7 @@ export interface ExerciseDeck {
   lessonId?: string;
   /** Names of Allah sessions: set number 1–11, or 0 for a review-only session. */
   setNumber?: number;
+  /** Ask a missed question once more, a few questions later in the session. */
+  requeueMisses?: boolean;
   questions: ExerciseQuestion[];
 }

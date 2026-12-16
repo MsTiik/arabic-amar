@@ -1,6 +1,6 @@
 import { NAMES_OF_ALLAH, type NameOfAllah } from "@/data/names-of-allah";
 import { foldForSearch } from "@/lib/diacritics";
-import { makeMatchPairsDeck, makeMultipleChoiceDeck, shuffle } from "@/lib/exercises";
+import { makeMultipleChoiceDeck, shuffle } from "@/lib/exercises";
 import { LEARNING_REPS_TO_GRADUATE, learningRepsOf, localDateIso } from "@/lib/progress";
 import type { ExerciseDeck, ExerciseQuestion, UserProgress, VocabEntry } from "@/lib/types";
 
@@ -234,6 +234,16 @@ export function unitsIntroducedToday(progress: UserProgress, today: string): num
   ).length;
 }
 
+/** Started, not graduated, and not answered correctly on `today` (YYYY-MM-DD). */
+function isStillLearningToday(progress: UserProgress, wordId: string, today: string): boolean {
+  const record = progress.words[wordId];
+  return (
+    record !== undefined &&
+    learningRepsOf(record) < LEARNING_REPS_TO_GRADUATE &&
+    record.lastCorrectDay !== today
+  );
+}
+
 export type NamesPrimary =
   | { kind: "continue"; setIndex: number }
   | { kind: "keep"; setIndex: number }
@@ -273,14 +283,7 @@ export function getNamesPlan(
   const activeHasNew = activeIds.some((id) => !progress.words[id]);
 
   const dueIds = getDueNameIds(progress, now);
-  const learningIds = activeIds.filter((id) => {
-    const record = progress.words[id];
-    return (
-      record !== undefined &&
-      learningRepsOf(record) < LEARNING_REPS_TO_GRADUATE &&
-      record.lastCorrectDay !== today
-    );
-  });
+  const learningIds = activeIds.filter((id) => isStillLearningToday(progress, id, today));
   const reviewable = new Set([...dueIds, ...learningIds]).size;
   const trickyCount = NAMES_OF_ALLAH_WORD_IDS.filter((id) =>
     isTrickyName(progress, id),
@@ -313,104 +316,240 @@ export function getNamesPlan(
   };
 }
 
-export const NAMES_OF_ALLAH_MAX_DUE_PER_SESSION = 9;
+export type NamesSessionMode = "continue" | "keep" | "move" | "more" | "tricky" | "set";
+
+/** New units (a pair counts once) introduced per day unless the learner picks another pace. */
+export const NAMES_DEFAULT_PACE = 3;
+const SESSION_MAX_DUE = 8;
+const SESSION_MAX_LEARNING = 6;
+const SESSION_MAX_TRICKY = 12;
+const MATCH_MIN_UNITS = 3;
+const MATCH_MAX_TILES = 6;
 
 const NAMES_DECK_ID = "deck-names-of-allah";
 const VOCAB_BY_ID = new Map(NAMES_OF_ALLAH_VOCAB.map((entry) => [entry.id, entry]));
 const DAY_MS = 24 * 60 * 60 * 1000;
+const UNIT_BY_WORD_ID = new Map(
+  NAME_UNITS.flatMap((unit) => unit.wordIds.map((id) => [id, unit] as const)),
+);
+const PAIR_UNITS = NAME_UNITS.filter((unit) => unit.names.length > 1);
 
-function introCard(name: NameOfAllah): ExerciseQuestion {
+const unitArabic = (unit: NameUnit) => unit.names.map((name) => name.arabic).join(" ");
+const unitMeaning = (unit: NameUnit) => unit.names.map((name) => name.shortMeaning).join(", ");
+const unitTransliteration = (unit: NameUnit) =>
+  unit.names.map((name) => name.transliteration).join(", ");
+
+function isUnitNew(progress: UserProgress, unit: NameUnit): boolean {
+  return unit.wordIds.every((id) => !progress.words[id]);
+}
+
+/** The units of `wordIds`, each once, in first-seen order. */
+function unitsOf(wordIds: string[]): NameUnit[] {
+  const units = new Set<NameUnit>();
+  for (const id of wordIds) {
+    const unit = UNIT_BY_WORD_ID.get(id);
+    if (unit) units.add(unit);
+  }
+  return [...units];
+}
+
+function introCard(unit: NameUnit): ExerciseQuestion {
+  if (unit.names.length === 1) {
+    const [name] = unit.names;
+    return {
+      id: `${nameOfAllahWordId(name)}__intro`,
+      kind: "flashcard",
+      intro: true,
+      wordId: nameOfAllahWordId(name),
+      prompt: name.shortMeaning,
+      promptArabic: name.arabic,
+      promptHint: name.transliteration,
+      answerDetail: name.explanation,
+      sourceLabel: nameOfAllahSourceLabel(name),
+      showAudio: false,
+    };
+  }
+  const references = new Set(unit.names.flatMap((name) => name.sources.map((s) => s.reference)));
   return {
-    id: `${nameOfAllahWordId(name)}__intro`,
+    id: `${unit.id}__intro`,
     kind: "flashcard",
     intro: true,
-    wordId: nameOfAllahWordId(name),
-    prompt: name.shortMeaning,
-    promptArabic: name.arabic,
-    promptHint: name.transliteration,
-    answerDetail: name.explanation,
-    sourceLabel: nameOfAllahSourceLabel(name),
+    wordIds: unit.wordIds,
+    prompt: unitMeaning(unit),
+    promptArabic: unitArabic(unit),
+    promptHint: unitTransliteration(unit),
+    answerDetail: unit.names.map((name) => name.explanation).join(" "),
+    sourceLabel: [...references].join("; "),
     showAudio: false,
   };
 }
 
-function matchRound(vocab: VocabEntry[]): ExerciseQuestion[] {
-  return makeMatchPairsDeck(vocab, {
-    id: NAMES_DECK_ID,
-    title: "",
-    pairsPerRound: NAMES_OF_ALLAH_SET_SIZE,
-  })
-    .questions.slice(0, 1)
-    .map((question) => ({
-      ...question,
-      prompt: "Match each name with its meaning.",
-    }));
+/** A pair is asked as one question: both names, their joined meaning among 3 other pairs'. */
+function pairRecallQuestion(unit: NameUnit, seed: number): ExerciseQuestion {
+  const others = shuffle(
+    PAIR_UNITS.filter((other) => other.id !== unit.id),
+    seed,
+  ).slice(0, 3);
+  const options = shuffle([unit, ...others], seed + 7).map((option) => ({
+    id: `opt-${option.id}`,
+    text: unitMeaning(option),
+    isArabic: false,
+  }));
+  return {
+    id: `${unit.id}__mc_ar-to-en`,
+    kind: "multiple-choice-ar-to-en",
+    wordIds: unit.wordIds,
+    prompt: "What do these names mean?",
+    promptArabic: unitArabic(unit),
+    promptHint: unitTransliteration(unit),
+    options,
+    correctAnswerId: `opt-${unit.id}`,
+  };
+}
+
+/** One recall question per unit, in unit order. */
+function recallQuestions(units: NameUnit[], seed: number): ExerciseQuestion[] {
+  const singles = units.filter((unit) => unit.names.length === 1).map((unit) => unit.wordIds[0]);
+  const singleQuestions = new Map(
+    makeMultipleChoiceDeck(
+      singles.map((id) => VOCAB_BY_ID.get(id)!),
+      NAMES_OF_ALLAH_VOCAB,
+      "ar-to-en",
+      { id: NAMES_DECK_ID, title: "" },
+      seed,
+    ).questions.map((question) => [question.wordId!, question]),
+  );
+  return units.map((unit) =>
+    unit.names.length === 1 ? singleQuestions.get(unit.wordIds[0])! : pairRecallQuestion(unit, seed),
+  );
+}
+
+function matchQuestion(units: NameUnit[]): ExerciseQuestion {
+  return {
+    id: `${NAMES_DECK_ID}__match_0`,
+    kind: "match-pairs",
+    prompt: "Match each name with its meaning.",
+    pairs: units.slice(0, MATCH_MAX_TILES).map((unit) => ({
+      id: `pair-${unit.names.length === 1 ? unit.wordIds[0] : unit.id}`,
+      leftText: unitArabic(unit),
+      leftIsArabic: true,
+      leftTranslit: unitTransliteration(unit),
+      rightText: unitMeaning(unit),
+    })),
+  };
 }
 
 /**
- * One Names of Allah session: meet the target set's new names (ungraded
- * intro cards), recall them alongside up to 9 due names (multiple choice,
- * shuffled), then one match round. The target is the current set (Continue)
- * or `setIndex` (practise that whole set). Returns null when there is
- * nothing new and nothing due.
+ * One Names of Allah session, built by mode (see the pacing design spec):
+ * due reviews (most overdue first, up to 8), then still-learning names of the
+ * active set not yet correct today (up to 6), then new units — intro cards,
+ * then their recall questions shuffled — then a short match round when the
+ * session has 3+ units. A pair is one unit and one question.
+ *
+ * - continue: up to today's pace left, from the active set (or the next one
+ *   once the active set is ready).
+ * - keep: no new units. move: `pace` new units from the next set.
+ * - more: `pace` new units from the first set with new names.
+ * - tricky: only tricky units (up to 12), nothing else.
+ * - set: practise one set — all of it once fully introduced, else up to
+ *   `pace` of its new units plus its started names.
+ *
+ * `setIndex` without `mode` means "set"; neither means "continue".
+ * Returns null when there is nothing to ask.
  */
 export function buildNamesOfAllahSessionDeck(
   progress: UserProgress,
-  opts: { setIndex?: number; now?: Date } = {},
+  opts: { mode?: NamesSessionMode; setIndex?: number; pace?: number; now?: Date } = {},
 ): ExerciseDeck | null {
   const now = opts.now ?? new Date();
+  const today = localDateIso(now);
+  const pace = opts.pace ?? NAMES_DEFAULT_PACE;
   const seed = Math.floor(now.getTime() / DAY_MS);
-  const explicit =
+  const validSetIndex =
     opts.setIndex !== undefined &&
+    Number.isInteger(opts.setIndex) &&
     opts.setIndex >= 0 &&
     opts.setIndex < NAMES_OF_ALLAH_SET_COUNT;
-  const targetIndex = explicit ? opts.setIndex! : getCurrentNameSetIndex(progress);
-  const dueIds = getDueNameIds(progress, now);
-  const toVocab = (ids: string[]) => ids.map((id) => VOCAB_BY_ID.get(id)!);
+  let mode: NamesSessionMode = opts.mode ?? (opts.setIndex !== undefined ? "set" : "continue");
+  if (mode === "set" && !validSetIndex) mode = "continue";
 
-  let intros: ExerciseQuestion[] = [];
-  let recallIds: string[];
-  let matchIds: string[];
-  let setNumber: number;
-  let title: string;
+  const plan = getNamesPlan(progress, { pace, now });
+  const active = plan.activeSet;
+  const newUnitsOf = (setIndex: number) =>
+    getSetUnits(setIndex).filter((unit) => isUnitNew(progress, unit));
+  const setTitle = (setIndex: number) =>
+    `Names of Allah · Set ${setIndex + 1} of ${NAMES_OF_ALLAH_SET_COUNT}`;
 
-  if (targetIndex === null) {
-    recallIds = dueIds.slice(0, NAMES_OF_ALLAH_MAX_DUE_PER_SESSION);
-    matchIds = recallIds;
-    setNumber = 0;
-    title = "Names of Allah · Review";
+  let due: NameUnit[] = [];
+  let learning: NameUnit[] = [];
+  let fresh: NameUnit[] = [];
+  let setNumber = 0;
+  let title = "Names of Allah · Review";
+
+  if (mode === "tricky") {
+    learning = NAME_UNITS.filter((unit) =>
+      unit.wordIds.some((id) => isTrickyName(progress, id)),
+    ).slice(0, SESSION_MAX_TRICKY);
+    title = "Names of Allah · Tricky names";
+  } else if (mode === "set") {
+    const setIndex = opts.setIndex!;
+    const setUnits = getSetUnits(setIndex);
+    const inSet = new Set(setUnits.map((unit) => unit.id));
+    due = unitsOf(getDueNameIds(progress, now))
+      .filter((unit) => !inSet.has(unit.id))
+      .slice(0, SESSION_MAX_DUE);
+    learning = setUnits.filter((unit) => !isUnitNew(progress, unit));
+    fresh = newUnitsOf(setIndex).slice(0, pace);
+    setNumber = setIndex + 1;
+    title = setTitle(setIndex);
   } else {
-    const setNames = NAME_SETS[targetIndex];
-    const unstarted = setNames.filter((name) => !isNameStarted(progress, name));
-    intros = unstarted.map(introCard);
-    const setRecall = (explicit ? setNames : unstarted).map(nameOfAllahWordId);
-    const included = new Set(setRecall);
-    const due = dueIds
-      .filter((id) => !included.has(id))
-      .slice(0, NAMES_OF_ALLAH_MAX_DUE_PER_SESSION);
-    recallIds = [...setRecall, ...due];
-    matchIds = setNames.map(nameOfAllahWordId);
-    setNumber = targetIndex + 1;
-    title = `Names of Allah · Set ${setNumber} of ${NAMES_OF_ALLAH_SET_COUNT}`;
+    due = unitsOf(getDueNameIds(progress, now)).slice(0, SESSION_MAX_DUE);
+    const dueIds = new Set(due.map((unit) => unit.id));
+    learning = getSetUnits(active)
+      .filter(
+        (unit) =>
+          !dueIds.has(unit.id) &&
+          unit.wordIds.some((id) => isStillLearningToday(progress, id, today)),
+      )
+      .slice(0, SESSION_MAX_LEARNING);
+
+    let target = active;
+    if (mode === "continue") {
+      fresh = newUnitsOf(active);
+      if (fresh.length === 0 && plan.ready && active + 1 < NAMES_OF_ALLAH_SET_COUNT) {
+        target = active + 1;
+        fresh = newUnitsOf(target);
+      }
+      fresh = fresh.slice(0, plan.paceLeft);
+    } else if (mode === "move") {
+      if (active + 1 < NAMES_OF_ALLAH_SET_COUNT) target = active + 1;
+      fresh = target === active ? [] : newUnitsOf(target).slice(0, pace);
+    } else if (mode === "more") {
+      const first = NAME_SETS.findIndex((_, index) => newUnitsOf(index).length > 0);
+      fresh = first < 0 ? [] : newUnitsOf(first).slice(0, pace);
+    }
+    if (mode !== "more") {
+      setNumber = target + 1;
+      title = setTitle(target);
+    }
   }
 
-  if (intros.length === 0 && recallIds.length === 0) return null;
+  const reviews = [...due, ...learning];
+  if (reviews.length === 0 && fresh.length === 0) return null;
 
-  const recall = shuffle(
-    makeMultipleChoiceDeck(toVocab(recallIds), NAMES_OF_ALLAH_VOCAB, "ar-to-en", {
-      id: NAMES_DECK_ID,
-      title,
-    }).questions,
-    seed,
-  );
-  const match = matchIds.length >= 2 ? matchRound(toVocab(matchIds)) : [];
-
+  const sessionUnits = [...fresh, ...learning, ...due];
   return {
     id: NAMES_DECK_ID,
     title,
     topicSlug: NAMES_OF_ALLAH_TOPIC_SLUG,
     setNumber,
-    questions: [...intros, ...recall, ...match],
+    requeueMisses: true,
+    questions: [
+      ...recallQuestions(reviews, seed),
+      ...fresh.map(introCard),
+      ...shuffle(recallQuestions(fresh, seed), seed),
+      ...(sessionUnits.length >= MATCH_MIN_UNITS ? [matchQuestion(sessionUnits)] : []),
+    ],
   };
 }
 
