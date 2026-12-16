@@ -195,14 +195,6 @@ export function getNameSetProgress(progress: UserProgress): NameSetProgress[] {
   });
 }
 
-/** First set with an unstarted name; null once all 99 are started. */
-export function getCurrentNameSetIndex(progress: UserProgress): number | null {
-  const index = NAME_SETS.findIndex((names) =>
-    names.some((name) => !isNameStarted(progress, name)),
-  );
-  return index < 0 ? null : index;
-}
-
 /** Word ids of started names whose review is due, most overdue first. */
 export function getDueNameIds(progress: UserProgress, now: Date = new Date()): string[] {
   const nowMs = now.getTime();
@@ -335,7 +327,10 @@ export function getNamesPlan(
   if (activeHasNew && paceLeft > 0) {
     primary = { kind: "continue", setIndex: activeSet };
   } else if (!activeHasNew && !ready && !isLastSet) {
-    primary = { kind: "keep", setIndex: activeSet };
+    // `reviewable` is exactly what a keep session would ask (due names plus
+    // the active set's still-learning names not yet correct today): with
+    // nothing to ask, keep would be an empty session, so it is done for today.
+    primary = reviewable > 0 ? { kind: "keep", setIndex: activeSet } : { kind: "done" };
     secondary = { kind: "move", setIndex: activeSet + 1 };
   } else if (!activeHasNew && ready && paceLeft > 0 && !isLastSet) {
     primary = { kind: "continue", setIndex: activeSet + 1 };

@@ -7,7 +7,13 @@ import { ArrowRight, Sparkles } from "lucide-react";
 
 import { AppDialog } from "@/components/app-dialog";
 import { trackEvent } from "@/lib/analytics";
-import { getCurrentNameSetIndex, NAMES_OF_ALLAH_SET_COUNT } from "@/lib/names-of-allah";
+import {
+  getNamesPlan,
+  hasStartedNames,
+  NAMES_OF_ALLAH_SET_COUNT,
+  namesPrimaryAction,
+} from "@/lib/names-of-allah";
+import { useNamesPace } from "@/lib/names-pace";
 import { useProgress } from "@/lib/progress";
 import { markWhatsNewSeen, shouldShowWhatsNew, WHATS_NEW_ID } from "@/lib/whats-new";
 
@@ -30,6 +36,7 @@ export function WhatsNewDialog() {
   const ready = useClientReady();
   const pathname = usePathname();
   const progress = useProgress();
+  const pace = useNamesPace();
   const [closed, setClosed] = useState(false);
   const primaryRef = useRef<HTMLAnchorElement>(null);
 
@@ -50,19 +57,19 @@ export function WhatsNewDialog() {
     setClosed(true);
   };
 
-  const setIndex = getCurrentNameSetIndex(progress);
-  const cta =
-    setIndex === null
-      ? "Review the names"
-      : setIndex === 0
-        ? "Start set 1"
-        : `Continue · Set ${setIndex + 1} of ${NAMES_OF_ALLAH_SET_COUNT}`;
+  const action = namesPrimaryAction(getNamesPlan(progress, { pace }).primary);
+  const cta = !hasStartedNames(progress)
+    ? `Start Set 1 of ${NAMES_OF_ALLAH_SET_COUNT}`
+    : action.href
+      ? action.label
+      : "Open the names";
+  const ctaHref = action.href ?? "/vocabulary/names-of-allah";
 
   return (
     <AppDialog
       open
       title="New: the Names of Allah in sets"
-      description="The 99 names are now grouped into 11 short sets of 9."
+      description="The 99 names are now grouped into 11 short numbered sets."
       onClose={() => close("dismiss")}
     >
       <div className="flex items-start gap-3 rounded-[14px] border border-accent-gold/40 bg-accent-gold-soft px-4 py-3">
@@ -85,7 +92,7 @@ export function WhatsNewDialog() {
         </button>
         <Link
           ref={primaryRef}
-          href="/practice?deck=names-of-allah"
+          href={ctaHref}
           onClick={() => close("try")}
           className="btn bg-primary text-primary-foreground focus-ring"
         >

@@ -4,41 +4,25 @@ import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 import {
-  getCurrentNameSetIndex,
-  getDueNameIds,
-  getNameSetProgress,
+  getNamesPlan,
   hasStartedNames,
-  NAMES_OF_ALLAH_SET_COUNT,
-  NAMES_OF_ALLAH_SET_SIZE,
+  namesPlanSummary,
+  namesPrimaryAction,
   summarizeNamesOfAllahProgress,
 } from "@/lib/names-of-allah";
-import type { UserProgress } from "@/lib/types";
+import { useNamesPace } from "@/lib/names-pace";
 import { useProgress } from "@/lib/progress";
-
-/** One line saying where the learner is in the Names, and what's due. */
-export function namesStatusLine(progress: UserProgress): string {
-  if (!hasStartedNames(progress)) {
-    return `Start with set 1 · ${NAMES_OF_ALLAH_SET_SIZE} names`;
-  }
-  const dueCount = getDueNameIds(progress).length;
-  const dueText = `${dueCount} ${dueCount === 1 ? "name" : "names"} due`;
-  const current = getCurrentNameSetIndex(progress);
-  if (current === null) {
-    return `All 99 started · ${dueCount > 0 ? dueText : "nothing due today"}`;
-  }
-  const set = getNameSetProgress(progress)[current];
-  return `Set ${set.number} of ${NAMES_OF_ALLAH_SET_COUNT} · ${set.started} of ${set.total} started${
-    dueCount > 0 ? ` · ${dueText}` : ""
-  }`;
-}
 
 export function NamesOfAllahTeaser() {
   const progress = useProgress();
   const summary = summarizeNamesOfAllahProgress(progress);
   const started = hasStartedNames(progress);
-  // All 99 started and nothing due: there is no session to open today.
-  const nothingToPractise =
-    getCurrentNameSetIndex(progress) === null && getDueNameIds(progress).length === 0;
+  const pace = useNamesPace();
+  const plan = getNamesPlan(progress, { pace });
+  // Done for today: there is no session to open, so browsing is the main action.
+  const primary = namesPrimaryAction(plan.primary);
+  const primaryHref = primary.href;
+  const nothingToPractise = primaryHref === null;
 
   return (
     <section className="brand-panel overflow-hidden rounded-[18px] p-5 shadow-[var(--shadow-md),inset_0_1px_0_oklch(1_0_0/8%)] sm:p-7">
@@ -61,7 +45,7 @@ export function NamesOfAllahTeaser() {
             meanings, short explanations, and Qur&apos;ān references.
           </p>
           <p className="mt-3 text-sm font-semibold text-accent-gold">
-            {namesStatusLine(progress)}
+            {namesPlanSummary(plan, { started, pace })}
           </p>
         </div>
         <div className="shrink-0 rounded-[14px] bg-white/8 px-5 py-4 text-center text-white ring-1 ring-inset ring-white/12">
@@ -75,15 +59,15 @@ export function NamesOfAllahTeaser() {
         </div>
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
-        {nothingToPractise ? null : (
+        {primaryHref ? (
           <Link
-            href="/practice?deck=names-of-allah"
+            href={primaryHref}
             className="btn cta-glow bg-primary text-primary-foreground focus-ring"
           >
-            {started ? "Continue" : "Start set 1"}
+            {started ? primary.label : "Start Set 1"}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
-        )}
+        ) : null}
         <Link
           href="/vocabulary/names-of-allah"
           className={

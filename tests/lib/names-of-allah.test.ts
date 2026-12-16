@@ -4,7 +4,6 @@ import { NAMES_OF_ALLAH } from "../../src/data/names-of-allah";
 import {
   buildNamesOfAllahSessionDeck,
   getActiveSetIndex,
-  getCurrentNameSetIndex,
   getDueNameIds,
   getNamesPlan,
   getNameState,
@@ -202,28 +201,20 @@ describe("Names of Allah sets", () => {
     expect(setIndexForNameId("nope")).toBe(-1);
   });
 
-  test("fresh learner starts at set 0 with nothing due", () => {
+  test("fresh learner has nothing due", () => {
     const p = emptyProgress();
-    expect(getCurrentNameSetIndex(p)).toBe(0);
     expect(getDueNameIds(p, NOW)).toEqual([]);
     expect(hasStartedNames(p)).toBe(false);
   });
 
-  test("legacy progress resumes at the first set with an unstarted name", () => {
+  test("legacy progress counts started names per set", () => {
     const p = emptyProgress();
     for (let i = 0; i < 15; i += 1) startName(p, i, { mastery: i < 5 ? 3 : 1 });
     expect(hasStartedNames(p)).toBe(true);
-    expect(getCurrentNameSetIndex(p)).toBe(1);
     const sets = getNameSetProgress(p);
     expect(sets[0]).toMatchObject({ index: 0, number: 1, started: 9, total: 9 });
     expect(sets[1]).toMatchObject({ index: 1, number: 2, started: 6, total: 9 });
     expect(sets[2].started).toBe(0);
-  });
-
-  test("a gap in an earlier set sends the learner back to it", () => {
-    const p = emptyProgress();
-    for (let i = 0; i < 15; i += 1) if (i !== 3) startName(p, i);
-    expect(getCurrentNameSetIndex(p)).toBe(0);
   });
 
   test("due names are started names past nextDue, most overdue first", () => {
@@ -235,12 +226,6 @@ describe("Names of Allah sets", () => {
       NAMES_OF_ALLAH_WORD_IDS[1],
       NAMES_OF_ALLAH_WORD_IDS[0],
     ]);
-  });
-
-  test("all 99 started → current set is null", () => {
-    const p = emptyProgress();
-    for (let i = 0; i < 99; i += 1) startName(p, i);
-    expect(getCurrentNameSetIndex(p)).toBeNull();
   });
 
   test("known counts mastery >= 2", () => {
@@ -870,6 +855,31 @@ describe("Names of Allah learner plan", () => {
     expect(noPace.paceLeft).toBe(0);
     expect(noPace.primary).toEqual({ kind: "keep", setIndex: 0 });
     expect(noPace.secondary).toEqual({ kind: "move", setIndex: 1 });
+  });
+
+  test("set fully introduced today, not ready, nothing due -> done / move (no empty keep loop)", () => {
+    const progress = emptyProgress();
+    fillSet(progress, 0, { reps: 1, firstSeenDay: TODAY, lastCorrectDay: TODAY });
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.ready).toBe(false);
+    expect(plan.primary).toEqual({ kind: "done" });
+    expect(plan.secondary).toEqual({ kind: "move", setIndex: 1 });
+    expect(buildNamesOfAllahSessionDeck(progress, { mode: "keep", now: NOW })).toBeNull();
+  });
+
+  test("set fully introduced today, not ready, one name due -> keep / move", () => {
+    const progress = emptyProgress();
+    fillSet(progress, 0, { reps: 1, firstSeenDay: TODAY, lastCorrectDay: TODAY });
+    record(progress, idsOfSet(0)[0], {
+      reps: 1,
+      firstSeenDay: TODAY,
+      lastCorrectDay: TODAY,
+      dueOffsetDays: -1,
+    });
+    const plan = getNamesPlan(progress, { pace: 3, now: NOW });
+    expect(plan.primary).toEqual({ kind: "keep", setIndex: 0 });
+    expect(plan.secondary).toEqual({ kind: "move", setIndex: 1 });
+    expect(buildNamesOfAllahSessionDeck(progress, { mode: "keep", now: NOW })).not.toBeNull();
   });
 
   test("row 4: pace used with something reviewable -> review(count) / more", () => {
