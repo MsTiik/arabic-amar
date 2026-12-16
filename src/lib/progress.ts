@@ -390,7 +390,20 @@ export function mergeProgress(local: UserProgress, remote: UserProgress): UserPr
         : remote.daily;
   const words: UserProgress["words"] = { ...local.words };
   for (const [id, word] of Object.entries(remote.words)) {
-    words[id] = words[id] ? strongerWordProgress(words[id], word) : word;
+    if (!words[id]) {
+      words[id] = word;
+      continue;
+    }
+    const localDay = words[id].firstSeenDay;
+    const merged = { ...strongerWordProgress(words[id], word) };
+    const firstSeenDay =
+      localDay && word.firstSeenDay
+        ? localDay < word.firstSeenDay
+          ? localDay
+          : word.firstSeenDay
+        : (localDay ?? word.firstSeenDay);
+    if (firstSeenDay) merged.firstSeenDay = firstSeenDay;
+    words[id] = merged;
   }
   const topics: UserProgress["topics"] = { ...local.topics };
   for (const [slug, remoteTopic] of Object.entries(remote.topics)) {
@@ -504,20 +517,29 @@ function recordStreak(p: UserProgress): void {
 export const progressActions = {
   /** Mark that the user attempted a card. Pass `correct=true` for a correct
    *  answer, and `dueReview=true` when the card came from the due deck so it
-   *  counts toward the daily review cap. */
-  recordAttempt(wordId: string, correct: boolean, opts?: { dueReview?: boolean }): void {
+   *  counts toward the daily review cap. Pass `countInDaily=false` to update
+   *  the word without touching today's daily counters (e.g. the second word
+   *  of a paired answer that should count once). */
+  recordAttempt(
+    wordId: string,
+    correct: boolean,
+    opts?: { dueReview?: boolean; countInDaily?: boolean },
+  ): void {
     update((p) => {
       const today = todayIso();
       if (p.daily.today.date !== today) {
         p.daily.today = { date: today, cardsSeen: 0, correct: 0, dueSeen: 0 };
       }
-      p.daily.today.cardsSeen += 1;
-      if (correct) p.daily.today.correct += 1;
-      if (opts?.dueReview) {
-        p.daily.today.dueSeen = (p.daily.today.dueSeen ?? 0) + 1;
+      if (opts?.countInDaily !== false) {
+        p.daily.today.cardsSeen += 1;
+        if (correct) p.daily.today.correct += 1;
+        if (opts?.dueReview) {
+          p.daily.today.dueSeen = (p.daily.today.dueSeen ?? 0) + 1;
+        }
       }
 
       const word = p.words[wordId] ?? defaultWord();
+      word.firstSeenDay ??= today;
       word.attempts += 1;
       if (correct) {
         word.correct += 1;

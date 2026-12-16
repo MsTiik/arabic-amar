@@ -232,6 +232,9 @@ export interface WordProgress {
    *  repeated correct answers within the same day can't fast-forward a word
    *  through the learning steps or inflate its review interval. */
   lastCorrectDay?: string;
+  /** Learner-local date (YYYY-MM-DD) of the first attempt on this word.
+   *  Set once and never changed; sync keeps the earliest value. */
+  firstSeenDay?: string;
 }
 
 export interface UserProgress {
