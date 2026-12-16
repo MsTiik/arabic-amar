@@ -160,6 +160,12 @@ export interface NameSetProgress {
   started: number;
   /** Names at mastery 2 or above. */
   known: number;
+  /** Graduated names. */
+  learned: number;
+  /** Started, not yet graduated. */
+  learning: number;
+  /** Not started. */
+  unstarted: number;
   total: number;
 }
 
@@ -167,13 +173,25 @@ export function getNameSetProgress(progress: UserProgress): NameSetProgress[] {
   return NAME_SETS.map((names, index) => {
     let started = 0;
     let known = 0;
+    let learned = 0;
     for (const name of names) {
       const record = progress.words[nameOfAllahWordId(name)];
       if (!record) continue;
       started += 1;
       if (record.mastery >= 2) known += 1;
+      if (learningRepsOf(record) >= LEARNING_REPS_TO_GRADUATE) learned += 1;
     }
-    return { index, number: index + 1, names, started, known, total: names.length };
+    return {
+      index,
+      number: index + 1,
+      names,
+      started,
+      known,
+      learned,
+      learning: started - learned,
+      unstarted: names.length - started,
+      total: names.length,
+    };
   });
 }
 
@@ -466,6 +484,10 @@ function matchQuestion(units: NameUnit[]): ExerciseQuestion {
  *   once the active set is ready).
  * - keep: no new units. move: `pace` new units from the next set.
  * - more: `pace` new units from the first set with new names.
+ *
+ * Titled "Set N of 11" by the set it introduces from (keep: its set; set:
+ * that set); a continue/move/more session that introduces nothing is
+ * titled "Review" with setNumber 0.
  * - tricky: only tricky units (up to 12), nothing else.
  * - set: practise one set — all of it once fully introduced, else up to
  *   `pace` of its new units plus its started names.
@@ -546,9 +568,14 @@ export function buildNamesOfAllahSessionDeck(
       fresh = target === active ? [] : newUnitsOf(target).slice(0, pace);
     } else if (mode === "more") {
       const first = NAME_SETS.findIndex((_, index) => newUnitsOf(index).length > 0);
-      fresh = first < 0 ? [] : newUnitsOf(first).slice(0, pace);
+      if (first >= 0) {
+        target = first;
+        fresh = newUnitsOf(first).slice(0, pace);
+      }
     }
-    if (mode !== "more") {
+    // Keep practising is about its set; otherwise a session is titled by the
+    // set it introduces from, and one that introduces nothing is a review.
+    if (mode === "keep" || fresh.length > 0) {
       setNumber = target + 1;
       title = setTitle(target);
     }
@@ -602,27 +629,40 @@ export function summarizeNamesOfAllahProgress(progress: UserProgress): {
 }
 
 export type NamesNudge =
-  | { kind: "due"; dueCount: number }
-  | { kind: "continue"; setNumber: number; newCount: number };
+  | { kind: "continue"; setNumber: number; newCount: number }
+  | { kind: "keep"; setNumber: number }
+  | { kind: "review"; count: number };
 
 /**
- * The gentle "come back to the Names" card for the end of a main session.
+ * The gentle "come back to the Names" card for the end of a main session,
+ * following the learner plan's primary button (nothing when done for today).
  * Only for learners who have started at least one name: it must never push
  * the collection on anyone who hasn't chosen it.
  */
 export function getNamesNudge(
   progress: UserProgress,
-  now: Date = new Date(),
+  opts: { pace?: number; now?: Date } = {},
 ): NamesNudge | null {
   if (!hasStartedNames(progress)) return null;
-  const dueCount = getDueNameIds(progress, now).length;
-  if (dueCount > 0) return { kind: "due", dueCount };
-  const current = getCurrentNameSetIndex(progress);
-  if (current === null) return null;
-  const newCount = NAME_SETS[current].filter(
-    (name) => !isNameStarted(progress, name),
-  ).length;
-  return { kind: "continue", setNumber: current + 1, newCount };
+  const { primary } = getNamesPlan(progress, {
+    pace: opts.pace ?? NAMES_DEFAULT_PACE,
+    now: opts.now,
+  });
+  switch (primary.kind) {
+    case "continue":
+      return {
+        kind: "continue",
+        setNumber: primary.setIndex + 1,
+        newCount: NAME_SETS[primary.setIndex].filter((name) => !isNameStarted(progress, name))
+          .length,
+      };
+    case "keep":
+      return { kind: "keep", setNumber: primary.setIndex + 1 };
+    case "review":
+      return { kind: "review", count: primary.count };
+    case "done":
+      return null;
+  }
 }
 
 export const NAMES_NUDGE_STORAGE_KEY = "arabic-amar:names-nudge-shown:v1";
@@ -647,5 +687,114 @@ export function markNamesNudgeShown(
     storage.setItem(NAMES_NUDGE_STORAGE_KEY, today);
   } catch {
     // Storage blocked (private mode, quota): the nudge may show again today.
+  }
+}
+
+export const NAMES_PACE_STORAGE_KEY = "arabic-amar:names-pace:v1";
+/** New names per day the learner can pick; 3 is the default and recommended. */
+export const NAMES_PACE_CHOICES = [3, 5, 9] as const;
+
+/** The stored pace, or 3 when unset, invalid or storage is blocked. */
+export function readNamesPace(storage: Pick<Storage, "getItem">): number {
+  try {
+    const value = Number(storage.getItem(NAMES_PACE_STORAGE_KEY));
+    return (NAMES_PACE_CHOICES as readonly number[]).includes(value) ? value : NAMES_DEFAULT_PACE;
+  } catch {
+    return NAMES_DEFAULT_PACE;
+  }
+}
+
+export function writeNamesPace(storage: Pick<Storage, "setItem">, pace: number): void {
+  try {
+    storage.setItem(NAMES_PACE_STORAGE_KEY, String(pace));
+  } catch {
+    // Storage blocked: the choice lasts until the page is reloaded.
+  }
+}
+
+const NAMES_SESSION_MODES: readonly NamesSessionMode[] = [
+  "continue",
+  "keep",
+  "move",
+  "more",
+  "tricky",
+  "set",
+];
+
+/** `?mode=` for the Names practice deck; unknown or missing → undefined (the default session). */
+export function parseNamesSessionMode(raw: string | null): NamesSessionMode | undefined {
+  return NAMES_SESSION_MODES.find((mode) => mode === raw);
+}
+
+/** The practice route for a Names session; no mode is the default (continue) session. */
+export function namesSessionHref(mode?: NamesSessionMode): string {
+  return mode ? `/practice?deck=names-of-allah&mode=${mode}` : "/practice?deck=names-of-allah";
+}
+const namesCount = (count: number, noun = "name") => `${count} ${noun}${count === 1 ? "" : "s"}`;
+
+/**
+ * A Names button: the session it opens (`mode`, null for a plain state with
+ * nothing to open) and the matching practice link.
+ */
+export interface NamesAction {
+  label: string;
+  mode: NamesSessionMode | null;
+  href: string | null;
+}
+
+export function namesPrimaryAction(primary: NamesPrimary): NamesAction {
+  switch (primary.kind) {
+    case "continue":
+      return {
+        label: `Continue · Set ${primary.setIndex + 1} of ${NAMES_OF_ALLAH_SET_COUNT}`,
+        mode: "continue",
+        href: namesSessionHref(),
+      };
+    case "keep":
+      return {
+        label: `Keep practising Set ${primary.setIndex + 1}`,
+        mode: "keep",
+        href: namesSessionHref("keep"),
+      };
+    case "review":
+      // Continue with today's pace used is the review-only session.
+      return {
+        label: `Review ${namesCount(primary.count)}`,
+        mode: "continue",
+        href: namesSessionHref("continue"),
+      };
+    case "done":
+      return { label: "Done for today", mode: null, href: null };
+  }
+}
+
+export function namesSecondaryAction(secondary: NamesPlan["secondary"]): NamesAction | null {
+  if (!secondary) return null;
+  return secondary.kind === "move"
+    ? {
+        label: `Move on to Set ${secondary.setIndex + 1}`,
+        mode: "move",
+        href: namesSessionHref("move"),
+      }
+    : { label: "Learn more names anyway", mode: "more", href: namesSessionHref("more") };
+}
+
+/** One line for the practice page's Names card. */
+export function namesPlanSummary(
+  plan: NamesPlan,
+  opts: { started: boolean; pace: number },
+): string {
+  const { primary } = plan;
+  if (!opts.started) return `Start with Set 1 · ${opts.pace} new names a day`;
+  const learning =
+    plan.learningCount > 0 ? ` · ${namesCount(plan.learningCount)} still learning` : "";
+  switch (primary.kind) {
+    case "continue":
+    case "keep":
+      return `${namesPrimaryAction(primary).label}${learning}`;
+    case "review":
+      return `${namesCount(primary.count)} to review`;
+    case "done":
+      return "Done for today · nothing to review";
   }
 }

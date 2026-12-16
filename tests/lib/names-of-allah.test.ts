@@ -13,6 +13,14 @@ import {
   NAMES_OF_ALLAH_SET_COUNT,
   unitsIntroducedToday,
   getNamesNudge,
+  namesPrimaryAction,
+  namesSecondaryAction,
+  namesPlanSummary,
+  NAMES_PACE_CHOICES,
+  NAMES_PACE_STORAGE_KEY,
+  parseNamesSessionMode,
+  readNamesPace,
+  writeNamesPace,
   markNamesNudgeShown,
   getNameSetProgress,
   getNamesOfAllahSets,
@@ -403,7 +411,8 @@ describe("Names of Allah session deck", () => {
     const deck = buildNamesOfAllahSessionDeck(p, { now: NOW });
     if (!deck) throw new Error("expected a deck");
     expect(intros(deck)).toHaveLength(0);
-    expect(deck.title).toBe("Names of Allah · Set 1 of 11");
+    expect(deck.title).toBe("Names of Allah · Review");
+    expect(deck.setNumber).toBe(0);
 
     set0.slice(0, 3).forEach((id) => rec(p, id, { firstSeenDay: TODAY, lastCorrectDay: TODAY }));
     expect(buildNamesOfAllahSessionDeck(p, { now: NOW })).toBeNull();
@@ -617,14 +626,15 @@ describe("Names of Allah session deck", () => {
     expect(intros(deck).map((q) => q.wordId)).toEqual(idsOfSet(1).slice(0, 3));
   });
 
-  test("more introduces from the first set with new names, titled Review", () => {
+  test("more introduces from the first set with new names, titled by that set", () => {
     const p = emptyProgress();
     idsOfSet(0).slice(0, 3).forEach((id) =>
       rec(p, id, { firstSeenDay: TODAY, lastCorrectDay: TODAY }),
     );
     const deck = buildNamesOfAllahSessionDeck(p, { mode: "more", now: NOW });
     if (!deck) throw new Error("expected a deck");
-    expect(deck.title).toBe("Names of Allah · Review");
+    expect(deck.title).toBe("Names of Allah · Set 1 of 11");
+    expect(deck.setNumber).toBe(1);
     expect(intros(deck).map((q) => q.wordId)).toEqual(idsOfSet(0).slice(3, 6));
   });
 
@@ -680,27 +690,7 @@ describe("Names of Allah session deck", () => {
 
 describe("Names of Allah end-screen nudge", () => {
   test("no nudge before any name is started", () => {
-    expect(getNamesNudge(emptyProgress(), NOW)).toBeNull();
-  });
-
-  test("due nudge counts due names", () => {
-    const p = emptyProgress();
-    startName(p, 0, { dueOffsetDays: -1 });
-    startName(p, 1, { dueOffsetDays: -2 });
-    startName(p, 2, { dueOffsetDays: 2 });
-    expect(getNamesNudge(p, NOW)).toEqual({ kind: "due", dueCount: 2 });
-  });
-
-  test("continue nudge when nothing due", () => {
-    const p = emptyProgress();
-    for (let i = 0; i < 12; i += 1) startName(p, i, { dueOffsetDays: 2 });
-    expect(getNamesNudge(p, NOW)).toEqual({ kind: "continue", setNumber: 2, newCount: 6 });
-  });
-
-  test("null when all started and nothing due", () => {
-    const p = emptyProgress();
-    for (let i = 0; i < 99; i += 1) startName(p, i, { dueOffsetDays: 2 });
-    expect(getNamesNudge(p, NOW)).toBeNull();
+    expect(getNamesNudge(emptyProgress(), { now: NOW })).toBeNull();
   });
 
   test("shown at most once per day", () => {
@@ -968,5 +958,167 @@ describe("Names of Allah learner plan", () => {
     expect(plan.dueCount).toBe(4);
     expect(plan.paceLeft).toBe(2);
     expect(plan.primary).toEqual({ kind: "continue", setIndex: 2 });
+  });
+
+  test("nudge: none before any name is started", () => {
+    expect(getNamesNudge(emptyProgress(), { pace: 3, now: NOW })).toBeNull();
+  });
+
+  test("nudge: continue with the names left to meet in the set", () => {
+    const progress = emptyProgress();
+    idsOfSet(0).slice(0, 2).forEach((id) => record(progress, id, { reps: 1, lastCorrectDay: YESTERDAY }));
+    expect(getNamesNudge(progress, { pace: 3, now: NOW })).toEqual({
+      kind: "continue",
+      setNumber: 1,
+      newCount: 7,
+    });
+  });
+
+  test("nudge: keep practising a fully introduced set that is not ready", () => {
+    const progress = emptyProgress();
+    fillSet(progress, 0, { reps: 1 });
+    expect(getNamesNudge(progress, { pace: 3, now: NOW })).toEqual({ kind: "keep", setNumber: 1 });
+  });
+
+  test("nudge: review once today's pace is used, continue with a larger pace", () => {
+    const progress = emptyProgress();
+    idsOfSet(0).slice(0, 3).forEach((id) =>
+      record(progress, id, { firstSeenDay: TODAY, dueOffsetDays: -1 }),
+    );
+    expect(getNamesNudge(progress, { pace: 3, now: NOW })).toEqual({ kind: "review", count: 3 });
+    expect(getNamesNudge(progress, { pace: 5, now: NOW })).toMatchObject({ kind: "continue" });
+  });
+
+  test("nudge: none when done for today", () => {
+    const progress = emptyProgress();
+    idsOfSet(0).slice(0, 3).forEach((id) =>
+      record(progress, id, { firstSeenDay: TODAY, lastCorrectDay: TODAY }),
+    );
+    expect(getNamesPlan(progress, { pace: 3, now: NOW }).primary).toEqual({ kind: "done" });
+    expect(getNamesNudge(progress, { pace: 3, now: NOW })).toBeNull();
+  });
+
+  test("set progress counts learned, learning and new names", () => {
+    const progress = emptyProgress();
+    const set0 = idsOfSet(0);
+    record(progress, set0[0], { reps: 3 });
+    record(progress, set0[1], { reps: 2 });
+    record(progress, set0[2], { reps: 1 });
+    expect(getNameSetProgress(progress)[0]).toMatchObject({ learned: 1, learning: 2, unstarted: 6 });
+  });
+});
+
+describe("Names of Allah pace setting", () => {
+  function memoryStorage(initial?: string) {
+    const store = new Map<string, string>();
+    if (initial !== undefined) store.set(NAMES_PACE_STORAGE_KEY, initial);
+    return {
+      store,
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+    };
+  }
+  const blocked = {
+    getItem: () => {
+      throw new Error("blocked");
+    },
+    setItem: () => {
+      throw new Error("blocked");
+    },
+  };
+
+  test("choices are 3, 5 and 9 under a versioned key", () => {
+    expect(NAMES_PACE_CHOICES).toEqual([3, 5, 9]);
+    expect(NAMES_PACE_STORAGE_KEY).toBe("arabic-amar:names-pace:v1");
+  });
+
+  test("reads a stored choice, else 3", () => {
+    expect(readNamesPace(memoryStorage("5"))).toBe(5);
+    expect(readNamesPace(memoryStorage("9"))).toBe(9);
+    expect(readNamesPace(memoryStorage())).toBe(3);
+    expect(readNamesPace(memoryStorage("7"))).toBe(3);
+    expect(readNamesPace(memoryStorage("five"))).toBe(3);
+    expect(readNamesPace(blocked)).toBe(3);
+  });
+
+  test("writes a choice; blocked storage never throws", () => {
+    const storage = memoryStorage();
+    writeNamesPace(storage, 9);
+    expect(storage.store.get(NAMES_PACE_STORAGE_KEY)).toBe("9");
+    expect(readNamesPace(storage)).toBe(9);
+    expect(() => writeNamesPace(blocked, 5)).not.toThrow();
+  });
+});
+
+describe("Names of Allah routes and labels", () => {
+  test("mode param uses an allow-list", () => {
+    for (const mode of ["continue", "keep", "move", "more", "tricky", "set"] as const) {
+      expect(parseNamesSessionMode(mode)).toBe(mode);
+    }
+    expect(parseNamesSessionMode(null)).toBeUndefined();
+    expect(parseNamesSessionMode("")).toBeUndefined();
+    expect(parseNamesSessionMode("KEEP")).toBeUndefined();
+    expect(parseNamesSessionMode("constructor")).toBeUndefined();
+  });
+
+  test("primary actions: labels and links", () => {
+    expect(namesPrimaryAction({ kind: "continue", setIndex: 2 })).toEqual({
+      label: "Continue · Set 3 of 11",
+      mode: "continue",
+      href: "/practice?deck=names-of-allah",
+    });
+    expect(namesPrimaryAction({ kind: "keep", setIndex: 1 })).toEqual({
+      label: "Keep practising Set 2",
+      mode: "keep",
+      href: "/practice?deck=names-of-allah&mode=keep",
+    });
+    expect(namesPrimaryAction({ kind: "review", count: 4 })).toEqual({
+      label: "Review 4 names",
+      mode: "continue",
+      href: "/practice?deck=names-of-allah&mode=continue",
+    });
+    expect(namesPrimaryAction({ kind: "review", count: 1 }).label).toBe("Review 1 name");
+    expect(namesPrimaryAction({ kind: "done" })).toEqual({ label: "Done for today", mode: null, href: null });
+  });
+
+  test("secondary actions: move on, learn more anyway", () => {
+    expect(namesSecondaryAction({ kind: "move", setIndex: 2 })).toEqual({
+      label: "Move on to Set 3",
+      mode: "move",
+      href: "/practice?deck=names-of-allah&mode=move",
+    });
+    expect(namesSecondaryAction({ kind: "more" })).toEqual({
+      label: "Learn more names anyway",
+      mode: "more",
+      href: "/practice?deck=names-of-allah&mode=more",
+    });
+    expect(namesSecondaryAction(null)).toBeNull();
+  });
+
+  test("practice card summary follows the plan", () => {
+    const base = {
+      activeSet: 1,
+      ready: false,
+      paceLeft: 3,
+      secondary: null,
+      learningCount: 0,
+      trickyCount: 0,
+      dueCount: 0,
+    };
+    expect(namesPlanSummary({ ...base, primary: { kind: "continue", setIndex: 0 } }, { started: false, pace: 3 })).toBe(
+      "Start with Set 1 · 3 new names a day",
+    );
+    expect(
+      namesPlanSummary({ ...base, learningCount: 3, primary: { kind: "continue", setIndex: 2 } }, { started: true, pace: 3 }),
+    ).toBe("Continue · Set 3 of 11 · 3 names still learning");
+    expect(
+      namesPlanSummary({ ...base, learningCount: 1, primary: { kind: "keep", setIndex: 1 } }, { started: true, pace: 3 }),
+    ).toBe("Keep practising Set 2 · 1 name still learning");
+    expect(namesPlanSummary({ ...base, primary: { kind: "review", count: 5 } }, { started: true, pace: 3 })).toBe(
+      "5 names to review",
+    );
+    expect(namesPlanSummary({ ...base, primary: { kind: "done" } }, { started: true, pace: 3 })).toBe(
+      "Done for today · nothing to review",
+    );
   });
 });

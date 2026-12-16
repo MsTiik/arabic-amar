@@ -353,7 +353,11 @@ export interface ExerciseDeck {
   title: string;
   topicSlug?: string;
   lessonId?: string;
-  /** Names of Allah sessions: set number 1–11, or 0 for a review-only session. */
+  /**
+   * Names of Allah sessions: the set number 1–11 the session introduces from
+   * (or practises, for keep/whole-set sessions); 0 when it introduces no new
+   * names (review-only and tricky sessions).
+   */
   setNumber?: number;
   /** Ask a missed question once more, a few questions later in the session. */
   requeueMisses?: boolean;

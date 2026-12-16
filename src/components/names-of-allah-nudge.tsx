@@ -7,10 +7,12 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import {
   getNamesNudge,
   markNamesNudgeShown,
+  namesSessionHref,
   NAMES_OF_ALLAH_SET_COUNT,
   shouldShowNamesNudge,
   type NamesNudge,
 } from "@/lib/names-of-allah";
+import { useNamesPace } from "@/lib/names-pace";
 import { localDateIso, useProgress } from "@/lib/progress";
 
 /**
@@ -19,11 +21,12 @@ import { localDateIso, useProgress } from "@/lib/progress";
  */
 export function NamesOfAllahNudge() {
   const progress = useProgress();
+  const pace = useNamesPace();
   // Decide once, when the end screen appears: marking it shown below must
   // not make it vanish while the learner is looking at it.
   const [nudge] = useState<NamesNudge | null>(() => {
     if (typeof window === "undefined") return null;
-    const result = getNamesNudge(progress);
+    const result = getNamesNudge(progress, { pace });
     if (!result) return null;
     return shouldShowNamesNudge(window.localStorage, localDateIso()) ? result : null;
   });
@@ -35,13 +38,18 @@ export function NamesOfAllahNudge() {
   if (!nudge) return null;
 
   const heading =
-    nudge.kind === "due"
-      ? `${nudge.dueCount} ${nudge.dueCount === 1 ? "Name" : "Names"} of Allah due · about 2 min`
-      : `Continue Names of Allah · Set ${nudge.setNumber} of ${NAMES_OF_ALLAH_SET_COUNT}`;
+    nudge.kind === "review"
+      ? `${nudge.count} ${nudge.count === 1 ? "name" : "names"} to review · about 2 min`
+      : nudge.kind === "keep"
+        ? `Keep practising Set ${nudge.setNumber}`
+        : `Continue · Set ${nudge.setNumber} of ${NAMES_OF_ALLAH_SET_COUNT}`;
   const detail =
-    nudge.kind === "due"
+    nudge.kind === "review"
       ? "A short review of names you have already met."
-      : `${nudge.newCount} ${nudge.newCount === 1 ? "name" : "names"} left to meet in this set.`;
+      : nudge.kind === "keep"
+        ? "A few more days with these names before the next set."
+        : `${nudge.newCount} ${nudge.newCount === 1 ? "name" : "names"} left to meet in this set.`;
+  const href = namesSessionHref(nudge.kind === "keep" ? "keep" : undefined);
 
   return (
     <div className="mt-6 flex flex-col items-center gap-3 rounded-[14px] border border-accent-gold/40 bg-accent-gold-soft px-4 py-4 text-left sm:flex-row sm:justify-between">
@@ -55,7 +63,7 @@ export function NamesOfAllahNudge() {
         </div>
       </div>
       <Link
-        href="/practice?deck=names-of-allah"
+        href={href}
         className="btn-chunky shrink-0 rounded-[14px] border border-hairline bg-background-soft px-4 py-2 text-sm font-semibold hover:bg-muted focus-ring"
       >
         Continue
