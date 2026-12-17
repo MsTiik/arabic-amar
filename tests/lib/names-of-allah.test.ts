@@ -109,7 +109,7 @@ describe("Names of Allah data", () => {
 });
 
 describe("Names of Allah progress summary", () => {
-  test("counts familiar and mastered names as known", () => {
+  test("uses the set rows' states: legacy familiar/mastered names count as learned", () => {
     const progress = emptyProgress();
     progress.words[NAMES_OF_ALLAH_WORD_IDS[0]] = {
       attempts: 3,
@@ -136,13 +136,24 @@ describe("Names of Allah progress summary", () => {
       nextDue: "2026-01-02T00:00:00.000Z",
     };
 
+    // A name answered right once but missed 3 times is learning and tricky.
+    progress.words[NAMES_OF_ALLAH_WORD_IDS[3]] = {
+      attempts: 4,
+      correct: 1,
+      streak: 0,
+      mastery: 0,
+      lastSeen: "2026-01-01T00:00:00.000Z",
+      nextDue: "2026-01-02T00:00:00.000Z",
+      intervalDays: 1,
+      learningReps: 1,
+    };
+
     expect(summarizeNamesOfAllahProgress(progress)).toEqual({
       total: 99,
-      known: 2,
-      mastered: 1,
-      familiar: 1,
-      learning: 1,
-      new: 96,
+      learned: 2,
+      learning: 2,
+      tricky: 1,
+      new: 95,
     });
   });
 });
@@ -526,6 +537,9 @@ describe("Names of Allah session deck", () => {
 
   test("pair recall question has wordIds of both names and no wordId", () => {
     const p = emptyProgress();
+    // Earlier sets learned and the pair's set fully introduced: the pair's set is active.
+    for (let s = 0; s < PAIR_SET; s += 1) settle(p, idsOfSet(s));
+    settle(p, idsOfSet(PAIR_SET));
     for (const id of PAIR_UNIT.wordIds) rec(p, id, { reps: 1, lastCorrectDay: YESTERDAY });
     const deck = buildNamesOfAllahSessionDeck(p, { mode: "keep", now: NOW });
     if (!deck) throw new Error("expected a deck");
@@ -790,12 +804,32 @@ describe("Names of Allah learner plan", () => {
     expect(isTrickyName(progress, d)).toBe(false);
   });
 
-  test("getActiveSetIndex: highest set with a started name, else 0", () => {
+  test("getActiveSetIndex: first set with new names; the set before it while that one is untouched", () => {
     const progress = emptyProgress();
     expect(getActiveSetIndex(progress)).toBe(0);
+    record(progress, idsOfSet(0)[0]);
+    expect(getActiveSetIndex(progress)).toBe(0);
+    // Set 1 fully introduced, Set 2 untouched: still Set 1 (keep or move on).
     fillSet(progress, 0);
+    expect(getActiveSetIndex(progress)).toBe(0);
+    // Moved on: Set 2 has a started name.
+    record(progress, idsOfSet(1)[0]);
+    expect(getActiveSetIndex(progress)).toBe(1);
+    // Every name introduced: the last set.
+    for (let set = 1; set < NAMES_OF_ALLAH_SET_COUNT; set += 1) fillSet(progress, set);
+    expect(getActiveSetIndex(progress)).toBe(NAMES_OF_ALLAH_SET_COUNT - 1);
+  });
+
+  test("getActiveSetIndex: practising a later set out of order does not move the active set", () => {
+    const progress = emptyProgress();
+    record(progress, idsOfSet(0)[0]);
+    idsOfSet(10).slice(0, 3).forEach((id) => record(progress, id));
+    expect(getActiveSetIndex(progress)).toBe(0);
+    fillSet(progress, 0);
+    fillSet(progress, 1);
     record(progress, idsOfSet(3)[0]);
-    expect(getActiveSetIndex(progress)).toBe(3);
+    // Set 3 untouched, Set 2 fully introduced: the decision point is Set 2.
+    expect(getActiveSetIndex(progress)).toBe(1);
   });
 
   test("isSetReady: all introduced and at least 7 names solid or learned", () => {
@@ -1182,6 +1216,10 @@ describe("Names of Allah routes and labels", () => {
     ).toBe("Keep practising Set 2 · 1 name still learning");
     expect(namesPlanSummary({ ...base, primary: { kind: "review", count: 5, sessionCount: 5 } }, { started: true, pace: 3 })).toBe(
       "5 names to review",
+    );
+    // Matches the "Review N names" button: what one session asks, not the whole backlog.
+    expect(namesPlanSummary({ ...base, primary: { kind: "review", count: 20, sessionCount: 8 } }, { started: true, pace: 3 })).toBe(
+      "8 names to review",
     );
     expect(namesPlanSummary({ ...base, primary: { kind: "done" } }, { started: true, pace: 3 })).toBe(
       "Done for today · nothing to review",

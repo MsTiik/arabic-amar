@@ -83,7 +83,7 @@ export function NamesOfAllahSessionEnd({
           <button
             type="button"
             onClick={() => onStart(second.mode!)}
-            className="btn-chunky rounded-[14px] border border-hairline bg-background-soft/60 px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground focus-ring"
+            className="rounded-[14px] border border-foreground/25 bg-transparent px-4 py-2 text-sm font-semibold text-foreground hover:bg-background-soft focus-ring"
           >
             {second.label}
           </button>

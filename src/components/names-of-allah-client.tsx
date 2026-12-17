@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, BookOpen, ChevronDown, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Sparkles } from "lucide-react";
 
 import { ArabicText } from "@/components/arabic-text";
 import { MasteryDots } from "@/components/mastery-dots";
@@ -153,9 +153,9 @@ export function NamesOfAllahClient() {
             </p>
           </div>
           <div className="grid min-w-64 grid-cols-2 gap-2">
-            <ProgressStat label="Known" value={`${summary.known}/${summary.total}`} variant="midnight" />
+            <ProgressStat label="Learned" value={`${summary.learned}/${summary.total}`} variant="midnight" />
             <ProgressStat label="Learning" value={String(summary.learning)} variant="midnight" />
-            <ProgressStat label="Mastered" value={String(summary.mastered)} variant="midnight" />
+            <ProgressStat label="Tricky" value={String(summary.tricky)} variant="midnight" />
             <ProgressStat label="New" value={String(summary.new)} variant="midnight" />
           </div>
         </div>
@@ -169,7 +169,14 @@ export function NamesOfAllahClient() {
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           ) : (
-            <p className="chip !bg-white/10 !text-white">{primaryAction.label}</p>
+            <p className="flex items-center gap-2 py-2 pr-2 text-sm font-semibold text-white/90">
+              <CheckCircle2 className="h-4 w-4 text-accent-gold" aria-hidden />
+              {summary.new > 0
+                ? "Done for today · come back tomorrow"
+                : summary.learned === summary.total
+                  ? `All ${summary.total} names learned · reviews come back when due`
+                  : "Every name introduced · reviews come back when due"}
+            </p>
           )}
           {secondaryAction?.href ? (
             <Link href={secondaryAction.href} className={HEADER_SECONDARY_BUTTON}>
@@ -433,7 +440,7 @@ function PacePicker({ pace }: { pace: number }) {
       aria-label="New names per day"
       className="mt-4 flex flex-wrap items-center gap-2 text-sm text-white/75"
     >
-      <span>New names per day:</span>
+      <span className="w-full sm:w-auto">New names per day:</span>
       {NAMES_PACE_CHOICES.map((choice) => (
         <button
           key={choice}

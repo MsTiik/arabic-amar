@@ -233,12 +233,23 @@ export function isTrickyName(progress: UserProgress, wordId: string): boolean {
   return record.attempts - record.correct >= 3;
 }
 
-/** Highest set with any started name, else 0. */
+/**
+ * The set the learner is working through, in list order: the first set that
+ * still has a new name. While nothing in that set is started yet, the set
+ * before it (fully introduced) stays active, so the learner gets the keep
+ * practising / move on choice. Names started out of order in a later set
+ * (its "Practise this set" link) do not move it. Everything introduced: the
+ * last set.
+ */
 export function getActiveSetIndex(progress: UserProgress): number {
-  for (let index = NAME_SETS.length - 1; index > 0; index -= 1) {
-    if (NAME_SETS[index].some((name) => isNameStarted(progress, name))) return index;
+  const first = NAME_SETS.findIndex((names) =>
+    names.some((name) => !isNameStarted(progress, name)),
+  );
+  if (first === -1) return NAME_SETS.length - 1;
+  if (first > 0 && !NAME_SETS[first].some((name) => isNameStarted(progress, name))) {
+    return first - 1;
   }
-  return 0;
+  return first;
 }
 
 /** Solid-or-learned names a set needs before moving on is suggested. */
@@ -625,32 +636,30 @@ export function buildNamesOfAllahSessionDeck(
   };
 }
 
+/**
+ * Totals for the Names page and the practice card, using the same states as
+ * the set rows: learned (correct on 3 separate days), learning (started, not
+ * yet learned), tricky (a subset of learning: missed 3+ times), new.
+ */
 export function summarizeNamesOfAllahProgress(progress: UserProgress): {
   total: number;
-  known: number;
-  mastered: number;
-  familiar: number;
+  learned: number;
   learning: number;
+  tricky: number;
   new: number;
 } {
-  let mastered = 0;
-  let familiar = 0;
+  let learned = 0;
   let learning = 0;
+  let tricky = 0;
   for (const id of NAMES_OF_ALLAH_WORD_IDS) {
-    const mastery = progress.words[id]?.mastery ?? 0;
-    if (mastery >= 3) mastered += 1;
-    else if (mastery >= 2) familiar += 1;
-    else if (mastery >= 1) learning += 1;
+    const state = getNameState(progress, id);
+    if (state === "new") continue;
+    if (state === "learned") learned += 1;
+    else learning += 1;
+    if (isTrickyName(progress, id)) tricky += 1;
   }
   const total = NAMES_OF_ALLAH_WORD_IDS.length;
-  return {
-    total,
-    known: mastered + familiar,
-    mastered,
-    familiar,
-    learning,
-    new: total - mastered - familiar - learning,
-  };
+  return { total, learned, learning, tricky, new: total - learned - learning };
 }
 
 export type NamesNudge =
@@ -684,7 +693,7 @@ export function getNamesNudge(
     case "keep":
       return { kind: "keep", setNumber: primary.setIndex + 1 };
     case "review":
-      return { kind: "review", count: primary.count };
+      return { kind: "review", count: primary.sessionCount };
     case "done":
       return null;
   }
@@ -829,7 +838,7 @@ export function namesPlanSummary(
     case "keep":
       return `${namesPrimaryAction(primary).label}${learning}`;
     case "review":
-      return `${namesCount(primary.count)} to review`;
+      return `${namesCount(primary.sessionCount)} to review`;
     case "done":
       return "Done for today · nothing to review";
   }

@@ -70,9 +70,13 @@ al-Muntaqim / al-ʿAfuww · aḍ-Ḍārr / an-Nāfiʿ
 
 ## Active set and the primary button (one rule everywhere)
 
-- **Active set A** = the highest-numbered set with any started name (Set 1 if
-  none). Earlier, unready sets are not abandoned: their names keep coming back
-  through due reviews.
+- **Active set A** = the first set (in list order) that still has a new name;
+  while nothing in that set is started yet, the set before it (fully
+  introduced) stays A, so the keep / move-on choice appears. Names started out
+  of order through a later set's "Practise this set" link do not move A; they
+  come back through due reviews. Everything introduced: Set 11. (Changed after
+  review: "highest set with any started name" let one curious tap on Set 11
+  strand Sets 1–10.)
 - **Set ready** = every name in A introduced and ≥ 7 of A's names (pairs count
   per name) answered correctly on a day after the day they were introduced
   (`learningReps >= 2`, or graduated).

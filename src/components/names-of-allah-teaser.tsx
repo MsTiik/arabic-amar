@@ -50,11 +50,11 @@ export function NamesOfAllahTeaser() {
         </div>
         <div className="shrink-0 rounded-[14px] bg-white/8 px-5 py-4 text-center text-white ring-1 ring-inset ring-white/12">
           <p className="text-3xl font-semibold tabular-nums">
-            {summary.known}
+            {summary.learned}
             <span className="text-white/50">/{summary.total}</span>
           </p>
           <p className="text-xs uppercase tracking-wider text-white/60">
-            known
+            learned
           </p>
         </div>
       </div>

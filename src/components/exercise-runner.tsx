@@ -201,7 +201,10 @@ function ExerciseRunnerInner({
   const originalsBefore = questions
     .slice(0, index)
     .filter((q) => !isRequeuedCopy(q)).length;
-  const position = Math.min(originalsBefore + 1, total);
+  // A copy shows the number of the last original asked, not the next one's.
+  const position = question && isRequeuedCopy(question)
+    ? Math.max(1, Math.min(originalsBefore, total))
+    : Math.min(originalsBefore + 1, total);
   // Intro cards are shown but not scored, so accuracy is out of graded cards.
   const gradedTotal = gradedQuestionCount({ ...deck, questions: originals });
   const ratio = total === 0 ? 0 : originalsBefore / total;
@@ -264,19 +267,20 @@ function ExerciseRunnerInner({
       nextQuestions = requeueMissed(questions, index);
       if (nextQuestions !== questions) setQuestions(nextQuestions);
     }
-    if (correct) {
+    // A correct re-ask keeps the current run going but does not extend it.
+    if (!correct) {
+      setCombo(0);
+    } else if (scored) {
       const next = combo + 1;
       setCombo(next);
       setBestCombo((b) => Math.max(b, next));
       if (next === 3 || (next > 3 && next % 5 === 0)) comboFeedback();
-    } else {
-      setCombo(0);
     }
     if (index + 1 >= nextQuestions.length) {
       finish(
         results.correct + (scored && correct ? 1 : 0),
         results.wrong + (scored && !correct ? 1 : 0),
-        Math.max(bestCombo, correct ? combo + 1 : 0),
+        Math.max(bestCombo, correct && scored ? combo + 1 : 0),
       );
     } else {
       setIndex(index + 1);
