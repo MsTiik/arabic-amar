@@ -666,6 +666,24 @@ describe("Names of Allah session deck", () => {
     expect(new Set(recall(deck).map((q) => q.wordId))).toEqual(new Set(idsOfSet(1).slice(0, 5)));
   });
 
+  test("set mode on the current set does not go past today's pace", () => {
+    const p = emptyProgress();
+    const set0 = idsOfSet(0);
+    set0.slice(0, 3).forEach((id) => rec(p, id, { firstSeenDay: TODAY, lastCorrectDay: TODAY }));
+    const deck = buildNamesOfAllahSessionDeck(p, { mode: "set", setIndex: 0, now: NOW });
+    if (!deck) throw new Error("expected a deck");
+    expect(intros(deck)).toHaveLength(0);
+    expect(new Set(recall(deck).map((q) => q.wordId))).toEqual(new Set(set0.slice(0, 3)));
+  });
+
+  test("set mode on an untouched set opens with a pace's worth even when today's pace is used", () => {
+    const p = emptyProgress();
+    idsOfSet(0).slice(0, 3).forEach((id) => rec(p, id, { firstSeenDay: TODAY, lastCorrectDay: TODAY }));
+    const deck = buildNamesOfAllahSessionDeck(p, { mode: "set", setIndex: 10, now: NOW });
+    if (!deck) throw new Error("expected a deck");
+    expect(intros(deck)).toHaveLength(3);
+  });
+
   test("match round omitted under 3 units and capped at 6 tiles", () => {
     const p = emptyProgress();
     idsOfSet(0).forEach((id) => rec(p, id, { reps: 1, lastCorrectDay: TODAY }));

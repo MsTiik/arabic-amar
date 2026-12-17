@@ -121,9 +121,13 @@ Built in this order, capped at about 20–25 questions:
 `WordProgress`, set the first time a word gets any record, merged in sync as
 the earliest value; records without it count as not-today.
 
-Whole-set practice (`/practice?deck=names-of-allah&set=N`) on a set with
-names not yet introduced introduces at most one pace-sized batch; on a fully
-introduced set it practises all of it, as today.
+Whole-set practice (`/practice?deck=names-of-allah&set=N`) practises the
+set's started names and introduces new ones only from today's pace left; on a
+fully introduced set it practises all of it, as today. A set with nothing
+started yet opens with one pace-sized batch, so the link is never empty.
+(Changed after review: one batch per press let "Practise this set" on the
+current set quietly skip the daily pace; "Learn more names anyway" is the
+explicit way past it.)
 
 Pair answers update both names' progress but count once toward the daily goal
 and streak totals.

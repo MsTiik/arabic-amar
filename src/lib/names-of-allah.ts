@@ -534,8 +534,8 @@ function matchQuestion(units: NameUnit[]): ExerciseQuestion {
  * that set); a continue/move/more session that introduces nothing is
  * titled "Review" with setNumber 0.
  * - tricky: only tricky units (up to 12) as recall questions; no match round.
- * - set: practise one set — all of it once fully introduced, else up to
- *   `pace` of its new units plus its started names.
+ * - set: practise one set — its started names plus new units up to today's
+ *   pace left (a set with nothing started yet: up to `pace` new units).
  *
  * `setIndex` without `mode` means "set"; neither means "continue".
  * Returns null when there is nothing to ask.
@@ -582,7 +582,10 @@ export function buildNamesOfAllahSessionDeck(
       .filter((unit) => !inSet.has(unit.id) && !isUnitNew(progress, unit))
       .slice(0, SESSION_MAX_DUE);
     learning = setUnits.filter((unit) => !isUnitNew(progress, unit));
-    fresh = newUnitsOf(setIndex).slice(0, pace);
+    // With started names to practise, new ones only come from today's pace
+    // left (going past it is "Learn more names anyway"). A set with nothing
+    // to practise yet opens with a pace's worth, so the link is never empty.
+    fresh = newUnitsOf(setIndex).slice(0, learning.length > 0 ? plan.paceLeft : pace);
     setNumber = setIndex + 1;
     title = setTitle(setIndex);
   } else {
