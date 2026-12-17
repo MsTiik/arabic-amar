@@ -40,6 +40,8 @@ import {
   checkMatchPairsAnswer,
   checkOrderingAnswer,
   gradedQuestionCount,
+  isRequeuedCopy,
+  requeueMissed,
   speakerLabelFor,
 } from "@/lib/exercises";
 import {
@@ -53,7 +55,11 @@ import type { ExerciseDeck, ExerciseQuestion, MatchPair } from "@/lib/types";
 interface Props {
   deck: ExerciseDeck;
   onExit: () => void;
-  onAttempt: (wordId: string | undefined, correct: boolean) => void;
+  onAttempt: (
+    wordId: string | undefined,
+    correct: boolean,
+    question: ExerciseQuestion,
+  ) => void;
   /** Every word that counts toward "words mastered" (Level 1 and Level 2 cards). */
   masteryWordIds?: string[];
   /** Extra content on the completion screen, under the stats. */
@@ -132,6 +138,14 @@ function ExerciseRunnerInner({
   }, [hasQuestions, sessionInfo]);
 
   const [index, setIndex] = useState(0);
+  // The questions being asked: the deck's, plus re-asked copies of misses
+  // (decks with `requeueMisses`). Reset whenever the deck changes.
+  const [questions, setQuestions] = useState(deck.questions);
+  const [questionsDeck, setQuestionsDeck] = useState(deck);
+  if (questionsDeck !== deck) {
+    setQuestionsDeck(deck);
+    setQuestions(deck.questions);
+  }
   const [results, setResults] = useState<{ correct: number; wrong: number }>({
     correct: 0,
     wrong: 0,
@@ -179,11 +193,21 @@ function ExerciseRunnerInner({
   // carry over into the next one.
   useEffect(() => stopAutoplay, [index]);
 
-  const question = deck.questions[index];
-  const total = deck.questions.length;
+  const question = questions[index];
+  // Re-asked copies are extra practice: the position, progress bar and
+  // graded totals count only the original questions (first attempts).
+  const originals = questions.filter((q) => !isRequeuedCopy(q));
+  const total = originals.length;
+  const originalsBefore = questions
+    .slice(0, index)
+    .filter((q) => !isRequeuedCopy(q)).length;
+  // A copy shows the number of the last original asked, not the next one's.
+  const position = question && isRequeuedCopy(question)
+    ? Math.max(1, Math.min(originalsBefore, total))
+    : Math.min(originalsBefore + 1, total);
   // Intro cards are shown but not scored, so accuracy is out of graded cards.
-  const gradedTotal = gradedQuestionCount(deck);
-  const ratio = total === 0 ? 0 : index / total;
+  const gradedTotal = gradedQuestionCount({ ...deck, questions: originals });
+  const ratio = total === 0 ? 0 : originalsBefore / total;
 
   if (deck.questions.length === 0) {
     return (
@@ -215,6 +239,7 @@ function ExerciseRunnerInner({
           trackEvent("practice_session_started", sessionInfo);
           exitTracker().reset();
           setIndex(0);
+          setQuestions(deck.questions);
           setResults({ correct: 0, wrong: 0 });
           setCombo(0);
           setBestCombo(0);
@@ -226,25 +251,36 @@ function ExerciseRunnerInner({
   }
 
   function recordAndAdvance(correct: boolean) {
-    onAttempt(question.wordId, correct);
-    setResults((r) =>
-      correct
-        ? { ...r, correct: r.correct + 1 }
-        : { ...r, wrong: r.wrong + 1 },
-    );
-    if (correct) {
+    onAttempt(question.wordId, correct, question);
+    // A re-asked copy is extra practice: it is not scored, and the parent
+    // records no progress attempt for it (see attemptsToRecord).
+    const scored = !isRequeuedCopy(question);
+    if (scored) {
+      setResults((r) =>
+        correct
+          ? { ...r, correct: r.correct + 1 }
+          : { ...r, wrong: r.wrong + 1 },
+      );
+    }
+    let nextQuestions = questions;
+    if (!correct && deck.requeueMisses) {
+      nextQuestions = requeueMissed(questions, index);
+      if (nextQuestions !== questions) setQuestions(nextQuestions);
+    }
+    // A correct re-ask keeps the current run going but does not extend it.
+    if (!correct) {
+      setCombo(0);
+    } else if (scored) {
       const next = combo + 1;
       setCombo(next);
       setBestCombo((b) => Math.max(b, next));
       if (next === 3 || (next > 3 && next % 5 === 0)) comboFeedback();
-    } else {
-      setCombo(0);
     }
-    if (index + 1 >= total) {
+    if (index + 1 >= nextQuestions.length) {
       finish(
-        results.correct + (correct ? 1 : 0),
-        results.wrong + (correct ? 0 : 1),
-        Math.max(bestCombo, correct ? combo + 1 : 0),
+        results.correct + (scored && correct ? 1 : 0),
+        results.wrong + (scored && !correct ? 1 : 0),
+        Math.max(bestCombo, correct && scored ? combo + 1 : 0),
       );
     } else {
       setIndex(index + 1);
@@ -266,7 +302,7 @@ function ExerciseRunnerInner({
 
   /** Intro cards record no attempt and leave the score and combo alone. */
   function advanceIntro() {
-    if (index + 1 >= total) {
+    if (index + 1 >= questions.length) {
       finish(results.correct, results.wrong, bestCombo);
     } else {
       setIndex(index + 1);
@@ -293,7 +329,7 @@ function ExerciseRunnerInner({
               {deck.title}
             </p>
             <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
-              {index + 1} / {total}
+              {position} / {total}
             </p>
           </div>
           <div
@@ -301,7 +337,7 @@ function ExerciseRunnerInner({
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={total}
-            aria-valuenow={index}
+            aria-valuenow={originalsBefore}
             aria-label="Deck progress"
           >
             <div

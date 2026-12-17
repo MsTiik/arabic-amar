@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, ChevronDown, Sparkles } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Sparkles } from "lucide-react";
 
 import { ArabicText } from "@/components/arabic-text";
 import { MasteryDots } from "@/components/mastery-dots";
@@ -10,33 +10,50 @@ import { TranslitReveal } from "@/components/translit-reveal";
 import type { NameOfAllah } from "@/data/names-of-allah";
 import { cn } from "@/lib/cn";
 import {
-  getCurrentNameSetIndex,
-  getDueNameIds,
+  getNamesPlan,
   getNameSetProgress,
+  getNameState,
   hasStartedNames,
+  isTrickyName,
   NAMES_OF_ALLAH_SET_COUNT,
+  NAMES_PACE_CHOICES,
   nameOfAllahWordId,
+  namesPrimaryAction,
+  namesSecondaryAction,
+  namesSessionHref,
   setIndexForNameId,
   summarizeNamesOfAllahProgress,
   type NameSetProgress,
 } from "@/lib/names-of-allah";
+import { setNamesPace, useNamesPace } from "@/lib/names-pace";
 import { useProgress } from "@/lib/progress";
-import type { Mastery } from "@/lib/types";
+import type { Mastery, UserProgress } from "@/lib/types";
+
+type NameTag = "learning" | "tricky" | null;
+
+/** "tricky" wins over "learning"; learned (graduated) and new names get no tag. */
+function nameTag(progress: UserProgress, name: NameOfAllah): NameTag {
+  const wordId = nameOfAllahWordId(name);
+  if (isTrickyName(progress, wordId)) return "tricky";
+  const state = getNameState(progress, wordId);
+  return state === "learning" || state === "solid" ? "learning" : null;
+}
 
 export function NamesOfAllahClient() {
   const progress = useProgress();
   const summary = summarizeNamesOfAllahProgress(progress);
   const sets = getNameSetProgress(progress);
-  const currentSet = getCurrentNameSetIndex(progress);
-  const dueCount = getDueNameIds(progress).length;
   const started = hasStartedNames(progress);
+  const pace = useNamesPace();
+  const plan = getNamesPlan(progress, { pace });
+  const currentSet = plan.activeSet;
 
   // null = follow the learner's current set (it changes once stored progress
   // loads after hydration); a Set once the learner opens/closes one.
   const [openSets, setOpenSets] = useState<Set<number> | null>(null);
   const [expandedNames, setExpandedNames] = useState<Set<string>>(() => new Set());
   const [scrollTarget, setScrollTarget] = useState<string | null>(null);
-  const defaultOpen = currentSet ?? 0;
+  const defaultOpen = currentSet;
   const isSetOpen = (index: number) =>
     openSets ? openSets.has(index) : index === defaultOpen;
 
@@ -81,20 +98,11 @@ export function NamesOfAllahClient() {
     setScrollTarget(null);
   }, [scrollTarget]);
 
-  const primaryAction =
-    currentSet !== null
-      ? {
-          href: "/practice?deck=names-of-allah",
-          label: started
-            ? `Continue · Set ${currentSet + 1} of ${NAMES_OF_ALLAH_SET_COUNT}`
-            : "Start set 1",
-        }
-      : dueCount > 0
-        ? {
-            href: "/practice?deck=names-of-allah",
-            label: `Review ${dueCount} due ${dueCount === 1 ? "name" : "names"}`,
-          }
-        : null;
+  const primaryAction = {
+    ...namesPrimaryAction(plan.primary),
+    ...(started ? {} : { label: `Start Set 1 of ${NAMES_OF_ALLAH_SET_COUNT}` }),
+  };
+  const secondaryAction = namesSecondaryAction(plan.secondary);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:py-10">
@@ -116,31 +124,18 @@ export function NamesOfAllahClient() {
             <p className="mt-2 max-w-2xl text-sm text-white/75 sm:text-base">
               Study the traditional Asmā&apos; al-Ḥusnā 99-name list, with
               Qur&apos;ān references where the name or closely related attribute
-              wording appears. The names are grouped into 11 sets of 9, in list
-              order. Each name includes Arabic, a pronunciation reveal, a
+              wording appears. The names are grouped into 11 numbered sets, in
+              list order. Each name includes Arabic, a pronunciation reveal, a
               concise meaning, a longer explanation, and sources.
             </p>
             <p className="mt-2 max-w-2xl text-xs leading-5 text-white/60">
-              Source note: the general 99 Names hadith is authentic in{" "}
-              <a
-                href="https://sunnah.com/bukhari:7392"
-                target="_blank"
-                rel="noreferrer"
-                className="font-semibold text-white underline underline-offset-2"
-              >
-                Sahih al-Bukhari 7392
-              </a>
-              . The exact sequence follows the widely taught{" "}
-              <a
-                href="https://sunnah.com/tirmidhi:3507"
-                target="_blank"
-                rel="noreferrer"
-                className="font-semibold text-white underline underline-offset-2"
-              >
-                Jami&apos; at-Tirmidhi 3507
-              </a>{" "}
-              enumeration, which Darussalam grades da&apos;if and scholars
-              discuss, so Qur&apos;ān links are shown separately where available.
+              The hadith that Allah has ninety-nine names is authentic (
+              <HadithLink href="https://sunnah.com/bukhari:2736">Bukhārī 2736</HadithLink>,{" "}
+              <HadithLink href="https://sunnah.com/muslim:2677">Muslim 2677</HadithLink>). The
+              list and order used here come from{" "}
+              <HadithLink href="https://sunnah.com/tirmidhi:3507">Tirmidhī 3507</HadithLink>,
+              which many hadith scholars judge to be a narrator&apos;s addition; Allah&apos;s
+              names are not limited to these.
             </p>
             <p className="mt-2 max-w-2xl text-xs leading-5 text-white/60">
               Which 99: this list counts{" "}
@@ -158,14 +153,14 @@ export function NamesOfAllahClient() {
             </p>
           </div>
           <div className="grid min-w-64 grid-cols-2 gap-2">
-            <ProgressStat label="Known" value={`${summary.known}/${summary.total}`} variant="midnight" />
+            <ProgressStat label="Learned" value={`${summary.learned}/${summary.total}`} variant="midnight" />
             <ProgressStat label="Learning" value={String(summary.learning)} variant="midnight" />
-            <ProgressStat label="Mastered" value={String(summary.mastered)} variant="midnight" />
+            <ProgressStat label="Tricky" value={String(summary.tricky)} variant="midnight" />
             <ProgressStat label="New" value={String(summary.new)} variant="midnight" />
           </div>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          {primaryAction ? (
+          {primaryAction.href ? (
             <Link
               href={primaryAction.href}
               className="btn cta-glow bg-primary text-primary-foreground focus-ring"
@@ -174,17 +169,30 @@ export function NamesOfAllahClient() {
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           ) : (
-            <p className="chip !bg-white/10 !text-white">
-              All 99 started · nothing due today
+            <p className="flex items-center gap-2 py-2 pr-2 text-sm font-semibold text-white/90">
+              <CheckCircle2 className="h-4 w-4 text-accent-gold" aria-hidden />
+              {summary.new > 0
+                ? "Done for today · come back tomorrow"
+                : summary.learned === summary.total
+                  ? `All ${summary.total} names learned · reviews come back when due`
+                  : "Every name introduced · reviews come back when due"}
             </p>
           )}
-          <Link
-            href="/vocabulary"
-            className="btn bg-white/10 text-white ring-1 ring-inset ring-white/20 hover:bg-white/15 focus-ring"
-          >
+          {secondaryAction?.href ? (
+            <Link href={secondaryAction.href} className={HEADER_SECONDARY_BUTTON}>
+              {secondaryAction.label}
+            </Link>
+          ) : null}
+          {plan.trickyCount >= 1 ? (
+            <Link href={namesSessionHref("tricky")} className={HEADER_SECONDARY_BUTTON}>
+              Practise tricky names ({plan.trickyCount})
+            </Link>
+          ) : null}
+          <Link href="/vocabulary" className={HEADER_SECONDARY_BUTTON}>
             Back to vocabulary
           </Link>
         </div>
+        <PacePicker pace={pace} />
       </header>
 
       <section aria-labelledby="names-sets-heading">
@@ -205,6 +213,7 @@ export function NamesOfAllahClient() {
               expandedNames={expandedNames}
               onToggleName={toggleName}
               masteryFor={(name) => progress.words[nameOfAllahWordId(name)]?.mastery ?? 0}
+              tagFor={(name) => nameTag(progress, name)}
             />
           ))}
         </div>
@@ -221,6 +230,7 @@ function NameSetSection({
   expandedNames,
   onToggleName,
   masteryFor,
+  tagFor,
 }: {
   set: NameSetProgress;
   isCurrent: boolean;
@@ -229,6 +239,7 @@ function NameSetSection({
   expandedNames: Set<string>;
   onToggleName: (id: string) => void;
   masteryFor: (name: NameOfAllah) => Mastery;
+  tagFor: (name: NameOfAllah) => NameTag;
 }) {
   const panelId = `names-set-${set.number}`;
   const first = set.names[0];
@@ -266,8 +277,7 @@ function NameSetSection({
             </span>
           </span>
           <span className="ml-auto shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-            {set.started} of {set.total} started
-            <span className="block">{set.known} known</span>
+            learned {set.learned} · learning {set.learning} · new {set.unstarted}
           </span>
         </button>
         <Link
@@ -287,6 +297,7 @@ function NameSetSection({
             key={name.id}
             name={name}
             mastery={masteryFor(name)}
+            tag={tagFor(name)}
             expanded={expandedNames.has(name.id)}
             onToggle={() => onToggleName(name.id)}
           />
@@ -299,11 +310,13 @@ function NameSetSection({
 function NameRow({
   name,
   mastery,
+  tag,
   expanded,
   onToggle,
 }: {
   name: NameOfAllah;
   mastery: Mastery;
+  tag: NameTag;
   expanded: boolean;
   onToggle: () => void;
 }) {
@@ -324,7 +337,19 @@ function NameRow({
         className="flex w-full items-center justify-between gap-3 rounded-[8px] text-left focus-ring"
       >
         <span className="min-w-0">
-          <span className="block text-sm font-semibold leading-snug">{name.shortMeaning}</span>
+          <span className="block text-sm font-semibold leading-snug">
+            {name.shortMeaning}
+            {tag ? (
+              <span
+                className={cn(
+                  "chip ml-2 px-2 py-0.5 align-middle text-[11px] font-bold",
+                  tag === "tricky" ? "bg-danger-soft text-danger" : "bg-accent-gold-soft text-foreground",
+                )}
+              >
+                {tag}
+              </span>
+            ) : null}
+          </span>
           <span className="text-xs text-muted-foreground">
             {expanded ? "Hide explanation" : "Show explanation"}
           </span>
@@ -383,6 +408,56 @@ function ProgressStat({
       >
         {label}
       </p>
+    </div>
+  );
+}
+
+const HEADER_SECONDARY_BUTTON =
+  "btn bg-white/10 text-white ring-1 ring-inset ring-white/20 hover:bg-white/15 focus-ring";
+
+function HadithLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="font-semibold text-white underline underline-offset-2"
+    >
+      {children}
+    </a>
+  );
+}
+
+/**
+ * "New names per day: [3 (recommended)] [5] [9]", saved on this device on
+ * click. The pill buttons are spaced with gap (no "·" text), so a wrap on a
+ * narrow phone never leaves a dangling separator.
+ */
+function PacePicker({ pace }: { pace: number }) {
+  return (
+    <div
+      role="group"
+      aria-label="New names per day"
+      className="mt-4 flex flex-wrap items-center gap-2 text-sm text-white/75"
+    >
+      <span className="w-full sm:w-auto">New names per day:</span>
+      {NAMES_PACE_CHOICES.map((choice) => (
+        <button
+          key={choice}
+          type="button"
+          aria-pressed={pace === choice}
+          onClick={() => setNamesPace(choice)}
+          className={cn(
+            "rounded-[10px] px-2.5 py-1 font-semibold ring-1 ring-inset focus-ring",
+            pace === choice
+              ? "bg-white/20 text-white ring-2 ring-accent-gold"
+              : "bg-white/10 text-white ring-white/20 hover:bg-white/15",
+          )}
+        >
+          {choice}
+          {choice === 3 ? " (recommended)" : ""}
+        </button>
+      ))}
     </div>
   );
 }

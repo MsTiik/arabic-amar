@@ -1,4 +1,17 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, test } from "vitest";
+
+import {
+  LEARNING_REPS_TO_GRADUATE as PROGRESS_REPS,
+  learningRepsOf as progressLearningRepsOf,
+  localDateIso as progressLocalDateIso,
+} from "../../src/lib/progress";
+import {
+  LEARNING_REPS_TO_GRADUATE as SRS_REPS,
+  learningRepsOf as srsLearningRepsOf,
+  localDateIso as srsLocalDateIso,
+} from "../../src/lib/srs";
 
 import {
   DAILY_REVIEW_CAP,
@@ -184,5 +197,26 @@ describe("daily review cap", () => {
       }),
     };
     expect(getDueStudyWordIds(progressWith(words), vocab)).toEqual(["young", "mature"]);
+  });
+});
+
+describe("server-safe SRS helpers", () => {
+  const read = (rel: string) =>
+    readFileSync(path.resolve(__dirname, "../../src/lib", rel), "utf8");
+
+  test("srs.ts is a plain module (no \"use client\")", () => {
+    expect(read("srs.ts")).not.toMatch(/^\s*["']use client["']/);
+  });
+
+  test("names-of-allah.ts takes no runtime imports from the client-only progress store", () => {
+    const src = read("names-of-allah.ts");
+    const runtimeProgressImport = /^import\s+(?!type\b)[^;]*from\s+["'](@\/lib|\.)\/progress["']/m;
+    expect(src).not.toMatch(runtimeProgressImport);
+  });
+
+  test("progress.ts re-exports the shared helpers", () => {
+    expect(progressLearningRepsOf).toBe(srsLearningRepsOf);
+    expect(progressLocalDateIso).toBe(srsLocalDateIso);
+    expect(PROGRESS_REPS).toBe(SRS_REPS);
   });
 });

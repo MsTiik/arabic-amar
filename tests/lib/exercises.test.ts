@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  attemptsToRecord,
   checkFillBlankAnswer,
   checkMatchPairsAnswer,
   checkOrderingAnswer,
@@ -9,9 +10,11 @@ import {
   makeMatchPairsDeck,
   makeWhichLetterDeck,
   normalizeAnswers,
+  requeueMissed,
 } from "../../src/lib/exercises";
 import type {
   ExerciseDeck,
+  ExerciseQuestion,
   GrammarRule,
   MatchPair,
   VocabEntry,
@@ -320,5 +323,79 @@ describe("gradedQuestionCount", () => {
       ],
     };
     expect(gradedQuestionCount(deck)).toBe(3);
+  });
+});
+
+describe("requeueMissed", () => {
+  const q = (id: string, extra: Partial<ExerciseQuestion> = {}): ExerciseQuestion => ({
+    id,
+    kind: "multiple-choice-ar-to-en",
+    prompt: "p",
+    ...extra,
+  });
+  const list = (n: number) => Array.from({ length: n }, (_, i) => q(`q${i}`));
+
+  test("inserts a copy three questions after the next one (index + 4)", () => {
+    const out = requeueMissed(list(10), 1);
+    expect(out).toHaveLength(11);
+    expect(out[5].id).toBe("q1__again");
+    expect(out[5].prompt).toBe("p");
+  });
+
+  test("clamps to the end of the list", () => {
+    const out = requeueMissed(list(4), 2);
+    expect(out.map((x) => x.id)).toEqual(["q0", "q1", "q2", "q3", "q2__again"]);
+  });
+
+  test("never requeues a copy", () => {
+    const qs = [q("a__again"), q("b")];
+    expect(requeueMissed(qs, 0)).toEqual(qs);
+  });
+
+  test("ignores intro and match-pairs questions", () => {
+    const qs = [q("i", { intro: true }), q("m", { kind: "match-pairs" })];
+    expect(requeueMissed(qs, 0)).toEqual(qs);
+    expect(requeueMissed(qs, 1)).toEqual(qs);
+  });
+
+  test("does not mutate the input", () => {
+    const qs = list(6);
+    requeueMissed(qs, 0);
+    expect(qs).toHaveLength(6);
+  });
+});
+
+describe("attemptsToRecord", () => {
+  const q = (id: string, extra: Partial<ExerciseQuestion> = {}): ExerciseQuestion => ({
+    id,
+    kind: "multiple-choice-ar-to-en",
+    prompt: "p",
+    wordId: "w1",
+    ...extra,
+  });
+
+  test("a single-word question records one counted attempt", () => {
+    expect(attemptsToRecord(q("a"), true, { dueReview: true })).toEqual([
+      { wordId: "w1", correct: true, opts: { dueReview: true } },
+    ]);
+  });
+
+  test("a paired unit records each word, counting only the first in the daily totals", () => {
+    expect(attemptsToRecord(q("a", { wordIds: ["w1", "w2"] }), false, { dueReview: false })).toEqual([
+      { wordId: "w1", correct: false, opts: { dueReview: false, countInDaily: true } },
+      { wordId: "w2", correct: false, opts: { dueReview: false, countInDaily: false } },
+    ]);
+  });
+
+  test("a question with no word records nothing", () => {
+    expect(attemptsToRecord(q("a", { wordId: undefined }), true, { dueReview: false })).toEqual([]);
+  });
+
+  test("a re-asked copy records nothing (no SRS change, no daily counters)", () => {
+    expect(attemptsToRecord(q("a__again"), true, { dueReview: true })).toEqual([]);
+    expect(attemptsToRecord(q("a__again"), false, { dueReview: false })).toEqual([]);
+    expect(
+      attemptsToRecord(q("a__again", { wordIds: ["w1", "w2"] }), true, { dueReview: false }),
+    ).toEqual([]);
   });
 });

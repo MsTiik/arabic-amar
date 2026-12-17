@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import {
+  attemptsToRecord,
   makeClozeDeck,
   makeConnectingLettersDeck,
   makeFillBlankDeck,
@@ -49,13 +50,20 @@ import type {
 } from "@/lib/types";
 import { ExerciseRunner } from "@/components/exercise-runner";
 import { NamesOfAllahNudge } from "@/components/names-of-allah-nudge";
+import { NamesOfAllahSessionEnd } from "@/components/names-of-allah-session-end";
 import {
   buildNamesOfAllahSessionDeck,
-  getCurrentNameSetIndex,
-  getDueNameIds,
+  getNamesPlan,
   hasStartedNames,
+  isStaleNamesPracticeUrl,
   NAMES_OF_ALLAH_SET_COUNT,
+  NAMES_OF_ALLAH_TOPIC_SLUG,
+  namesPlanSummary,
+  namesSessionHref,
+  parseNamesSessionMode,
+  type NamesSessionMode,
 } from "@/lib/names-of-allah";
+import { useNamesPace } from "@/lib/names-pace";
 import { getLessonIdentity } from "@/lib/lesson-identity";
 
 interface Props {
@@ -90,10 +98,28 @@ function parseNamesSetParam(raw: string | null): number | undefined {
   return n >= 1 && n <= NAMES_OF_ALLAH_SET_COUNT ? n - 1 : undefined;
 }
 
+/**
+ * Identity of the URL deck. For the Names deck the one-shot `mode`/`set` are
+ * left out: once the deck is built the URL is swapped for the plain Names
+ * href, and that swap must not remount the session or rebuild its deck.
+ */
+function urlDeckKeyOf(
+  deckParam: string | null,
+  topicSlug: string,
+  kindParam: string,
+  namesSetIndex: number | undefined,
+  namesMode: NamesSessionMode | undefined,
+): string {
+  if (deckParam === "names-of-allah") return "names-of-allah";
+  return `${deckParam ?? ""}|${topicSlug}|${kindParam}|${namesSetIndex ?? ""}|${namesMode ?? ""}`;
+}
+
 function buildUrlDeck({
   allWordIds,
   deckParam,
   kindParam,
+  namesMode,
+  namesPace,
   namesSetIndex,
   progress,
   progressReadable,
@@ -104,6 +130,8 @@ function buildUrlDeck({
   allWordIds: string[];
   deckParam: string | null;
   kindParam: string;
+  namesMode: NamesSessionMode | undefined;
+  namesPace: number;
   namesSetIndex: number | undefined;
   progress: ReturnType<typeof useProgress>;
   progressReadable: boolean;
@@ -155,7 +183,11 @@ function buildUrlDeck({
     // progress is readable (hydration) progress looks empty, and the snapshot
     // below would lock a returning learner into set 1.
     if (!progressReadable) return null;
-    return buildNamesOfAllahSessionDeck(progress, { setIndex: namesSetIndex });
+    return buildNamesOfAllahSessionDeck(progress, {
+      mode: namesMode,
+      setIndex: namesSetIndex,
+      pace: namesPace,
+    });
   }
   if (topicSlug) {
     const topic = topics.find((t) => t.slug === topicSlug);
@@ -174,8 +206,11 @@ function PracticeInner({ vocab, topics, lessons, rules }: Props) {
   const rawKindParam = search.get("kind");
   const kindParam = search.get("kind") ?? "mc"; // "flashcard" | "mc" | "fill" | "gender" | "ordering"
   const namesSetIndex = deckParam === "names-of-allah" ? parseNamesSetParam(search.get("set")) : undefined;
-  const urlDeckKey = `${deckParam ?? ""}|${topicSlug}|${kindParam}|${namesSetIndex ?? ""}`;
+  const namesMode =
+    deckParam === "names-of-allah" ? parseNamesSessionMode(search.get("mode")) : undefined;
+  const urlDeckKey = urlDeckKeyOf(deckParam, topicSlug, kindParam, namesSetIndex, namesMode);
   const hasUrlParams = Boolean(deckParam || topicSlug || rawKindParam);
+  const namesUrlStale = isStaleNamesPracticeUrl(search);
 
   return (
     <PracticeSession
@@ -187,7 +222,9 @@ function PracticeInner({ vocab, topics, lessons, rules }: Props) {
       deckParam={deckParam}
       topicSlug={topicSlug}
       kindParam={kindParam}
+      namesMode={namesMode}
       namesSetIndex={namesSetIndex}
+      namesUrlStale={namesUrlStale}
       hasUrlParams={hasUrlParams}
     />
   );
@@ -201,27 +238,34 @@ function PracticeSession({
   deckParam,
   topicSlug,
   kindParam,
+  namesMode,
   namesSetIndex,
+  namesUrlStale,
   hasUrlParams,
 }: Props & {
   deckParam: string | null;
   topicSlug: string;
   kindParam: string;
+  namesMode: NamesSessionMode | undefined;
   namesSetIndex: number | undefined;
+  namesUrlStale: boolean;
   hasUrlParams: boolean;
 }) {
   const router = useRouter();
 
   const progress = useProgress();
   const progressReadable = useProgressReadable();
+  const namesPace = useNamesPace();
   const allWordIds = useMemo(() => vocab.map((v) => v.id), [vocab]);
   const masteryWordIds = useMemo(() => vocab.filter((v) => !v.isExtra).map((v) => v.id), [vocab]);
   const levelTwoDecks = useMemo(
     () => topics.filter((topic) => topic.slug.startsWith("level-2-")).sort((a, b) => a.order - b.order),
     [topics],
   );
-  const urlDeckKey = `${deckParam ?? ""}|${topicSlug}|${kindParam}|${namesSetIndex ?? ""}`;
+  const urlDeckKey = urlDeckKeyOf(deckParam, topicSlug, kindParam, namesSetIndex, namesMode);
 
+  // Bumped to restart the runner on a new deck from its own end screen.
+  const [runKey, setRunKey] = useState(0);
   // Manually selected deck (from button clicks) takes precedence over the URL deck.
   const [manualDeck, setManualDeck] = useState<ExerciseDeck | null>(null);
   const [urlDeckSnapshot, setUrlDeckSnapshot] = useState<{
@@ -234,6 +278,8 @@ function PracticeSession({
           allWordIds,
           deckParam,
           kindParam,
+          namesMode,
+          namesPace,
           namesSetIndex,
           progress,
           progressReadable,
@@ -250,6 +296,8 @@ function PracticeSession({
       allWordIds,
       deckParam,
       kindParam,
+      namesMode,
+      namesPace,
       namesSetIndex,
       progress,
       progressReadable,
@@ -262,6 +310,8 @@ function PracticeSession({
     deckParam,
     hasUrlParams,
     kindParam,
+    namesMode,
+    namesPace,
     namesSetIndex,
     progress,
     progressReadable,
@@ -285,6 +335,15 @@ function PracticeSession({
 
   const activeDeck = manualDeck ?? urlDeckSnapshot.deck;
 
+  // Once a Names session is running (built from the URL, or restarted in
+  // place from its end screen), drop the one-shot ?mode / ?set so a reload,
+  // back or restored tab can't start another move/more batch. The plain
+  // Names href is Continue, which is idempotent.
+  const namesSessionRunning = activeDeck !== null;
+  useEffect(() => {
+    if (namesUrlStale && namesSessionRunning) router.replace(namesSessionHref());
+  }, [namesUrlStale, namesSessionRunning, router]);
+
   function exitActive() {
     setManualDeck(null);
     setUrlDeckSnapshot((current) =>
@@ -298,22 +357,35 @@ function PracticeSession({
     }
   }
 
+  function startNamesSession(mode: NamesSessionMode) {
+    const deck = buildNamesOfAllahSessionDeck(progress, { mode, pace: namesPace });
+    if (!deck) {
+      router.push("/vocabulary/names-of-allah");
+      return;
+    }
+    setManualDeck(deck);
+    setRunKey((key) => key + 1);
+  }
+
   if (activeDeck) {
     return (
       <ExerciseRunner
+        key={runKey}
         deck={activeDeck}
         masteryWordIds={masteryWordIds}
         completionExtra={
-          activeDeck.id === "deck-due" || activeDeck.id === "deck-todays-session" ? (
+          activeDeck.topicSlug === NAMES_OF_ALLAH_TOPIC_SLUG ? (
+            <NamesOfAllahSessionEnd onStart={startNamesSession} />
+          ) : activeDeck.id === "deck-due" || activeDeck.id === "deck-todays-session" ? (
             <NamesOfAllahNudge />
           ) : undefined
         }
         onExit={exitActive}
-        onAttempt={(wordId, correct) => {
-          if (wordId)
-            progressActions.recordAttempt(wordId, correct, {
-              dueReview: activeDeck.id === "deck-due",
-            });
+        onAttempt={(_wordId, correct, question) => {
+          const dueReview = activeDeck.id === "deck-due";
+          for (const a of attemptsToRecord(question, correct, { dueReview })) {
+            progressActions.recordAttempt(a.wordId, a.correct, a.opts);
+          }
         }}
       />
     );
@@ -321,16 +393,11 @@ function PracticeSession({
 
   const mistakeIds = getMistakeWords(progress, allWordIds);
   const dueIds = getDueStudyWordIds(progress, vocab);
-  const namesCurrentSet = getCurrentNameSetIndex(progress);
-  const namesDueCount = getDueNameIds(progress).length;
-  const namesDueText = `${namesDueCount} ${namesDueCount === 1 ? "name" : "names"} due`;
-  const namesDescription = !hasStartedNames(progress)
-    ? "Start with set 1 · 9 names, a few minutes"
-    : namesCurrentSet === null
-      ? `All 99 started · ${namesDueCount > 0 ? namesDueText : "nothing due today"}`
-      : `Continue · Set ${namesCurrentSet + 1} of ${NAMES_OF_ALLAH_SET_COUNT}${
-          namesDueCount > 0 ? ` · ${namesDueText}` : ""
-        }`;
+  const namesPlan = getNamesPlan(progress, { pace: namesPace });
+  const namesDescription = namesPlanSummary(namesPlan, {
+    started: hasStartedNames(progress),
+    pace: namesPace,
+  });
   const newIds = getNewWordIds(progress, vocab);
 
   function startTodaysSession() {
@@ -485,11 +552,9 @@ function PracticeSession({
             description={namesDescription}
             icon={Star}
             hue="gold"
-            onClick={() => {
-              const deck = buildNamesOfAllahSessionDeck(progress);
-              if (deck) setManualDeck(deck);
-              else router.push("/vocabulary/names-of-allah");
-            }}
+            onClick={() =>
+              startNamesSession(namesPlan.primary.kind === "keep" ? "keep" : "continue")
+            }
           />
           <DeckCard
             title="Type the transliteration"

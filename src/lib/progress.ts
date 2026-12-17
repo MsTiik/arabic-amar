@@ -2,18 +2,17 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import type { Mastery, Topic, UserProgress, VocabEntry, WordProgress } from "./types";
+import { GRADUATING_INTERVAL_DAYS, LEARNING_REPS_TO_GRADUATE, localDateIso, srsOf } from "./srs";
+
+// Pure helpers live in ./srs (server-safe); re-exported so existing
+// importers of the progress store keep working.
+export { LEARNING_REPS_TO_GRADUATE, learningRepsOf, localDateIso } from "./srs";
 
 export const PROGRESS_STORAGE_KEY = "arabic-amar:progress:v1";
 const DEFAULT_DAILY_GOAL = 20;
 
 /** Max cards served by the "Review due cards" deck per day. */
 export const DAILY_REVIEW_CAP = 80;
-/** Distinct correct-answer days required before a word graduates from the
- *  learning phase into growing review intervals. Guards against a single
- *  lucky multiple-choice guess launching a word into long intervals. */
-export const LEARNING_REPS_TO_GRADUATE = 3;
-/** Interval (days) a word graduates with. */
-const GRADUATING_INTERVAL_DAYS = 4;
 /** Longest a word can disappear for. */
 export const MAX_INTERVAL_DAYS = 90;
 /** On a lapse the interval shrinks to this fraction (not a full reset). */
@@ -23,16 +22,6 @@ const LAPSE_FACTOR = 0.25;
 export const MAX_FREEZES = 2;
 /** Freeze refills every N days of activity (capped at MAX_FREEZES). */
 const FREEZE_REGEN_DAYS = 7;
-
-/** The learner's *local* calendar date as YYYY-MM-DD. Streaks, the daily
- *  goal and same-day SRS checks all key off this, so a "day" starts at the
- *  learner's own midnight rather than at UTC midnight. */
-export function localDateIso(d: Date = new Date()): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
 
 const isoDate = localDateIso;
 
@@ -283,21 +272,6 @@ function defaultWord(): WordProgress {
   };
 }
 
-/** Derive graduated-SRS fields for records saved before they existed,
- *  based on the legacy mastery ladder (0/1/3/7-day offsets). */
-function srsOf(word: WordProgress): { intervalDays: number; learningReps: number } {
-  if (word.intervalDays !== undefined && word.learningReps !== undefined) {
-    return { intervalDays: word.intervalDays, learningReps: word.learningReps };
-  }
-  if (word.mastery >= 2) {
-    return {
-      intervalDays: word.mastery === 3 ? 7 : GRADUATING_INTERVAL_DAYS,
-      learningReps: LEARNING_REPS_TO_GRADUATE,
-    };
-  }
-  return { intervalDays: 1, learningReps: word.streak >= 1 ? 1 : 0 };
-}
-
 function isGraduated(word: WordProgress): boolean {
   return srsOf(word).learningReps >= LEARNING_REPS_TO_GRADUATE;
 }
@@ -390,7 +364,20 @@ export function mergeProgress(local: UserProgress, remote: UserProgress): UserPr
         : remote.daily;
   const words: UserProgress["words"] = { ...local.words };
   for (const [id, word] of Object.entries(remote.words)) {
-    words[id] = words[id] ? strongerWordProgress(words[id], word) : word;
+    if (!words[id]) {
+      words[id] = word;
+      continue;
+    }
+    const localDay = words[id].firstSeenDay;
+    const merged = { ...strongerWordProgress(words[id], word) };
+    const firstSeenDay =
+      localDay && word.firstSeenDay
+        ? localDay < word.firstSeenDay
+          ? localDay
+          : word.firstSeenDay
+        : (localDay ?? word.firstSeenDay);
+    if (firstSeenDay) merged.firstSeenDay = firstSeenDay;
+    words[id] = merged;
   }
   const topics: UserProgress["topics"] = { ...local.topics };
   for (const [slug, remoteTopic] of Object.entries(remote.topics)) {
@@ -504,20 +491,30 @@ function recordStreak(p: UserProgress): void {
 export const progressActions = {
   /** Mark that the user attempted a card. Pass `correct=true` for a correct
    *  answer, and `dueReview=true` when the card came from the due deck so it
-   *  counts toward the daily review cap. */
-  recordAttempt(wordId: string, correct: boolean, opts?: { dueReview?: boolean }): void {
+   *  counts toward the daily review cap. Pass `countInDaily=false` to update
+   *  the word without touching today's daily counters (e.g. the second word
+   *  of a paired answer that should count once). */
+  recordAttempt(
+    wordId: string,
+    correct: boolean,
+    opts?: { dueReview?: boolean; countInDaily?: boolean },
+  ): void {
     update((p) => {
       const today = todayIso();
       if (p.daily.today.date !== today) {
         p.daily.today = { date: today, cardsSeen: 0, correct: 0, dueSeen: 0 };
       }
-      p.daily.today.cardsSeen += 1;
-      if (correct) p.daily.today.correct += 1;
-      if (opts?.dueReview) {
-        p.daily.today.dueSeen = (p.daily.today.dueSeen ?? 0) + 1;
+      if (opts?.countInDaily !== false) {
+        p.daily.today.cardsSeen += 1;
+        if (correct) p.daily.today.correct += 1;
+        if (opts?.dueReview) {
+          p.daily.today.dueSeen = (p.daily.today.dueSeen ?? 0) + 1;
+        }
       }
 
-      const word = p.words[wordId] ?? defaultWord();
+      // firstSeenDay is stamped only when the record is first created;
+      // legacy records without it count as "not introduced today".
+      const word = p.words[wordId] ?? { ...defaultWord(), firstSeenDay: today };
       word.attempts += 1;
       if (correct) {
         word.correct += 1;

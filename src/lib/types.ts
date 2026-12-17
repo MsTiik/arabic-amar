@@ -232,6 +232,9 @@ export interface WordProgress {
    *  repeated correct answers within the same day can't fast-forward a word
    *  through the learning steps or inflate its review interval. */
   lastCorrectDay?: string;
+  /** Learner-local date (YYYY-MM-DD) of the first attempt on this word.
+   *  Set once and never changed; sync keeps the earliest value. */
+  firstSeenDay?: string;
 }
 
 export interface UserProgress {
@@ -313,6 +316,9 @@ export interface ExerciseQuestion {
   kind: ExerciseKind;
   /** The vocab entry this question is about (if any). */
   wordId?: string;
+  /** Several vocab entries answered together (a paired Names of Allah unit).
+   *  Set instead of `wordId`; one answer records an attempt for each id. */
+  wordIds?: string[];
   prompt: string;
   promptArabic?: string;
   promptHint?: string;
@@ -347,7 +353,13 @@ export interface ExerciseDeck {
   title: string;
   topicSlug?: string;
   lessonId?: string;
-  /** Names of Allah sessions: set number 1–11, or 0 for a review-only session. */
+  /**
+   * Names of Allah sessions: the set number 1–11 the session introduces from
+   * (or practises, for keep/whole-set sessions); 0 when it introduces no new
+   * names (review-only and tricky sessions).
+   */
   setNumber?: number;
+  /** Ask a missed question once more, a few questions later in the session. */
+  requeueMisses?: boolean;
   questions: ExerciseQuestion[];
 }

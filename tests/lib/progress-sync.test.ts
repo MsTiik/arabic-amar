@@ -91,3 +91,34 @@ describe("mergeProgress", () => {
     expect(mergeProgress(local, remote).words.head.mastery).toBe(3);
   });
 });
+
+describe("mergeProgress firstSeenDay", () => {
+  test("keeps the earliest firstSeenDay and the newer record's other fields", () => {
+    const local = progress({
+      words: {
+        a: word({ attempts: 5, lastSeen: "2026-12-11T00:00:00.000Z", firstSeenDay: "2026-12-10" }),
+      },
+    });
+    const remote = progress({
+      words: {
+        a: word({ attempts: 1, lastSeen: "2026-12-09T00:00:00.000Z", firstSeenDay: "2026-12-08" }),
+      },
+    });
+    const merged = mergeProgress(local, remote).words.a;
+    expect(merged.firstSeenDay).toBe("2026-12-08");
+    expect(merged.attempts).toBe(5);
+  });
+
+  test("keeps the defined value when one side is missing", () => {
+    const withDay = word({ lastSeen: "2026-12-09T00:00:00.000Z", firstSeenDay: "2026-12-08" });
+    const without = word({ lastSeen: "2026-12-11T00:00:00.000Z" });
+    expect(
+      mergeProgress(progress({ words: { a: without } }), progress({ words: { a: withDay } })).words.a
+        .firstSeenDay,
+    ).toBe("2026-12-08");
+    expect(
+      mergeProgress(progress({ words: { a: withDay } }), progress({ words: { a: without } })).words.a
+        .firstSeenDay,
+    ).toBe("2026-12-08");
+  });
+});

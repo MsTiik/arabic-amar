@@ -70,6 +70,70 @@ export function gradedQuestionCount(deck: ExerciseDeck): number {
   return deck.questions.filter((question) => !question.intro).length;
 }
 
+/** Suffix on the id of a re-asked copy of a missed question. */
+export const REQUEUE_SUFFIX = "__again";
+
+export function isRequeuedCopy(question: ExerciseQuestion): boolean {
+  return question.id.endsWith(REQUEUE_SUFFIX);
+}
+
+/**
+ * Re-ask a missed question once: insert a copy (id suffixed `__again`) `gap`
+ * questions after the next one, or at the end if the deck is shorter. Intro
+ * cards, match-pairs questions and copies themselves are never requeued.
+ * Returns a new array; the input is untouched.
+ */
+export function requeueMissed(
+  questions: ExerciseQuestion[],
+  index: number,
+  gap = 3,
+): ExerciseQuestion[] {
+  const missed = questions[index];
+  if (
+    !missed ||
+    missed.intro ||
+    missed.kind === "match-pairs" ||
+    isRequeuedCopy(missed)
+  ) {
+    return questions;
+  }
+  const at = Math.min(index + 1 + gap, questions.length);
+  return [
+    ...questions.slice(0, at),
+    { ...missed, id: missed.id + REQUEUE_SUFFIX },
+    ...questions.slice(at),
+  ];
+}
+
+export interface AttemptRecord {
+  wordId: string;
+  correct: boolean;
+  opts: { dueReview: boolean; countInDaily?: boolean };
+}
+
+/**
+ * The progress attempts one answer should record. A paired unit records each
+ * of its words, but only the first moves the daily counters. A re-asked copy
+ * records nothing: it is extra practice only, so a same-day retry can't undo
+ * a lapse in the schedule or double-count a miss.
+ */
+export function attemptsToRecord(
+  question: ExerciseQuestion,
+  correct: boolean,
+  { dueReview }: { dueReview: boolean },
+): AttemptRecord[] {
+  if (isRequeuedCopy(question)) return [];
+  if (question.wordIds?.length) {
+    return question.wordIds.map((wordId, i) => ({
+      wordId,
+      correct,
+      opts: { dueReview, countInDaily: i === 0 },
+    }));
+  }
+  if (question.wordId) return [{ wordId: question.wordId, correct, opts: { dueReview } }];
+  return [];
+}
+
 export function speakerLabelFor(question: ExerciseQuestion): string {
   const arabic = question.audioArabic ?? question.promptArabic ?? "";
   const hint = question.promptHint?.trim();
