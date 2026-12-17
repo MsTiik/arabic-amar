@@ -38,7 +38,9 @@ export function AppDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4 py-6 backdrop-blur-sm"
+      // Phones: a bottom sheet, within thumb reach and clear of the home
+      // indicator. Larger screens: a centred card.
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-sm sm:items-center sm:px-4 sm:py-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -48,7 +50,7 @@ export function AppDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className="w-full max-w-md surface p-5 shadow-2xl"
+        className="app-dialog-panel surface max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto overscroll-contain p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl max-sm:rounded-b-none max-sm:rounded-t-[20px] sm:max-h-[calc(100dvh-3rem)] sm:pb-5"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

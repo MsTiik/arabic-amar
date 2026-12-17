@@ -149,7 +149,10 @@ export default function GrammarPage() {
                       <span
                         lang="ar"
                         dir="rtl"
-                        className="ml-2 font-arabic text-base font-normal text-foreground-soft"
+                        // Own line: inline, a wrapping RTL span puts its
+                        // margin on the far end, so the first Arabic word
+                        // ran into the English title.
+                        className="mt-1 block w-fit font-arabic text-base font-normal text-foreground-soft"
                       >
                         {lesson.titleArabic}
                       </span>

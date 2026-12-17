@@ -222,7 +222,7 @@ function StorageSaveWarning() {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-md items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-lg md:bottom-6 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-50"
+      className="fixed inset-x-3 bottom-[calc(var(--tabbar-height)+0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-lg md:bottom-6 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-50"
     >
       <p className="flex-1">
         Progress couldn&apos;t be saved on this device. Your browser may be in private mode or out

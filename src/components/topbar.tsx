@@ -2,13 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Flame, Snowflake, Target } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  Bell,
+  BellOff,
+  ChevronRight,
+  Ellipsis,
+  Flame,
+  Info,
+  Moon,
+  RefreshCw,
+  Snowflake,
+  Sun,
+  Target,
+} from "lucide-react";
 
 import { useProgress } from "@/lib/progress";
 import { useProgressSync } from "@/components/progress-sync-provider";
 import { FeedbackToggle } from "@/components/feedback-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { feedbackActions, useFeedbackPreference } from "@/lib/feedback";
+import { themeActions, useThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 
 const NAV = [
@@ -34,6 +48,10 @@ function useHideOnScroll() {
   useEffect(() => {
     function onScroll() {
       const y = window.scrollY;
+      // iOS rubber-band scrolling overshoots past the end of the page and
+      // springs back; ignore that so the bar doesn't flicker at the bottom.
+      const maxY = document.documentElement.scrollHeight - window.innerHeight;
+      if (y > maxY) return;
       if (y < 80) {
         setHidden(false);
       } else if (Math.abs(y - lastY.current) > 8) {
@@ -66,10 +84,10 @@ export function Topbar() {
         hidden && "-translate-y-full",
       )}
     >
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-3">
+      <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-2.5 md:gap-4 md:py-3">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[17px] font-semibold tracking-[-0.02em] focus-ring rounded-lg"
+          className="flex min-w-0 items-center gap-2.5 whitespace-nowrap text-[17px] font-semibold tracking-[-0.02em] focus-ring rounded-lg md:shrink-0"
           aria-label="Arabic AMAR home"
         >
           <span
@@ -78,7 +96,10 @@ export function Topbar() {
           >
             ع
           </span>
-          <span>
+          {/* On the narrowest phones (or with Display Zoom) the mark alone
+              carries the brand, so the stats and menu never get pushed off
+              screen. */}
+          <span className="truncate max-[359px]:sr-only">
             Arabic <span className="text-primary">AMAR</span>
           </span>
         </Link>
@@ -107,11 +128,11 @@ export function Topbar() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1 rounded-xl bg-muted/60 p-1 ring-1 ring-inset ring-hairline sm:gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-0.5 rounded-xl bg-muted/60 p-1 ring-1 ring-inset ring-hairline sm:gap-1.5">
             <div
               className={cn(
-                "chip !bg-transparent !shadow-none hover:!bg-card/70",
+                "chip !bg-transparent !px-2 !shadow-none hover:!bg-card/70 sm:!px-2.5",
                 streakActive ? "text-foreground" : "text-muted-foreground",
               )}
               title={
@@ -135,8 +156,18 @@ export function Topbar() {
               <SyncChip status={sync.status} signedIn={Boolean(sync.user)} />
             ) : null}
             <DailyGoalChip seen={seen} goal={goal} ratio={goalRatio} />
-            <FeedbackToggle className="!bg-transparent !shadow-none hover:!bg-card/70" />
-            <ThemeToggle className="!bg-transparent !shadow-none hover:!bg-card/70" />
+            <FeedbackToggle className="!bg-transparent !shadow-none hover:!bg-card/70 max-md:!hidden" />
+            <ThemeToggle className="!bg-transparent !shadow-none hover:!bg-card/70 max-md:!hidden" />
+            <PhoneMenu
+              hidden={hidden}
+              pathname={pathname}
+              freezes={freezesAvailable}
+              sync={
+                sync.configured
+                  ? { signedIn: Boolean(sync.user), status: sync.status }
+                  : null
+              }
+            />
           </div>
           <AboutNavLink pathname={pathname} />
         </div>
@@ -212,7 +243,7 @@ function DailyGoalChip({
   return (
     <div
       className={cn(
-        "chip !bg-transparent !shadow-none text-foreground hover:!bg-card/70",
+        "chip !bg-transparent !px-2 !shadow-none text-foreground hover:!bg-card/70 sm:!px-2.5",
         done && "!bg-success-soft hover:!bg-success-soft",
       )}
       title={`${seen} of ${goal} cards practiced today`}
@@ -237,5 +268,191 @@ function DailyGoalChip({
         {seen}/{goal}
       </span>
     </div>
+  );
+}
+
+/**
+ * Phones only. The sound and theme switches, sync and About live here instead
+ * of in the bar: they're changed rarely, and on a 320–390px screen the bar
+ * only has room for what you glance at every day (streak and today's goal).
+ */
+function PhoneMenu({
+  hidden,
+  pathname,
+  freezes,
+  sync,
+}: {
+  hidden: boolean;
+  pathname: string;
+  freezes: number;
+  sync: { signedIn: boolean; status: string } | null;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  const sounds = useFeedbackPreference();
+  const themePref = useThemePreference();
+
+  // Close when navigating or when the bar slides away on scroll. Adjusting
+  // state while rendering (rather than in an effect) avoids a flash of the
+  // stale open panel on the new page.
+  const [closeKey, setCloseKey] = useState({ pathname, hidden });
+  if (closeKey.pathname !== pathname || closeKey.hidden !== hidden) {
+    setCloseKey({ pathname, hidden });
+    if (open) setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: PointerEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  // Only read the OS scheme once the panel is open (client-only), so the
+  // server render never depends on it.
+  const dark =
+    open &&
+    (themePref === "dark" ||
+      (themePref === "system" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches));
+  const soundsOn = sounds === "on";
+
+  return (
+    <div ref={rootRef} className="md:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label="Settings and more"
+        className={cn(
+          "icon-btn focus-ring !shadow-none",
+          open ? "!bg-card text-foreground" : "!bg-transparent",
+        )}
+      >
+        <Ellipsis className="h-4 w-4" aria-hidden />
+      </button>
+
+      {open ? (
+        <div
+          id={panelId}
+          className="phone-menu surface absolute right-3 top-[calc(100%+0.375rem)] w-[min(18rem,calc(100vw-1.5rem))] p-1.5 text-sm"
+        >
+          <MenuSwitch
+            icon={soundsOn ? Bell : BellOff}
+            label="Answer sounds"
+            on={soundsOn}
+            onToggle={() => feedbackActions.toggle()}
+          />
+          <MenuSwitch
+            icon={dark ? Moon : Sun}
+            label="Dark mode"
+            on={dark}
+            onToggle={() => themeActions.toggle()}
+          />
+          {freezes > 0 ? (
+            <div className="flex min-h-11 items-center gap-3 px-3 text-muted-foreground">
+              <Snowflake className="h-4 w-4 text-primary" aria-hidden />
+              <span>
+                {freezes} streak freeze{freezes === 1 ? "" : "s"} ready
+              </span>
+            </div>
+          ) : null}
+          <div className="my-1 h-px bg-hairline" role="separator" />
+          {sync ? (
+            <MenuLink href="/sync" icon={RefreshCw} label="Sync progress">
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span
+                  className={cn(
+                    "h-2 w-2 rounded-full",
+                    sync.signedIn ? "bg-success" : "bg-muted-foreground",
+                  )}
+                  aria-hidden
+                />
+                {sync.signedIn
+                  ? sync.status === "syncing"
+                    ? "Syncing"
+                    : "On"
+                  : "Off"}
+              </span>
+            </MenuLink>
+          ) : null}
+          <MenuLink href="/about" icon={Info} label="About Arabic AMAR" />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function MenuSwitch({
+  icon: Icon,
+  label,
+  on,
+  onToggle,
+}: {
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  label: string;
+  on: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={onToggle}
+      className="flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left font-medium active:bg-muted focus-ring"
+    >
+      <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
+      <span className="flex-1">{label}</span>
+      <span
+        className={cn(
+          "relative h-6 w-10 shrink-0 rounded-full transition-colors",
+          on ? "bg-primary" : "bg-muted ring-1 ring-inset ring-hairline-strong",
+        )}
+        aria-hidden
+      >
+        <span
+          className={cn(
+            "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.25)] transition-transform",
+            on ? "translate-x-[1.125rem]" : "translate-x-0.5",
+          )}
+        />
+      </span>
+    </button>
+  );
+}
+
+function MenuLink({
+  href,
+  icon: Icon,
+  label,
+  children,
+}: {
+  href: string;
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  label: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-11 items-center gap-3 rounded-[10px] px-3 font-medium active:bg-muted focus-ring"
+    >
+      <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
+      <span className="flex-1">{label}</span>
+      {children}
+      <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
+    </Link>
   );
 }

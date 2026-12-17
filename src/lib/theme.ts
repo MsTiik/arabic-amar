@@ -2,6 +2,8 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
+import { THEME_COLORS } from "@/lib/theme-colors";
+
 export const THEME_STORAGE_KEY = "arabic-amar:theme:v1";
 
 /** "system" follows OS preference; "light" / "dark" are explicit overrides. */
@@ -66,6 +68,11 @@ function applyTheme(pref: ThemePreference): void {
   root.classList.toggle("dark", resolved === "dark");
   root.dataset.themePref = pref;
   root.style.colorScheme = resolved;
+  // The layout ships one theme-color per OS colour scheme; once the app
+  // knows the user's own choice, point every one of them at it.
+  document
+    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+    .forEach((meta) => meta.setAttribute("content", THEME_COLORS[resolved]));
 }
 
 const listeners = new Set<() => void>();

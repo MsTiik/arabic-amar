@@ -190,7 +190,12 @@ function VocabThemePage({ theme }: { theme: NonNullable<ReturnType<typeof getLev
         description={theme.description}
       >
         <PractiseDeckButton href={`/levels/level-2/${theme.slug}`} />
-        <Link href="/vocabulary" className="btn btn-secondary btn-sm">
+        {/* Long label: let it wrap on narrow phones instead of running off
+            the edge (.btn is nowrap). */}
+        <Link
+          href="/vocabulary"
+          className="btn btn-secondary btn-sm h-auto min-h-8 max-w-full whitespace-normal py-1.5 text-left"
+        >
           Search these words in the vocabulary bank
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
