@@ -285,7 +285,7 @@ export function InteractiveArabicReading({
             role="dialog"
             aria-label="Word meaning"
             ref={sheetRef}
-            className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 px-3 pb-2 sm:hidden"
+            className="fixed inset-x-0 bottom-[calc(var(--tabbar-height)+0.5rem+env(safe-area-inset-bottom))] z-40 px-3 pb-2 sm:hidden"
           >
             <div className={cn("feedback-enter rounded-[14px] border p-4 shadow-2xl", selectedStyle.panel)}>
               <div className="flex items-start gap-3">

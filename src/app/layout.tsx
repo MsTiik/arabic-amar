@@ -11,6 +11,7 @@ import { Topbar } from "@/components/topbar";
 import { WhatsNewDialog } from "@/components/whats-new-dialog";
 import { SALAHFLOW_URL, SITE_CONTACT_EMAIL } from "@/lib/site";
 import { themeBootstrapScript } from "@/lib/theme";
+import { THEME_COLORS } from "@/lib/theme-colors";
 import "./globals.css";
 
 const inter = Inter({
@@ -52,7 +53,12 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#1f4451",
+  // Match the page background so the status bar blends into the app.
+  // `applyTheme` repoints these at the in-app light/dark choice at runtime.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+  ],
 };
 
 export default function RootLayout({

@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { THEME_COLORS } from "@/lib/theme-colors";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Arabic Amar — Quranic Arabic learning",
@@ -10,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#faf9f5",
-    theme_color: "#3e5f6d",
+    background_color: THEME_COLORS.light,
+    theme_color: THEME_COLORS.light,
     icons: [
       {
         src: "/icon-192.png",
