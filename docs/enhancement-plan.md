@@ -1,6 +1,7 @@
 # Enhancement plan: get Arabic Amar growing again
 
 Written 22 December 2026, from PostHog data and a read of the code at `b961201`.
+Visitor figures corrected the same day: the first version counted some people more than once (see "What this is based on").
 
 **The plan in one line:** one short lesson, one link, shared once a week.
 
@@ -14,15 +15,15 @@ The app is not getting worse. Fewer people are being sent to it, and little brin
 
 | | Before | Latest |
 |---|---|---|
-| New visitors | 96 (9–29 Nov) | **37** (30 Nov–20 Dec) |
-| Practised on their first day | 38 of 96, 40% (9–29 Nov) | **20 of 37, 54%** (30 Nov–20 Dec) |
-| New learners who practised again within 7 days | 14 of 27, 52% (started 9–15 Nov) | **8 of 38, 21%** (started 16 Nov–13 Dec) |
+| New visitors | 81 (9–29 Nov) | **19** (30 Nov–20 Dec) |
+| Practised on their first day | 37 of 81, 46% (9–29 Nov) | **9 of 19, 47%** (30 Nov–20 Dec) |
+| New learners who practised again within 7 days | 14 of 27, 52% (started 9–15 Nov) | **8 of 29, 28%** (started 16 Nov–13 Dec) |
 
 ### Why
 
-1. **Growth depends on shared links, and sharing isn't regular.** From 12 Oct to 20 Dec, 202 of 233 new visitors (87%) arrived with no referrer, which usually means WhatsApp or a typed address. Bursts of new visitors came around new lessons (30 Sep, 25–26 Oct, 11–12 Nov).
+1. **Growth depends on shared links, and sharing isn't regular.** From 12 Oct to 20 Dec, 128 of 155 new visitors (83%) arrived with no referrer, which usually means WhatsApp or a typed address. Bursts of new visitors came around new lessons (30 Sep, 25–26 Oct, 11–12 Nov).
 2. **A shared link sells itself badly.** The site has no preview image or preview text. Most people land on the homepage, which greets first-time visitors with "Welcome back".
-3. **Many people never start.** 132 of the 233 new visitors (57%) have never practised.
+3. **Many people never start.** 77 of the 155 new visitors (50%) have never practised.
 4. **Long sessions lose people.** Sessions started 25 Sep–22 Dec:
 
    | Cards in session | Finished |
@@ -38,6 +39,7 @@ The app is not getting worse. Fewer people are being sent to it, and little brin
 ### What this is based on, and how sure we are
 
 - The numbers are small. Treat them as direction, not proof.
+- People are counted after cleaning. A few people's browsers forget them between visits, so PostHog counts each visit as someone new. Those repeats are merged and crawlers are left out. The matching is by device, so the figures are close estimates. The PostHog dashboard still shows the higher, uncleaned counts.
 - The link between new lessons and bursts is a pattern. It has not been tested.
 - The course may be on a break, which would explain part of the December drop. See the open questions.
 - Return rates on iPhone are probably understated, because Safari can clear a site's storage after 7 days away and the same person then counts as new.
@@ -50,10 +52,12 @@ Measured over the first three full weeks (Monday to Sunday) after the first week
 
 | Measure | Baseline | Target |
 |---|---|---|
-| New visitors in three weeks | 37 (30 Nov–20 Dec) | 90 or more |
-| New visitors who practise on day one | 54% (30 Nov–20 Dec) | 60% or more |
-| New learners back within 7 days | 21% (started 16 Nov–13 Dec) | 35% or more |
+| New visitors in three weeks | 19 (30 Nov–20 Dec) | 75 or more |
+| New visitors who practise on day one | 47% (30 Nov–20 Dec) | 60% or more |
+| New learners back within 7 days | 28% (started 16 Nov–13 Dec) | 40% or more |
 | Lesson-link sessions finished | none yet | 85% or more |
+
+The visitor target is close to the best three weeks since mid-October (81, 9–29 Nov). The return target sits between the latest figure and the 52% reached by learners who started 9–15 Nov. Measure both with the same cleaned count, not the PostHog dashboard.
 
 ---
 
@@ -142,7 +146,7 @@ Ask the teacher to post it or mention it if possible. One link per message.
 
 ### Phase 3: bring people back (medium)
 
-People who finished four or more sessions on their first day came back 54% of the time (31 of 57). Those who finished one came back 16% of the time (3 of 19). Keen people do more anyway, so this shows where to test, not what causes it. (Learners who started 25 Sep–14 Dec.)
+People who finished four or more sessions on their first day came back within 7 days 48% of the time (22 of 46). Those who finished one came back 11% of the time (2 of 19). Keen people do more anyway, so this shows where to test, not what causes it. (Learners who started 25 Sep–14 Dec.)
 
 **3.1 Offer one more short session.** Build this with Phase 1.
 - The end screen currently offers "Run again" and "Back to practice".
@@ -157,7 +161,7 @@ People who finished four or more sessions on their first day came back 54% of th
 
 ### Phase 4: search basics (small, slow to pay off)
 
-Google, Bing and ChatGPT sent 24 of the 233 new visitors (12 Oct–20 Dec), and 3 of them practised. It's worth setting up, but it isn't the growth plan.
+Google and ChatGPT sent 21 of the 155 new visitors (12 Oct–20 Dec), and 3 of them practised. It's worth setting up, but it isn't the growth plan.
 
 - Add `src/app/sitemap.ts` and `src/app/robots.ts`. Both addresses return 404 today.
 - Add descriptions to topic, lesson and surah pages. Topic pages only set a title.
@@ -186,7 +190,7 @@ Compare complete weeks only, and don't judge a change on less than three weeks.
 
 ## 5. Not now
 
-- **More features or another redesign.** First-day practice is already improving. The gap is arrivals and returns.
+- **More features or another redesign.** First-day practice is holding steady at just under half. The bigger drop is in arrivals and returns.
 - **Search as the main plan.** Too slow, and search visitors rarely practise.
 - **Announcing all of Lessons 19–27 at once.** It uses nearly four months of weekly reasons to visit in one message.
 - **Required sign-up.** It would block the quick start that the lesson links depend on.
