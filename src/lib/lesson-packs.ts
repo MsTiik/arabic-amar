@@ -11,6 +11,10 @@ export function getLessonPack(slug: string): LessonPack | undefined {
   return LESSON_PACKS.find((pack) => pack.slug === slug);
 }
 
+export function lessonPacksForTopic(topicSlug: string): LessonPack[] {
+  return LESSON_PACKS.filter((pack) => pack.topicSlug === topicSlug);
+}
+
 export function lessonPackHref(pack: Pick<LessonPack, "slug">): string {
   return `/start/${pack.slug}`;
 }

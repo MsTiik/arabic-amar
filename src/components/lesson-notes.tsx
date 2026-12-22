@@ -5,6 +5,7 @@ import { ArabicText } from "@/components/arabic-text";
 import { Disclosure } from "@/components/disclosure";
 import { InteractiveArabicReading } from "@/components/interactive-arabic-reading";
 import { ChatDialogue, ChoicePractice, GapDialogue } from "@/components/lesson-notes-client";
+import { LessonPackList } from "@/components/lesson-pack-list";
 import { MarkedArabic } from "@/components/marked-arabic";
 import { PageHero } from "@/components/page-hero";
 import { PractiseDeckButton } from "@/components/practise-deck-button";
@@ -569,6 +570,8 @@ export function LessonNotesPage({ notes }: { notes: LevelTwoLessonNotes }) {
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </PageHero>
+
+      <LessonPackList topicSlug={notes.slug} />
 
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
