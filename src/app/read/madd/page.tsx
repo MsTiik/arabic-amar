@@ -53,7 +53,7 @@ export default function MaddPage() {
               key={m.slug}
               className="tile border-t-2 border-t-primary p-4 text-center sm:p-5"
             >
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {m.precededBy} +{" "}
                 <ArabicText variant="inline" as="span" className="text-lg">
                   {m.letter}ْ
@@ -117,7 +117,7 @@ export default function MaddPage() {
 
             <div className="mt-4 flex items-center justify-between gap-3 tile px-3 py-2">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Qur’ānic example
                 </span>
                 <div className="mt-1">
@@ -127,11 +127,11 @@ export default function MaddPage() {
                   <span className="ml-2 text-xs italic text-foreground-soft">
                     {m.example.translit}
                   </span>
-                  <span className="ml-2 text-[11px] text-muted-foreground">
+                  <span className="ml-2 text-xs text-muted-foreground">
                     — {m.example.gloss}
                   </span>
                   {m.example.citation ? (
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                       {m.example.citation}
                     </div>
                   ) : null}
@@ -179,7 +179,7 @@ function CompareBlock({
   const border = tone === "gold" ? "border-accent-gold/40" : "border-hairline";
   return (
     <div className={`tile border-t-2 ${border} p-4 text-center`}>
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         {title}
       </div>
       <div
@@ -190,7 +190,7 @@ function CompareBlock({
         {syllable}
       </div>
       <div className="text-xs italic text-foreground-soft">{translit}</div>
-      <div className="text-[10px] text-muted-foreground">{counts}</div>
+      <div className="text-xs text-muted-foreground">{counts}</div>
     </div>
   );
 }

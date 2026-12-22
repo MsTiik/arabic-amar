@@ -94,7 +94,7 @@ export function JoinLettersDemo() {
                   <span
                     className={cn(
                       "text-xs",
-                      isBreak ? "text-accent-gold" : "text-muted-foreground",
+                      isBreak ? "text-accent-amber" : "text-muted-foreground",
                     )}
                   >
                     {isBreak ? "‖" : "→"}
@@ -111,7 +111,7 @@ export function JoinLettersDemo() {
           type="button"
           onClick={removeLast}
           disabled={picked.length === 0}
-          className="rounded-md border border-hairline bg-background-soft px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40 focus-ring"
+          className="tap-target rounded-md border border-hairline bg-background-soft px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40 focus-ring"
         >
           ← Remove last
         </button>
@@ -119,7 +119,7 @@ export function JoinLettersDemo() {
           type="button"
           onClick={reset}
           disabled={picked.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-background-soft px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40 focus-ring"
+          className="tap-target inline-flex items-center gap-1.5 rounded-md border border-hairline bg-background-soft px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40 focus-ring"
         >
           <RefreshCcw className="h-3 w-3" aria-hidden /> Reset
         </button>
@@ -129,7 +129,7 @@ export function JoinLettersDemo() {
             key={s}
             type="button"
             onClick={() => loadSample(s)}
-            className="rounded-md border border-hairline bg-background-soft px-2.5 py-1 text-xs hover:bg-muted focus-ring"
+            className="tap-target rounded-md border border-hairline bg-background-soft px-2.5 py-1 text-xs hover:bg-muted focus-ring"
             lang="ar"
             dir="rtl"
           >

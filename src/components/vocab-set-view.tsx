@@ -384,7 +384,7 @@ function FormCell({
         <span lang="ar" dir="rtl" className="font-arabic text-xs font-semibold text-accent-rose sm:text-sm">
           {label.arabic}
         </span>
-        <span className="ml-1 text-[0.6rem] font-medium uppercase tracking-wider text-muted-foreground sm:ml-0 sm:block sm:text-[0.65rem]">
+        <span className="ml-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:ml-0 sm:block sm:text-xs">
           {label.english}
         </span>
       </dt>

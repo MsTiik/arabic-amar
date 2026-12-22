@@ -50,7 +50,7 @@ export function AccordionSection({
         </span>
         <span className="min-w-0 flex-1">
           {eyebrow ? (
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{eyebrow}</span>
+            <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">{eyebrow}</span>
           ) : null}
           <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
             <span className="text-base font-semibold leading-snug sm:text-lg">{title}</span>
@@ -68,7 +68,7 @@ export function AccordionSection({
           {contents?.length ? (
             <span className="mt-1.5 flex flex-wrap gap-1 group-open/section:hidden">
               {contents.map((item) => (
-                <span key={item} className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                <span key={item} className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                   {item}
                 </span>
               ))}

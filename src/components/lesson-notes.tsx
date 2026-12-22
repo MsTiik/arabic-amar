@@ -106,7 +106,7 @@ function LabelledTiles({ block }: { block: TableBlock }) {
     <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
       {block.rows.map((row, index) => (
         <li key={index} className="tile flex flex-col items-center gap-1 px-2 py-2 text-center">
-          <p className="text-[11px] font-semibold leading-tight text-muted-foreground">
+          <p className="text-xs font-semibold leading-tight text-muted-foreground">
             {typeof row[0] === "string" ? <Prose text={row[0]} /> : null}
           </p>
           {row[1] !== undefined ? <Cell cell={row[1]} center /> : null}
@@ -131,7 +131,7 @@ function PairCards({ block }: { block: TableBlock }) {
   const stacked = !short && !narrowFirst;
   return (
     <div>
-      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         <Prose text={block.columns[0]} />
         <span aria-hidden>{bothItems ? " → " : " · "}</span>
         <Prose text={block.columns[1]} />
@@ -174,7 +174,7 @@ function CompactTable({ block, split = true }: { block: TableBlock; split?: bool
     <div className="overflow-hidden rounded-[12px] border border-hairline bg-card" style={{ "--cols": template } as React.CSSProperties}>
       <div
         className={cn(
-          "gap-3 border-b border-hairline bg-background-soft/60 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:grid sm:px-4 sm:[grid-template-columns:var(--cols)]",
+          "gap-3 border-b border-hairline bg-background-soft/60 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:grid sm:px-4 sm:[grid-template-columns:var(--cols)]",
           plain ? "grid grid-cols-2" : "hidden",
         )}
       >
@@ -195,7 +195,7 @@ function CompactTable({ block, split = true }: { block: TableBlock; split?: bool
               ) : (
                 <div key={cellIndex} className="min-w-0">
                   {plain ? null : (
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground sm:hidden">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground sm:hidden">
                       <Prose text={block.columns[cellIndex]} />
                     </p>
                   )}
@@ -233,7 +233,7 @@ function QuranCard({ example }: { example: QuranExample }) {
   const reference = `${example.surahName} ${example.surah}:${example.ayah}`;
   return (
     <li className="flex h-full flex-col gap-1.5 rounded-[12px] border border-hairline border-l-4 border-l-accent-gold bg-card p-3">
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         <a
           href={`https://quran.com/${example.surah}/${example.ayah}`}
           target="_blank"
@@ -254,7 +254,7 @@ function QuranCard({ example }: { example: QuranExample }) {
         text={example.text}
         variant="display"
         className="text-xl leading-[2] text-foreground sm:text-2xl"
-        markClassName="text-accent-gold"
+        markClassName="text-accent-amber"
       />
       <p className="text-sm leading-snug text-foreground-soft">{example.english}</p>
       <p className="mt-auto border-t border-hairline pt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-[13px]">

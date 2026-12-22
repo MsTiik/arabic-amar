@@ -137,7 +137,7 @@ export function RuleTableCard({ rule, className }: Props) {
 function ComponentChip({ component }: { component: { label: string; arabic: string; caveat?: string } }) {
   return (
     <div className="flex min-w-[7.5rem] flex-col tile px-3 py-2 sm:min-w-[8.5rem] sm:px-4 sm:py-3">
-      <span className="text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground">
+      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {component.label}
       </span>
       {component.arabic ? (

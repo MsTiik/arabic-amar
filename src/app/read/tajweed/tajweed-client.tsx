@@ -19,7 +19,7 @@ export function AdvancedTajweedToggle({ groups }: { groups: TajweedGroup[] }) {
         aria-expanded={open}
       >
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground-soft">
+          <p className="text-xs font-semibold uppercase tracking-wider text-foreground-soft">
             Not urgent for a beginner
           </p>
           <h2 className="mt-0.5 text-base text-foreground sm:text-lg font-display">
@@ -102,7 +102,7 @@ function TajweedRuleRow({ rule }: { rule: TajweedRule }) {
 
       {rule.triggerLetters && rule.triggerLetters.length > 0 ? (
         <div className="mb-3">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Trigger letters
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -122,7 +122,7 @@ function TajweedRuleRow({ rule }: { rule: TajweedRule }) {
       ) : null}
 
       <div className="space-y-2">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Example{rule.examples.length > 1 ? "s" : ""}
         </p>
         {rule.examples.map((ex, i) => (
@@ -138,7 +138,7 @@ function TajweedRuleRow({ rule }: { rule: TajweedRule }) {
                 <span className="italic text-foreground-soft">{ex.translit}</span>
                 <span className="text-muted-foreground">— {ex.gloss}</span>
                 {ex.citation ? (
-                  <span className="text-[10px] text-muted-foreground">({ex.citation})</span>
+                  <span className="text-xs text-muted-foreground">({ex.citation})</span>
                 ) : null}
               </div>
             </div>

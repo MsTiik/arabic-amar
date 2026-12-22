@@ -35,7 +35,7 @@ function StatCell({
   return (
     <div className="flex flex-col items-center justify-center gap-1.5 px-3 py-3 text-center">
       <p
-        className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+        className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
         title={tooltip}
       >
         {label}

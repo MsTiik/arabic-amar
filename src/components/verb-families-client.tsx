@@ -210,7 +210,7 @@ function ExploreMode({
             ) : null}
           </div>
           <div className="shrink-0 self-start tile border-l-2 border-l-accent-gold px-3 py-1.5 text-center sm:px-4 sm:py-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Root
             </p>
             <ArabicText variant="display" className="text-2xl">
@@ -240,7 +240,7 @@ function ExploreMode({
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {family.relatedForms.map((form) => (
                 <div key={`${form.label}-${form.arabic}`} className="tile p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                     {form.label}
                   </p>
                   <ArabicText variant="display" className="mt-2 text-3xl">
@@ -491,7 +491,7 @@ function FamilyFormCard({
           <p className={cn("text-xs font-bold uppercase tracking-wide", style.accent)}>
             {meta.shortLabel}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {meta.grammarLabel} · {meta.prompt}
           </p>
         </div>
@@ -585,7 +585,7 @@ function SortMode() {
             </p>
           </div>
           <div className="shrink-0 tile px-3 py-1.5 text-center sm:px-4 sm:py-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Score</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-primary">Score</p>
             <p className="text-xl font-bold tabular-nums">{score}</p>
           </div>
         </div>
@@ -634,7 +634,7 @@ function SortMode() {
                     <p className={cn("text-xs font-bold uppercase tracking-wide", style.accent)}>
                       {meta.shortLabel}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">{meta.grammarLabel}</p>
+                    <p className="text-xs text-muted-foreground">{meta.grammarLabel}</p>
                   </div>
                   {status !== "building" ? (
                     slotCorrect ? (
@@ -654,7 +654,7 @@ function SortMode() {
                       {family.forms[tileKey].transliteration}
                     </p>
                     {status === "building" ? (
-                      <p className="mt-2 text-[11px] text-muted-foreground">Tap to move it</p>
+                      <p className="mt-2 text-xs text-muted-foreground">Tap to move it</p>
                     ) : null}
                   </div>
                 ) : (

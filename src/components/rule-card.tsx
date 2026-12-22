@@ -50,7 +50,7 @@ export function RuleCard({ rule, className }: Props) {
                         key={partIndex}
                         className="rounded-md border border-hairline/70 bg-card/70 p-2"
                       >
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           {part.label}
                         </p>
                         {part.arabic ? (

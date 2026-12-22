@@ -25,7 +25,7 @@ export function FoundationsCard({ className }: { className?: string }) {
             ب
           </span>
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-gold/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent-gold ring-1 ring-inset ring-accent-gold/20">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-gold/15 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-accent-gold ring-1 ring-inset ring-accent-gold/20">
           <Sparkles className="h-3 w-3" aria-hidden />
           Qurʼān reading
         </span>

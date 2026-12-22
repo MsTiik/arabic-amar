@@ -4,17 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  Bell,
-  BellOff,
   ChevronRight,
   Ellipsis,
   Flame,
   Info,
   Moon,
   RefreshCw,
+  ScrollText,
   Snowflake,
   Sun,
   Target,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 
 import { useProgress } from "@/lib/progress";
@@ -348,8 +349,11 @@ function PhoneMenu({
           id={panelId}
           className="phone-menu surface absolute right-3 top-[calc(100%+0.375rem)] w-[min(18rem,calc(100vw-1.5rem))] p-1.5 text-sm"
         >
+          {/* Grammar has no tab of its own on phones: five is all that fits. */}
+          <MenuLink href="/grammar" icon={ScrollText} label="Grammar" />
+          <div className="my-1 h-px bg-hairline" role="separator" />
           <MenuSwitch
-            icon={soundsOn ? Bell : BellOff}
+            icon={soundsOn ? Volume2 : VolumeX}
             label="Answer sounds"
             on={soundsOn}
             onToggle={() => feedbackActions.toggle()}

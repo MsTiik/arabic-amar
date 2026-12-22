@@ -177,7 +177,7 @@ function MistakeCard({
           <p className={cn("font-medium", found ? "text-success" : "text-danger")}>
             {found ? "Yes, that’s the mistake." : "That word is fine. The mistake is crossed out above."}
           </p>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Corrected</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Corrected</p>
           <p dir="rtl" lang="ar" className="font-arabic text-xl leading-loose text-foreground">
             {item.answer.tokens.map((token, wordIndex) => (
               <span key={wordIndex} className={cn(wordIndex >= fixedFrom && wordIndex < fixedTo && "font-bold text-success")}>
@@ -337,12 +337,12 @@ function MatchingExercise({ drill }: { drill: MatchDrill }) {
 
       {answers.length ? (
         <div className="mt-4 border-t border-hairline pt-3">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Write the phrase</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Write the phrase</p>
           <ul className="mt-2 grid gap-2 md:grid-cols-2">
             {answers.map((pair) => (
               <li key={pair.id} className="tile p-3">
                 {pair.example ? (
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary">Example</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary">Example</span>
                 ) : null}
                 <SentenceBlock sentence={pair.answer} />
               </li>
@@ -458,7 +458,7 @@ function OrderCard({ item, number }: { item: LevelTwoOrderItem; number: number }
 
       {showAnswer ? (
         <div className="border-t border-hairline pt-2" aria-live="polite">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {matches
               ? "Matches the suggested sentence"
               : complete

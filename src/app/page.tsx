@@ -7,11 +7,13 @@ import { FoundationsCard } from "@/components/foundations-card";
 import { NamesOfAllahTeaser } from "@/components/names-of-allah-teaser";
 import { RefreshContentButton } from "@/components/refresh-content-button";
 import { CURRICULUM_LEVELS } from "@/data/curriculum";
+import { getCourseStats } from "@/lib/course-stats";
 import { getSiteContent } from "@/lib/content";
 import { getStudyContent } from "@/lib/study-cards";
 
 export default function Home() {
   const content = getSiteContent();
+  const stats = getCourseStats(content);
   const study = getStudyContent(content);
 
   return (
@@ -28,7 +30,7 @@ export default function Home() {
             </p>
             <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
               <Link href="/vocabulary" className="rounded hover:text-foreground focus-ring">
-                <span className="font-semibold text-foreground-soft tabular-nums">{content.vocab.length}</span> words
+                <span className="font-semibold text-foreground-soft tabular-nums">{stats.words}</span> words
               </Link>
               <span aria-hidden>·</span>
               <Link href="/grammar" className="rounded hover:text-foreground focus-ring">
@@ -36,7 +38,11 @@ export default function Home() {
               </Link>
               <span aria-hidden>·</span>
               <Link href="/topics" className="rounded hover:text-foreground focus-ring">
-                <span className="font-semibold text-foreground-soft tabular-nums">{content.lessons.length}</span> lessons
+                <span className="font-semibold text-foreground-soft tabular-nums">{stats.levelOneLessons}</span> Level 1 lessons
+              </Link>
+              <span aria-hidden>·</span>
+              <Link href="/levels/level-2" className="rounded hover:text-foreground focus-ring">
+                <span className="font-semibold text-foreground-soft tabular-nums">{stats.levelTwoTopics}</span> Level 2 topics
               </Link>
             </p>
           </div>
@@ -54,9 +60,7 @@ export default function Home() {
             <CurriculumLevelCard
               key={level.slug}
               level={level}
-              vocab={content.vocab.filter((entry) =>
-                entry.topicSlugs.some((slug) => level.topicSlugs.includes(slug)),
-              )}
+              wordIds={stats.wordIdsByLevel[level.slug]}
             />
           ))}
         </div>

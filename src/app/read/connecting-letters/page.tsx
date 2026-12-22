@@ -68,7 +68,7 @@ export default function ConnectingLettersPage() {
               <span className="font-arabic text-sm text-foreground-soft">
                 {l.nameArabic}
               </span>
-              <span className="text-[11px] italic text-muted-foreground" dir="ltr">
+              <span className="text-xs italic text-muted-foreground" dir="ltr">
                 {l.name}
               </span>
             </div>

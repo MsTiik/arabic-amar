@@ -62,7 +62,7 @@ export function StripAction({
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
-      className="inline-flex items-center gap-1 text-xs font-semibold text-primary focus-ring"
+      className="tap-target inline-flex items-center gap-1 py-1 text-xs font-semibold text-primary focus-ring"
     >
       <Icon className="h-3.5 w-3.5" aria-hidden />
       {children}

@@ -267,7 +267,7 @@ function NameSetSection({
                 Set {set.number}
               </span>
               {isCurrent ? (
-                <span className="chip bg-accent-gold-soft px-2 py-0.5 text-[11px] font-bold text-foreground">
+                <span className="chip bg-accent-gold-soft px-2 py-0.5 text-xs font-bold text-foreground">
                   Current
                 </span>
               ) : null}
@@ -342,7 +342,7 @@ function NameRow({
             {tag ? (
               <span
                 className={cn(
-                  "chip ml-2 px-2 py-0.5 align-middle text-[11px] font-bold",
+                  "chip ml-2 px-2 py-0.5 align-middle text-xs font-bold",
                   tag === "tricky" ? "bg-danger-soft text-danger" : "bg-accent-gold-soft text-foreground",
                 )}
               >
@@ -448,7 +448,7 @@ function PacePicker({ pace }: { pace: number }) {
           aria-pressed={pace === choice}
           onClick={() => setNamesPace(choice)}
           className={cn(
-            "rounded-[10px] px-2.5 py-1 font-semibold ring-1 ring-inset focus-ring",
+            "tap-target min-w-9 rounded-[10px] px-2.5 py-1 font-semibold ring-1 ring-inset focus-ring",
             pace === choice
               ? "bg-white/20 text-white ring-2 ring-accent-gold"
               : "bg-white/10 text-white ring-white/20 hover:bg-white/15",

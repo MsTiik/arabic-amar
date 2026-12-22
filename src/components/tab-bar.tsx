@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookA, Dumbbell, GraduationCap, Home, ScrollText } from "lucide-react";
+import { BookA, BookOpenText, Dumbbell, GraduationCap, Home } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 
+// Grammar is reached from Lessons and the topbar's menu, so its pages (and the
+// course levels) light up the Lessons tab.
 const TABS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/topics", label: "Lessons", icon: GraduationCap },
-  { href: "/vocabulary", label: "Vocab", icon: BookA },
-  { href: "/grammar", label: "Grammar", icon: ScrollText },
-  { href: "/practice", label: "Practice", icon: Dumbbell },
+  { href: "/", label: "Home", icon: Home, sections: [] },
+  { href: "/topics", label: "Lessons", icon: GraduationCap, sections: ["/topics", "/levels", "/grammar"] },
+  { href: "/read", label: "Foundations", icon: BookOpenText, sections: ["/read"] },
+  { href: "/vocabulary", label: "Vocab", icon: BookA, sections: ["/vocabulary"] },
+  { href: "/practice", label: "Practice", icon: Dumbbell, sections: ["/practice"] },
 ];
 
 /** Thumb-friendly bottom navigation for the main sections, phones only. */
@@ -30,7 +32,7 @@ export function TabBar() {
       <div className="grid h-[var(--tabbar-height)] grid-cols-5">
         {TABS.map((tab) => {
           const active =
-            tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
+            tab.href === "/" ? pathname === "/" : tab.sections.some((section) => pathname.startsWith(section));
           const Icon = tab.icon;
           return (
             <Link
@@ -38,7 +40,7 @@ export function TabBar() {
               href={tab.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group relative flex flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition-colors focus-ring",
+                "group relative flex flex-col items-center justify-center gap-0.5 text-xs font-medium max-[359px]:tracking-tight transition-colors focus-ring",
                 active ? "text-foreground" : "text-muted-foreground",
               )}
             >

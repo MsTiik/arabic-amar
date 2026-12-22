@@ -5,7 +5,7 @@
 // working offline once the app shell is cached.
 
 const CACHE_NAME = "arabic-amar-v1";
-const PRECACHE_URLS = ["/", "/practice", "/vocabulary", "/topics", "/grammar"];
+const PRECACHE_URLS = ["/", "/practice", "/vocabulary", "/vocabulary/words.json", "/topics", "/read", "/grammar"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -58,8 +58,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (request.mode === "navigate" || request.destination === "document") {
-    // Network-first: prefer fresh pages, fall back to cache when offline.
+  if (request.mode === "navigate" || request.destination === "document" || url.pathname === "/vocabulary/words.json") {
+    // Network-first: prefer fresh pages (and the vocabulary page's words), fall back to cache when offline.
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -72,7 +72,7 @@ self.addEventListener("fetch", (event) => {
         .catch(() =>
           caches
             .match(request)
-            .then((cached) => cached || caches.match("/practice"))
+            .then((cached) => cached || (request.mode === "navigate" ? caches.match("/practice") : Response.error()))
         )
     );
   }

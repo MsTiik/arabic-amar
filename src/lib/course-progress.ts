@@ -13,7 +13,6 @@ export interface CourseProgress {
   startedWords: number;
   /** 0..1 share of the vocabulary bank that is mastered. */
   masteredFraction: number;
-  lessonsTotal: number;
   lessonsCovered: number;
   /** The first lesson that still has words to introduce, or null when done. */
   nextLesson: { slug: string; name: string; href: string; newCount: number } | null;
@@ -42,7 +41,6 @@ export function getCourseProgress(
     masteredWords: summary.mastered,
     startedWords: summary.started,
     masteredFraction: summary.total > 0 ? summary.mastered / summary.total : 0,
-    lessonsTotal: ordered.length,
     lessonsCovered,
     nextLesson,
   };

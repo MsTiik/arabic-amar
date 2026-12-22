@@ -47,7 +47,7 @@ export function QuranFrequencyDeck() {
             High-frequency lemmas that account for roughly half of every word
             in the muṣḥaf.
           </p>
-          <p className="mt-1 text-xs text-foreground-soft/80 tabular-nums">
+          <p className="mt-1 text-xs text-foreground-soft tabular-nums">
             {TOP_QURAN_WORDS.length} words · {groups.length} categories
           </p>
         </div>
@@ -148,7 +148,7 @@ function FrequencyCard({ word }: { word: QuranFrequencyWord }) {
         {word.english}
       </p>
       {word.root ? (
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           Root&nbsp;
           <ArabicText variant="inline" className="font-semibold">
             {word.root}

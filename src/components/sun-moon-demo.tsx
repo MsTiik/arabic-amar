@@ -56,7 +56,7 @@ export function SunMoonDemo() {
 
       <div className="mt-5 grid gap-4 sm:grid-cols-3">
         <div className="tile p-4 text-center">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Bare noun
           </div>
           <div className="my-2 font-arabic-display text-3xl" lang="ar" dir="rtl">
@@ -68,7 +68,7 @@ export function SunMoonDemo() {
         </div>
 
         <div className="tile border-t-2 border-t-primary p-4 text-center">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Plus ’al-’ prefix
           </div>
           <div className="my-2 font-arabic-display text-3xl" lang="ar" dir="rtl">
@@ -90,13 +90,13 @@ export function SunMoonDemo() {
             category === "sun" ? "border-t-accent-gold" : "border-t-primary",
           )}
         >
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             First letter
           </div>
           <div
             className={cn(
               "my-2 font-arabic-display text-3xl",
-              category === "sun" ? "text-accent-gold" : "text-primary",
+              category === "sun" ? "text-accent-amber" : "text-primary",
             )}
             lang="ar"
             dir="rtl"

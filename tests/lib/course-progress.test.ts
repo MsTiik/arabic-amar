@@ -57,7 +57,6 @@ describe("getCourseProgress", () => {
     expect(c.totalWords).toBe(3);
     expect(c.masteredWords).toBe(0);
     expect(c.masteredFraction).toBe(0);
-    expect(c.lessonsTotal).toBe(2);
     expect(c.lessonsCovered).toBe(0);
     expect(c.nextLesson).toEqual({ slug: "body-parts", name: "Body Parts", href: "/topics/body-parts", newCount: 2 });
   });
