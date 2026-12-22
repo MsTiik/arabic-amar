@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -30,9 +30,58 @@ import {
 import { getCourseProgress } from "@/lib/course-progress";
 import { cn } from "@/lib/cn";
 import type { Topic, VocabEntry } from "@/lib/types";
+import { isReturningLearner } from "@/lib/whats-new";
+
+const noopSubscribe = () => () => {};
+
+/**
+ * Top of the homepage: a short welcome on a first visit, the dashboard after
+ * that. Until saved progress is readable both are in the page, and
+ * globals.css shows only the one for this visitor (see learner-status.ts).
+ */
+export function HomeHero(props: { vocab: VocabEntry[]; topics: Topic[] }) {
+  const progress = useProgress();
+  const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  if (ready) {
+    return isReturningLearner(progress) ? <DashboardHero {...props} /> : <FirstVisitHero />;
+  }
+  return (
+    <>
+      <div className="first-visit-view">
+        <FirstVisitHero />
+      </div>
+      <div className="returning-view">
+        <DashboardHero {...props} />
+      </div>
+    </>
+  );
+}
+
+function FirstVisitHero() {
+  return (
+    <section className="py-4 sm:py-8">
+      <h1 className="font-display max-w-2xl text-[2rem] leading-[1.1] text-foreground sm:text-[2.6rem]">
+        Learn Quranic Arabic, a few words at a time
+      </h1>
+      <p className="mt-3 max-w-xl text-base leading-relaxed text-foreground-soft">
+        Short practice sessions with the words and grammar from the AMAR Arabic Programme. Free, no
+        sign-up needed.
+      </p>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <Link href="/practice?deck=new" className="btn btn-primary focus-ring">
+          <Sparkles className="h-4 w-4" aria-hidden />
+          Start with 10 words
+        </Link>
+        <Link href="/read" className="btn btn-secondary focus-ring">
+          I can&apos;t read Arabic yet
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 /** `vocab` and `topics` are the study set: Level 1 words plus the Level 2 flashcards. */
-export function DashboardHero({ vocab, topics }: { vocab: VocabEntry[]; topics: Topic[] }) {
+function DashboardHero({ vocab, topics }: { vocab: VocabEntry[]; topics: Topic[] }) {
   const [goalDialogOpen, setGoalDialogOpen] = useState(false);
   const [goalInput, setGoalInput] = useState("");
   const progress = useProgress();

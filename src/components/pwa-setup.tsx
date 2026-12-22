@@ -4,6 +4,8 @@ import { useEffect, useSyncExternalStore } from "react";
 import { Share, SquarePlus, X } from "lucide-react";
 
 import { trackEvent } from "@/lib/analytics";
+import { useProgress } from "@/lib/progress";
+import { isReturningLearner } from "@/lib/whats-new";
 
 const DISMISS_KEY = "arabic-amar:install-hint:v1";
 
@@ -35,10 +37,13 @@ function dismiss() {
 /**
  * Registers the service worker (production only, to keep dev caching sane)
  * and shows a one-time "Add to Home Screen" hint to iPhone/iPad visitors,
- * where the browser never prompts on its own.
+ * where the browser never prompts on its own. The hint waits until someone has
+ * practised, and the `install-hint` class keeps it off running sessions, where
+ * it would cover the answer buttons.
  */
 export function PwaSetup() {
-  const showHint = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const installable = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const showHint = isReturningLearner(useProgress()) && installable;
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -59,7 +64,7 @@ export function PwaSetup() {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 bottom-[calc(var(--tabbar-height)+0.75rem+env(safe-area-inset-bottom))] z-50 md:bottom-3 flex items-start gap-3 surface p-4 text-sm text-card-foreground shadow-lg"
+      className="install-hint fixed inset-x-3 bottom-[calc(var(--tabbar-height)+0.75rem+env(safe-area-inset-bottom))] z-50 md:bottom-3 flex items-start gap-3 surface p-4 text-sm text-card-foreground shadow-lg"
     >
       <div className="min-w-0">
         <p className="font-semibold">Install Arabic Amar</p>

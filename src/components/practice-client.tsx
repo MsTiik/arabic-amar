@@ -65,6 +65,7 @@ import {
 } from "@/lib/names-of-allah";
 import { useNamesPace } from "@/lib/names-pace";
 import { getLessonIdentity } from "@/lib/lesson-identity";
+import { countReadyTomorrow, nextStepLabel, planNextStep } from "@/lib/next-step";
 
 interface Props {
   vocab: VocabEntry[];
@@ -367,6 +368,34 @@ function PracticeSession({
     setRunKey((key) => key + 1);
   }
 
+  /** End screen: go straight into the words just missed, or a few new ones. */
+  function nextStepAfter(missedWordIds: string[]) {
+    const plan = planNextStep(missedWordIds, getNewWordIds(progress, vocab));
+    if (!plan) return null;
+    const ids = new Set(plan.wordIds);
+    const words = vocab.filter((v) => ids.has(v.id));
+    if (words.length === 0) return null;
+    const ready = countReadyTomorrow(progress, masteryWordIds);
+    return {
+      label: nextStepLabel(plan),
+      detail:
+        ready > 0
+          ? `Come back tomorrow: ${ready} ${ready === 1 ? "word" : "words"} will be ready to review.`
+          : undefined,
+      onStart: () => {
+        setManualDeck(
+          plan.kind === "missed"
+            ? makeMultipleChoiceDeck(words, vocab, "ar-to-en", {
+                id: "deck-missed",
+                title: "Words you missed",
+              })
+            : makeFlashcardDeck(words, { id: "deck-new", title: "Add new words" }),
+        );
+        setRunKey((key) => key + 1);
+      },
+    };
+  }
+
   if (activeDeck) {
     return (
       <ExerciseRunner
@@ -380,6 +409,7 @@ function PracticeSession({
             <NamesOfAllahNudge />
           ) : undefined
         }
+        nextStep={activeDeck.topicSlug === NAMES_OF_ALLAH_TOPIC_SLUG ? undefined : nextStepAfter}
         onExit={exitActive}
         onAttempt={(_wordId, correct, question) => {
           const dueReview = activeDeck.id === "deck-due";

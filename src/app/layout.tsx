@@ -9,7 +9,8 @@ import { PwaSetup } from "@/components/pwa-setup";
 import { TabBar } from "@/components/tab-bar";
 import { Topbar } from "@/components/topbar";
 import { WhatsNewDialog } from "@/components/whats-new-dialog";
-import { SALAHFLOW_URL, SITE_CONTACT_EMAIL } from "@/lib/site";
+import { learnerBootstrapScript } from "@/lib/learner-status";
+import { SALAHFLOW_URL, SITE_CONTACT_EMAIL, SITE_URL } from "@/lib/site";
 import { themeBootstrapScript } from "@/lib/theme";
 import { THEME_COLORS } from "@/lib/theme-colors";
 import "./globals.css";
@@ -32,12 +33,17 @@ const notoArabic = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Arabic Amar — Quranic Arabic learning",
     template: "%s · Arabic Amar",
   },
   description:
-    "Gamified Quranic Arabic vocabulary practice from the AMAR Arabic Programme study notes.",
+    "Learn Quranic Arabic a few words at a time. Short practice sessions from the AMAR Arabic Programme. Free, no sign-up needed.",
+  // No title or description here: each page's own are used in its preview.
+  // The picture is src/app/opengraph-image.png.
+  openGraph: { type: "website", siteName: "Arabic Amar", locale: "en_GB" },
+  twitter: { card: "summary_large_image" },
   applicationName: "Arabic Amar",
   appleWebApp: {
     capable: true,
@@ -79,6 +85,7 @@ export default function RootLayout({
             before paint, preventing a flash of the wrong theme. Must run
             synchronously before the body renders. */}
         <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
+        <script dangerouslySetInnerHTML={{ __html: learnerBootstrapScript }} />
       </head>
       <body className="min-h-full bg-background text-foreground flex flex-col">
         <ProgressSyncProvider>
