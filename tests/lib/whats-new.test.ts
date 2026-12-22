@@ -131,3 +131,10 @@ describe("markWhatsNewSeen", () => {
     expect(() => markWhatsNewSeen(throwingStorage)).not.toThrow();
   });
 });
+
+test("the pop-up never covers a shared lesson link", () => {
+  const storage = memoryStorage();
+  const progress = returningProgress();
+  expect(shouldShowWhatsNew({ progress, storage, pathname: "/" })).toBe(true);
+  expect(shouldShowWhatsNew({ progress, storage, pathname: "/start/family" })).toBe(false);
+});

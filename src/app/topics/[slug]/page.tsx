@@ -126,7 +126,7 @@ export default async function TopicPage({
                   <PracticeLink
                     href={`/practice?topic=${slug}&kind=flashcard`}
                     title="Flashcards"
-                    description="Tap to flip and self-rate every word in this lesson."
+                    description="Tap to flip and rate yourself, up to 12 words at a time."
                   />
                   <PracticeLink
                     href={`/practice?topic=${slug}&kind=mc`}

@@ -15,6 +15,22 @@ export interface CloudProgressRow {
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+/** True when a page address is where an emailed sign-in link lands. */
+export function isSignInLinkLanding(href: string): boolean {
+  return /[#?&]access_token=/.test(href);
+}
+
+// Read on load: Supabase removes the token from the address once it is used.
+let signInLinkPending =
+  typeof window !== "undefined" && isSignInLinkLanding(window.location.href);
+
+/** Once per emailed-link sign-in: true the first time it is asked, then false. */
+export function takeSignInLinkArrival(): boolean {
+  const pending = signInLinkPending;
+  signInLinkPending = false;
+  return pending;
+}
+
 let client: SupabaseClient | null = null;
 
 export function isCloudSyncConfigured(): boolean {

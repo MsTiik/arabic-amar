@@ -18,6 +18,7 @@ export interface AnalyticsEvents {
     exercise_kind: string;
     question_count: number;
     topic_slug?: string;
+    /** Lesson links (/start/<pack>): the pack's slug. */
     lesson_id?: string;
     /** Names of Allah sessions: set 1–11, or 0 for a review-only session. */
     set_number?: number;
@@ -38,9 +39,16 @@ export interface AnalyticsEvents {
     accuracy: number;
     best_combo: number;
   };
+  /** A lesson link was passed on: from where, and how. */
+  lesson_shared: {
+    lesson_id: string;
+    place: "end_screen";
+    method: "share_sheet" | "copy_link";
+  };
   audio_played: { source: "word" | "letter"; mode: "recording" | "tts" };
   sync_code_requested: Props;
-  sync_signed_in: Props;
+  /** Signed in by typing the emailed code, or by opening the emailed link. */
+  sync_signed_in: { method: "code" | "link" };
   sync_signed_out: Props;
   app_installed: Props;
   /** The one-time "what's new" pop-up was closed: by trying the feature or dismissing it. */

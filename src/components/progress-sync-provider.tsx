@@ -20,6 +20,7 @@ import {
   saveCloudProgress,
   signInWithEmail,
   signOutOfSync,
+  takeSignInLinkArrival,
   verifyEmailCode,
   type SyncStatus,
 } from "@/lib/supabase-progress";
@@ -109,6 +110,9 @@ export function ProgressSyncProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user && takeSignInLinkArrival()) {
+        trackEvent("sync_signed_in", { method: "link" });
+      }
       setUser(session?.user ?? null);
       setStatus(session?.user ? "syncing" : "signed-out");
       setError("");
@@ -178,7 +182,7 @@ export function ProgressSyncProvider({ children }: { children: ReactNode }) {
         setError("");
         try {
           await verifyEmailCode(email, code);
-          trackEvent("sync_signed_in", {});
+          trackEvent("sync_signed_in", { method: "code" });
         } catch (err) {
           const message =
             err instanceof Error ? err.message : "Code verification failed.";
