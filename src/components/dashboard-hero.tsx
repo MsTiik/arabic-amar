@@ -190,8 +190,8 @@ function DashboardHero({ vocab, topics }: { vocab: VocabEntry[]; topics: Topic[]
             </div>
             <Stat
               icon={<GraduationCap className="h-3.5 w-3.5" />}
-              label="Mastered"
-              value={`${summary.mastered}/${summary.total}`}
+              label={summary.mastered > 0 ? "Mastered" : "Words started"}
+              value={summary.mastered > 0 ? `${summary.mastered}/${summary.total}` : String(summary.started)}
               tone="success"
               className="flex min-w-0 flex-col justify-center rounded-[14px] bg-success-soft p-3 ring-1 ring-inset ring-success/20 shadow-[var(--shadow-sm),inset_0_1px_0_oklch(1_0_0/40%)]"
             />
@@ -538,6 +538,9 @@ function DailyPathStepCard({
 function CourseProgressCard({ course }: { course: CourseProgress }) {
   const pct = Math.round(course.masteredFraction * 100);
   const next = course.nextLesson;
+  // Mastering a word takes days, so until the first one the card counts words
+  // started: a good first session should never read as "0 / 794".
+  const anyMastered = course.masteredWords > 0;
   return (
     <div
       className="surface mt-5 max-w-xl px-4 py-3"
@@ -549,27 +552,33 @@ function CourseProgressCard({ course }: { course: CourseProgress }) {
             Course progress
           </div>
           <div className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
-            {course.masteredWords} / {course.totalWords} words mastered
+            {anyMastered
+              ? `${course.masteredWords} / ${course.totalWords} words mastered`
+              : `${course.startedWords} ${course.startedWords === 1 ? "word" : "words"} started`}
           </div>
         </div>
-        <span className="chip !h-6 shrink-0 tabular-nums text-foreground-soft">
-          <Trophy className="h-3.5 w-3.5 text-accent-gold" aria-hidden />
-          {course.lessonsCovered} of {course.lessonsTotal} lessons covered
-        </span>
+        {course.lessonsCovered > 0 ? (
+          <span className="chip !h-6 shrink-0 tabular-nums text-foreground-soft">
+            <Trophy className="h-3.5 w-3.5 text-accent-gold" aria-hidden />
+            {course.lessonsCovered} of {course.lessonsTotal} lessons covered
+          </span>
+        ) : null}
       </div>
-      <div
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        aria-label={`${course.masteredWords} of ${course.totalWords} words mastered`}
-      >
+      {anyMastered ? (
         <div
-          className="h-full rounded-full bg-gradient-to-r from-primary to-accent-aqua transition-[width] duration-500"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pct}
+          aria-label={`${course.masteredWords} of ${course.totalWords} words mastered`}
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-primary to-accent-aqua transition-[width] duration-500"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      ) : null}
       <div className="mt-2 text-xs text-foreground-soft">
         {next ? (
           <>

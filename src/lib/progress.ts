@@ -574,19 +574,21 @@ export const progressActions = {
 export function summarizeMastery(
   progress: UserProgress,
   wordIds: string[],
-): { total: number; mastered: number; familiar: number; learning: number; new: number } {
-  let mastered = 0,
+): { total: number; started: number; mastered: number; familiar: number; learning: number; new: number } {
+  let started = 0,
+    mastered = 0,
     familiar = 0,
     learning = 0,
     fresh = 0;
   for (const id of wordIds) {
     const m = progress.words[id]?.mastery ?? 0;
+    if (progress.words[id]) started++;
     if (m === 3) mastered++;
     else if (m === 2) familiar++;
     else if (m === 1) learning++;
     else fresh++;
   }
-  return { total: wordIds.length, mastered, familiar, learning, new: fresh };
+  return { total: wordIds.length, started, mastered, familiar, learning, new: fresh };
 }
 
 export function topicProgressFraction(

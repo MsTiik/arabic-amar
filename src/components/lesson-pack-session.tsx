@@ -10,6 +10,7 @@ import { attemptsToRecord, makeMultipleChoiceDeck } from "@/lib/exercises";
 import { buildLessonPackDeck, lessonPackHref, nextLessonPack } from "@/lib/lesson-packs";
 import { countReadyTomorrow, nextStepLabel, planNextStep } from "@/lib/next-step";
 import { progressActions, useProgress } from "@/lib/progress";
+import { loadSession } from "@/lib/saved-session";
 import type { ExerciseDeck, VocabEntry } from "@/lib/types";
 
 interface Props {
@@ -36,8 +37,12 @@ export function LessonPackSession({ children, ...props }: Props & { children: Re
 function Session({ pack, words }: Props) {
   const router = useRouter();
   const progress = useProgress();
+  const slot = lessonPackHref(pack);
+  const [saved] = useState(() => loadSession(slot));
   // Built once, so answering a word doesn't reshuffle the running session.
-  const [deck, setDeck] = useState<ExerciseDeck>(() => buildLessonPackDeck(pack, words, progress));
+  const [deck, setDeck] = useState<ExerciseDeck>(
+    () => saved?.deck ?? buildLessonPackDeck(pack, words, progress),
+  );
   const [runKey, setRunKey] = useState(0);
 
   function nextStep(missedWordIds: string[]): SessionNextStep {
@@ -79,6 +84,8 @@ function Session({ pack, words }: Props) {
     <ExerciseRunner
       key={runKey}
       deck={deck}
+      slot={slot}
+      resume={saved?.deck === deck ? saved.state : undefined}
       masteryWordIds={words.map((word) => word.id)}
       completionExtra={
         <div className="mt-6 flex justify-center">

@@ -1,11 +1,8 @@
 import { LESSON_PACKS, type LessonPack } from "@/data/lesson-packs";
-import { hasAudioForWord } from "./audio";
-import { makeMultipleChoiceDeck, shuffle } from "./exercises";
+import { makeMultipleChoiceDeck } from "./exercises";
 import { SITE_URL } from "./site";
-import type { ExerciseDeck, ExerciseQuestion, UserProgress, VocabEntry } from "./types";
-
-/** Words met together before they are asked about. */
-const GROUP_SIZE = 3;
+import { teachFirst } from "./teach-first";
+import type { ExerciseDeck, UserProgress, VocabEntry } from "./types";
 
 export function getLessonPack(slug: string): LessonPack | undefined {
   return LESSON_PACKS.find((pack) => pack.slug === slug);
@@ -38,26 +35,6 @@ export function lessonPackWords(pack: LessonPack, vocab: VocabEntry[]): VocabEnt
 }
 
 /**
- * Shown to meet a word before it is asked about; never scored. The
- * pronunciation is in plain sight because most of these words have no
- * recording yet. Cards that pair a singular with its plural play the singular.
- */
-function introCard(word: VocabEntry): ExerciseQuestion {
-  const spoken = word.arabic.split(" / ")[0];
-  return {
-    id: `${word.id}__intro`,
-    kind: "flashcard",
-    intro: true,
-    wordId: word.id,
-    prompt: word.english,
-    promptArabic: word.arabic,
-    audioArabic: spoken,
-    showAudio: hasAudioForWord(spoken),
-    answerDetail: word.pronunciation ? `Say it: ${word.pronunciation}` : undefined,
-  };
-}
-
-/**
  * A pack as one session: meet three words, answer them, meet the next three.
  * Words the learner has already started skip their introduction. Wrong
  * answers come only from the pack, so near-synonyms elsewhere on the site
@@ -69,23 +46,12 @@ export function buildLessonPackDeck(
   progress: UserProgress,
 ): ExerciseDeck {
   const asked = makeMultipleChoiceDeck(words, words, "ar-to-en", { id: "", title: "" }).questions;
-  const questions: ExerciseQuestion[] = [];
-  for (let start = 0; start < words.length; start += GROUP_SIZE) {
-    const end = start + GROUP_SIZE;
-    questions.push(
-      ...words
-        .slice(start, end)
-        .filter((word) => !progress.words[word.id])
-        .map(introCard),
-      ...shuffle(asked.slice(start, end), start + 5),
-    );
-  }
   return {
     id: `lesson-pack-${pack.slug}`,
     title: pack.title,
     lessonId: pack.slug,
     requeueMisses: true,
-    questions,
+    questions: teachFirst(asked, words, progress),
   };
 }
 

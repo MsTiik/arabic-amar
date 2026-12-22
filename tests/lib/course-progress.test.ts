@@ -86,3 +86,9 @@ describe("getCourseProgress", () => {
     expect(c.nextLesson).toBeNull();
   });
 });
+
+test("words answered wrong still count as started, though none are mastered", () => {
+  const c = getCourseProgress(makeProgress({ head: word(1), hand: word(0) }), bank, topics);
+  expect(c.masteredWords).toBe(0);
+  expect(c.startedWords).toBe(2);
+});
