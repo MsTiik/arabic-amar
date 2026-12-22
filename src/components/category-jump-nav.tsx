@@ -68,14 +68,14 @@ export function CategoryJumpNav({ categories, className }: Props) {
             href={`#${c.id}`}
             aria-current={activeId === c.id ? "true" : undefined}
             className={cn(
-              "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-ring",
+              "tap-target shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-ring",
               activeId === c.id
                 ? "border-foreground bg-foreground text-background"
                 : "border-hairline bg-surface text-foreground-soft",
             )}
           >
             {c.label}
-            <span className="ml-1.5 tabular-nums opacity-60">{c.count}</span>
+            <span className="ml-1.5 tabular-nums">{c.count}</span>
           </a>
         ))}
       </div>
@@ -92,7 +92,7 @@ export function CategoryJumpNav({ categories, className }: Props) {
         className,
       )}
     >
-      <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         Jump to
       </p>
       {categories.map((c) => (
@@ -107,7 +107,7 @@ export function CategoryJumpNav({ categories, className }: Props) {
           )}
         >
           <span className="truncate">{c.label}</span>
-          <span className="ml-2 shrink-0 text-[10px] tabular-nums text-muted-foreground">
+          <span className="ml-2 shrink-0 text-xs tabular-nums text-muted-foreground">
             {c.count}
           </span>
         </a>

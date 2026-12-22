@@ -26,7 +26,7 @@ const TONES: Record<DisclosureTone, { icon: typeof Dumbbell; badge: string; ring
   },
   quran: {
     icon: BookOpen,
-    badge: "bg-accent-gold-soft text-accent-gold",
+    badge: "bg-accent-gold-soft text-accent-amber",
     ring: "border-accent-gold/30 bg-accent-gold-soft/35 open:bg-card",
     cta: "Show",
   },

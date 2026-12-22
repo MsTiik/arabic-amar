@@ -120,7 +120,7 @@ export function DemonstrativePairCard({ rule, className }: Props) {
 function TokenChip({ token, label }: { token: string; label: string }) {
   return (
     <span className="chip inline-flex flex-col items-center border border-accent-gold/50 bg-accent-gold-soft/40">
-      <span className="text-[0.65rem] font-semibold uppercase tracking-wide text-muted-foreground">
+      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
       {token ? (
@@ -135,7 +135,7 @@ function TokenChip({ token, label }: { token: string; label: string }) {
 function NounChip() {
   return (
     <span className="chip inline-flex flex-col items-center border border-hairline bg-card">
-      <span className="text-[0.65rem] font-semibold uppercase tracking-wide text-muted-foreground">
+      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         Noun
       </span>
       <span className="text-base italic text-foreground-soft sm:text-lg">(any)</span>

@@ -179,7 +179,7 @@ function Card({ card }: { card: FoundationCard }) {
         </span>
         <span
           className={
-            "rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider " +
+            "rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider " +
             card.accent
           }
         >

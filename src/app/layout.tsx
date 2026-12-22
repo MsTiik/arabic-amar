@@ -121,7 +121,7 @@ export default function RootLayout({
               </a>
               . Tashkeel preserved end-to-end.
             </p>
-            <p className="mt-1.5 text-muted-foreground/80">
+            <p className="mt-1.5 text-muted-foreground">
               Pronunciations from{" "}
               <a
                 className="underline hover:text-foreground"
@@ -151,7 +151,7 @@ export default function RootLayout({
               </a>
               .
             </p>
-            <p className="mt-1.5 text-muted-foreground/80">
+            <p className="mt-1.5 text-muted-foreground">
               Feedback?{" "}
               <a className="underline hover:text-foreground" href={`mailto:${SITE_CONTACT_EMAIL}`}>
                 Get in touch

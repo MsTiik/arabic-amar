@@ -54,7 +54,7 @@ export function ChatDialogue({
                 )}
               >
                 {line.speaker || numbered ? (
-                  <p className={cn("flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground", right && "justify-end")}>
+                  <p className={cn("flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground", right && "justify-end")}>
                     {numbered ? <span className="tabular-nums text-primary">{index + 1}</span> : null}
                     {line.speaker}
                   </p>

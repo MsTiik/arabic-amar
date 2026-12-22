@@ -139,7 +139,7 @@ export function InteractiveArabicReading({
               onClick={() => setMode(option)}
               aria-pressed={mode === option}
               className={cn(
-                "rounded-full px-3 py-1.5 transition-colors focus-ring",
+                "tap-target rounded-full px-3 py-2 transition-colors focus-ring",
                 mode === option ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
               )}
             >
@@ -151,7 +151,7 @@ export function InteractiveArabicReading({
           <span className="sm:hidden">Tap a word · tap a number for English</span>
           <span className="hidden sm:inline">Hover or tap a word · tap a number for English</span>
         </p>
-        <div className="flex w-full flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground" aria-label="Word colour key">
+        <div className="flex w-full flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-label="Word colour key">
           {kinds.map((kind) => (
             <span key={kind} className="inline-flex items-center gap-1.5">
               <span className={cn("h-2 w-2 rounded-full", TOKEN_STYLES[kind].dot)} />
@@ -182,7 +182,7 @@ export function InteractiveArabicReading({
                   aria-controls={translationId}
                   aria-label={`Sentence ${sentenceIndex + 1}: ${translationOpen ? "hide" : "show"} the English`}
                   className={cn(
-                    "mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums transition-colors focus-ring sm:mt-3 sm:h-7 sm:w-7 sm:text-xs",
+                    "tap-target mt-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors focus-ring sm:mt-3 sm:h-7 sm:w-7 sm:text-xs",
                     translationOpen ? "bg-primary text-primary-foreground" : "bg-primary-soft text-primary",
                   )}
                 >
@@ -267,7 +267,7 @@ export function InteractiveArabicReading({
           {selected.token.arabic}
         </ArabicText>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {selectedStyle.label}
           </p>
           <p lang="ar-Latn" className="mt-1 text-sm italic text-foreground-soft">
@@ -290,7 +290,7 @@ export function InteractiveArabicReading({
             <div className={cn("feedback-enter rounded-[14px] border p-4 shadow-2xl", selectedStyle.panel)}>
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {selectedStyle.label}
                   </p>
                   <p className="mt-1 text-lg font-semibold leading-snug">{selected.token.english}</p>
@@ -341,7 +341,7 @@ export function InteractiveArabicReading({
       ) : null}
 
       <details className="mt-4 tile p-4 sm:p-5">
-        <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-primary focus-ring">
+        <summary className="tap-target flex cursor-pointer list-none items-center gap-2 py-1 text-sm font-semibold text-primary focus-ring">
           <BookOpen className="h-4 w-4" aria-hidden />
           Show the complete English meaning
         </summary>

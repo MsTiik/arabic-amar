@@ -141,7 +141,7 @@ function Table({ rows }: { rows: ConjugationEntry[] }) {
           </p>
           <dl className="mt-3 space-y-2 border-t border-hairline/60 pt-3">
             <div>
-              <dt className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+              <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Pattern
               </dt>
               <dd className="mt-1">
@@ -149,7 +149,7 @@ function Table({ rows }: { rows: ConjugationEntry[] }) {
               </dd>
             </div>
             <div>
-              <dt className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+              <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Example
               </dt>
               <dd className="mt-1">
@@ -245,7 +245,7 @@ export function ConjugationTable({ past, presentFuture, command }: Props) {
           aria-selected={tab === "past"}
           onClick={() => setTab("past")}
           className={cn(
-            "rounded-[10px] px-4 py-1.5 text-sm font-medium focus-ring",
+            "tap-target rounded-[10px] px-4 py-1.5 text-sm font-medium focus-ring",
             tab === "past"
               ? "bg-foreground text-background"
               : "border border-border bg-background-soft text-foreground-soft hover:bg-muted",
@@ -263,7 +263,7 @@ export function ConjugationTable({ past, presentFuture, command }: Props) {
           aria-selected={tab === "present-future"}
           onClick={() => setTab("present-future")}
           className={cn(
-            "rounded-[10px] px-4 py-1.5 text-sm font-medium focus-ring",
+            "tap-target rounded-[10px] px-4 py-1.5 text-sm font-medium focus-ring",
             tab === "present-future"
               ? "bg-foreground text-background"
               : "border border-border bg-background-soft text-foreground-soft hover:bg-muted",
@@ -281,7 +281,7 @@ export function ConjugationTable({ past, presentFuture, command }: Props) {
           aria-selected={tab === "command"}
           onClick={() => setTab("command")}
           className={cn(
-            "rounded-[10px] px-4 py-1.5 text-sm font-medium focus-ring",
+            "tap-target rounded-[10px] px-4 py-1.5 text-sm font-medium focus-ring",
             tab === "command"
               ? "bg-foreground text-background"
               : "border border-border bg-background-soft text-foreground-soft hover:bg-muted",

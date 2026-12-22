@@ -40,7 +40,7 @@ export function MasteryDots({ mastery, showLabel = false, className }: Props) {
         ))}
       </span>
       {showLabel ? (
-        <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {LABELS[mastery]}
         </span>
       ) : null}

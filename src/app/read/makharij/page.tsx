@@ -101,7 +101,7 @@ export default function MakharijPage() {
 
             {zone.subPoints.length > 1 ? (
               <div className="mt-5 space-y-3">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Sub-points within this zone
                 </div>
                 {zone.subPoints.map((sp, i) => (

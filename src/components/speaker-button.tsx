@@ -49,8 +49,8 @@ export function SpeakerButton({
 
   const sizeClass =
     size === "sm"
-      ? "h-6 w-6 rounded-[9px] p-1 text-xs"
-      : "h-8 w-8 rounded-[9px] p-1.5 text-sm";
+      ? "h-8 w-8 rounded-[9px] p-1.5 text-xs"
+      : "h-9 w-9 rounded-[10px] p-1.5 text-sm";
 
   const unavailableLabel =
     label ? `Audio unavailable for ${label}` : "Audio unavailable";
@@ -62,14 +62,14 @@ export function SpeakerButton({
         aria-label={unavailableLabel}
         title={unavailableLabel}
         className={cn(
-          "inline-flex items-center justify-center border border-dashed border-hairline bg-background-soft text-muted-foreground/70",
+          "inline-flex shrink-0 items-center justify-center border border-dashed border-hairline bg-background-soft text-muted-foreground",
           sizeClass,
           className,
         )}
         role="img"
       >
         <VolumeX
-          className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"}
+          className="h-4 w-4"
           aria-hidden="true"
         />
       </span>
@@ -94,7 +94,7 @@ export function SpeakerButton({
     ariaLabel ??
     (label ? `Play pronunciation of ${label}` : "Play pronunciation");
 
-  const iconSize = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
+  const iconSize = size === "sm" ? "h-4 w-4" : "h-[1.125rem] w-[1.125rem]";
 
   let Icon = Volume2;
   if (state === "loading") Icon = Loader2;
@@ -108,7 +108,7 @@ export function SpeakerButton({
       aria-label={labelText}
       title={labelText}
       className={cn(
-        "inline-flex items-center justify-center border border-hairline bg-background-soft text-foreground-soft transition-colors hover:bg-muted hover:text-foreground focus-ring",
+        "tap-target inline-flex shrink-0 items-center justify-center border border-hairline bg-background-soft text-foreground-soft transition-colors hover:bg-muted hover:text-foreground focus-ring",
         sizeClass,
         state === "playing" && "border-primary text-primary",
         state === "error" && "border-danger text-danger",

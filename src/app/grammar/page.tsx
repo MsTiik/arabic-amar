@@ -97,7 +97,7 @@ export default function GrammarPage() {
             >
               <span
                 className={
-                  "self-start rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider " +
+                  "self-start rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider " +
                   p.accent
                 }
               >
@@ -147,7 +147,7 @@ export default function GrammarPage() {
                   className="group surface hover-lift flex flex-col gap-2 p-5 focus-ring sm:p-6"
                 >
                   <span
-                    className={`flex items-center gap-1.5 self-start rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${identity.chip}`}
+                    className={`flex items-center gap-1.5 self-start rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${identity.chip}`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden />
                     Lesson {lesson.number}

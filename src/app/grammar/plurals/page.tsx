@@ -66,7 +66,7 @@ export default function PluralsPage() {
             >
               <span
                 className={
-                  "self-start rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider " +
+                  "self-start rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider " +
                   (TYPE_BADGES[f.type] ??
                     "bg-background-soft text-foreground-soft")
                 }
@@ -88,7 +88,7 @@ export default function PluralsPage() {
 
               {f.examples.length > 0 ? (
                 <div className="mt-1 space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Examples
                   </p>
                   <ul className="space-y-2">

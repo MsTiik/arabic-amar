@@ -35,3 +35,22 @@ export function createVocabSearch(vocab: readonly VocabEntry[], query: string): 
   return (v) =>
     foldEntry(v).all.some((value) => foldedSearchMatches(value, folded, { exactArabic: true, allowArabicPrefix }));
 }
+
+/**
+ * Best matches first: the word itself, then a word inside a longer entry, then
+ * part of a word, and last entries that only match through their lesson's name.
+ */
+export function rankVocabMatches(matches: readonly VocabEntry[], query: string): VocabEntry[] {
+  const folded = foldForSearch(query);
+  if (!folded) return [...matches];
+  const rank = (entry: VocabEntry) => {
+    const values = [...foldEntry(entry).arabic, foldForSearch(entry.pronunciation ?? ""), foldForSearch(entry.english)];
+    if (values.some((value) => value.split(/\s*[/,;]\s*/).includes(folded))) return 0;
+    if (values.some((value) => value.split(/[^\p{L}\p{N}]+/u).includes(folded))) return 1;
+    return values.some((value) => value.includes(folded)) ? 2 : 3;
+  };
+  return matches
+    .map((entry) => ({ entry, rank: rank(entry) }))
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ entry }) => entry);
+}

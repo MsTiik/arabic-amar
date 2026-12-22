@@ -971,7 +971,7 @@ type DeckHue = "primary" | "gold" | "danger" | "past" | "present" | "command" | 
 
 const HUE_STYLES: Record<DeckHue, { chip: string; bar: string }> = {
   primary: { chip: "bg-primary/10 text-primary", bar: "bg-primary" },
-  gold: { chip: "bg-accent-gold-soft text-accent-gold", bar: "bg-accent-gold" },
+  gold: { chip: "bg-accent-gold-soft text-accent-amber", bar: "bg-accent-gold" },
   danger: { chip: "bg-danger-soft text-danger", bar: "bg-danger" },
   past: { chip: "bg-tense-past text-tense-past-accent", bar: "bg-tense-past-accent" },
   present: {
@@ -1021,7 +1021,7 @@ function DeckCard({
           <span className="text-sm font-semibold">{title}</span>
           {badge ? (
             <span
-              className={`chip px-2 py-0.5 text-[11px] font-bold ${styles.chip}`}
+              className={`chip px-2 py-0.5 text-xs font-bold ${styles.chip}`}
             >
               {badge}
             </span>

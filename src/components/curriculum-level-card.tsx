@@ -8,11 +8,11 @@ import { ProgressRing } from "@/components/progress-ring";
 import type { CurriculumLevel } from "@/data/curriculum";
 import { cn } from "@/lib/cn";
 import { summarizeMastery, topicProgressFraction, useProgress } from "@/lib/progress";
-import type { VocabEntry } from "@/lib/types";
 
 interface Props {
   level: CurriculumLevel;
-  vocab: VocabEntry[];
+  /** Every word that counts toward this level (see getCourseStats). */
+  wordIds: readonly string[];
   className?: string;
 }
 
@@ -22,9 +22,11 @@ const LEVEL_NUMERAL: Record<string, string> = {
   "level-2": "٢",
 };
 
-export function CurriculumLevelCard({ level, vocab, className }: Props) {
+export function CurriculumLevelCard({ level, wordIds, className }: Props) {
   const progress = useProgress();
-  const ids = [...new Set(vocab.map((entry) => entry.id))];
+  const ids = [...wordIds];
+  // Level 2 counts only the words Level 1 doesn't have, so the two add up.
+  const wordsLabel = level.units ? "new words" : "words";
   const fraction = topicProgressFraction(progress, ids);
   const summary = summarizeMastery(progress, ids);
   const inProgress = level.status === "in-progress";
@@ -51,7 +53,7 @@ export function CurriculumLevelCard({ level, vocab, className }: Props) {
             "flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ring-1 ring-inset",
             level.slug === "level-1"
               ? "bg-primary-soft text-primary ring-primary/20"
-              : "bg-accent-gold/15 text-accent-gold ring-accent-gold/25",
+              : "bg-accent-gold/15 text-accent-amber ring-accent-gold/25",
           )}
         >
           <span className="font-arabic-display text-2xl leading-none" aria-hidden>
@@ -59,7 +61,7 @@ export function CurriculumLevelCard({ level, vocab, className }: Props) {
           </span>
         </span>
         {inProgress ? (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-gold/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent-gold ring-1 ring-inset ring-accent-gold/20">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-gold/15 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-accent-amber ring-1 ring-inset ring-accent-gold/20">
             <Sparkles className="h-3 w-3" aria-hidden />
             Growing course
           </span>
@@ -85,13 +87,13 @@ export function CurriculumLevelCard({ level, vocab, className }: Props) {
 
       <div className="relative z-10 mt-auto flex items-end justify-between gap-3 pt-4">
         <span className="text-xs text-muted-foreground">
-          {level.units?.length ?? level.topicSlugs.length} {level.units ? "units" : "lessons"}
+          {level.units?.length ?? level.topicSlugs.length} {level.units ? "topics" : "lessons"}
           {summary.mastered > 0
-            ? ` · ${summary.mastered}/${summary.total} words mastered`
+            ? ` · ${summary.mastered}/${summary.total} ${wordsLabel} mastered`
             : summary.started > 0
-              ? ` · ${summary.started} of ${summary.total} words started`
+              ? ` · ${summary.started} of ${summary.total} ${wordsLabel} started`
               : summary.total > 0
-                ? ` · ${summary.total} words`
+                ? ` · ${summary.total} ${wordsLabel}`
                 : ""}
         </span>
         <ArrowRight

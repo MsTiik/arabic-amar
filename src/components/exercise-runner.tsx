@@ -19,6 +19,7 @@ import { TranslitReveal } from "@/components/translit-reveal";
 import { trackEvent } from "@/lib/analytics";
 import { createExitTracker, type ExitTracker } from "@/lib/session-exit";
 import { cn } from "@/lib/cn";
+import { useChoiceKeys } from "@/lib/choice-keys";
 import {
   prefetchWordAudio,
   releasePrefetchedAudio,
@@ -735,6 +736,15 @@ function FeedbackBar({
   );
 }
 
+/** The number that picks this answer, shown only where there's a keyboard. */
+function KeyHint({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <kbd className={cn("key-hint", className)} aria-hidden>
+      {children}
+    </kbd>
+  );
+}
+
 /** Shared chunky styling for tappable answer options. */
 function optionClasses(
   answered: boolean,
@@ -742,7 +752,7 @@ function optionClasses(
   isSelected: boolean,
 ): string {
   const base =
-    "btn-chunky rounded-[14px] border-2 text-center focus-ring";
+    "btn-chunky relative rounded-[14px] border-2 text-center focus-ring";
   if (!answered)
     return cn(base, "border-hairline bg-background-soft hover:bg-muted");
   if (isCorrect) return cn(base, "answer-pop border-success bg-success-soft");
@@ -884,6 +894,11 @@ function FlashcardView({
     if (!flipped) autoplayWord(question.audioArabic ?? question.promptArabic);
     setFlipped((f) => !f);
   }
+  function grade(correct: boolean) {
+    answerFeedback(correct);
+    onAnswer(correct);
+  }
+  useChoiceKeys(2, true, (index) => grade(index === 1), toggleFlip);
   const flipLabel = flipped
     ? "Flip card to show Arabic"
     : "Flip card to show English";
@@ -918,7 +933,7 @@ function FlashcardView({
               {question.promptArabic}
             </ArabicText>
             <p className="mt-2 text-xs font-medium text-muted-foreground">
-              Tap card to show English
+              Tap card to show English <KeyHint className="ml-1">Space</KeyHint>
             </p>
           </button>
           <button
@@ -974,7 +989,7 @@ function FlashcardView({
               </p>
             ) : null}
             <p className="mt-2 text-xs font-medium text-muted-foreground">
-              Tap card to show Arabic
+              Tap card to show Arabic <KeyHint className="ml-1">Space</KeyHint>
             </p>
           </button>
         </div>
@@ -997,25 +1012,21 @@ function FlashcardView({
       <div className="mt-6 grid grid-cols-2 gap-3">
         <button
           type="button"
-          onClick={() => {
-            answerFeedback(false);
-            onAnswer(false);
-          }}
+          aria-keyshortcuts="1"
+          onClick={() => grade(false)}
           className="btn-chunky btn-chunky-danger rounded-[14px] border-2 border-danger bg-danger-soft px-4 py-2.5 text-sm font-bold text-foreground focus-ring"
         >
           <X className="mr-1 inline h-4 w-4" />
-          Got it wrong
+          Got it wrong <KeyHint className="ml-1.5">1</KeyHint>
         </button>
         <button
           type="button"
-          onClick={() => {
-            answerFeedback(true);
-            onAnswer(true);
-          }}
+          aria-keyshortcuts="2"
+          onClick={() => grade(true)}
           className="btn-chunky btn-chunky-success rounded-[14px] bg-success px-4 py-2.5 text-sm font-bold text-primary-foreground focus-ring"
         >
           <Check className="mr-1 inline h-4 w-4" />
-          Got it right
+          Got it right <KeyHint className="ml-1.5">2</KeyHint>
         </button>
       </div>
     </div>
@@ -1030,6 +1041,15 @@ function MultipleChoiceView({
   onAnswer: (correct: boolean) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
+  function choose(id: string) {
+    if (selected !== null) return;
+    answerFeedback(id === question.correctAnswerId);
+    setSelected(id);
+  }
+  useChoiceKeys(question.options?.length ?? 0, selected === null, (index) => {
+    const option = question.options?.[index];
+    if (option) choose(option.id);
+  });
   const correct = selected === question.correctAnswerId;
   const correctOption = question.options?.find(
     (o) => o.id === question.correctAnswerId,
@@ -1079,7 +1099,7 @@ function MultipleChoiceView({
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-2.5 sm:mt-6 sm:grid-cols-2 sm:gap-3">
-        {question.options?.map((opt) => {
+        {question.options?.map((opt, optIndex) => {
           const isCorrect = opt.id === question.correctAnswerId;
           const isSelected = opt.id === selected;
           return (
@@ -1087,15 +1107,14 @@ function MultipleChoiceView({
               <button
                 type="button"
                 disabled={selected !== null}
-                onClick={() => {
-                  answerFeedback(opt.id === question.correctAnswerId);
-                  setSelected(opt.id);
-                }}
+                aria-keyshortcuts={String(optIndex + 1)}
+                onClick={() => choose(opt.id)}
                 className={cn(
-                  "p-3 sm:p-4",
+                  "p-3 sm:p-4 md:px-9",
                   optionClasses(selected !== null, isCorrect, isSelected),
                 )}
               >
+                {selected === null ? <KeyHint className="absolute left-2 top-2">{optIndex + 1}</KeyHint> : null}
                 {opt.isArabic ? (
                   <ArabicText
                     variant="display"
@@ -1512,7 +1531,7 @@ function MatchCard({
         )}
         {translit ? (
           <p
-            className="mt-1 w-full min-w-0 break-words text-[11px] italic leading-snug text-muted-foreground"
+            className="mt-1 w-full min-w-0 break-words text-xs italic leading-snug text-muted-foreground"
             lang="ar-Latn"
           >
             {translit}
@@ -1534,6 +1553,15 @@ function WhichLetterView({
   onAnswer: (correct: boolean) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
+  function choose(id: string) {
+    if (selected !== null) return;
+    answerFeedback(id === question.correctAnswerId);
+    setSelected(id);
+  }
+  useChoiceKeys(question.options?.length ?? 0, selected === null, (index) => {
+    const option = question.options?.[index];
+    if (option) choose(option.id);
+  });
   const correct = selected === question.correctAnswerId;
   const correctOption = question.options?.find(
     (o) => o.id === question.correctAnswerId,
@@ -1552,7 +1580,7 @@ function WhichLetterView({
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {question.options?.map((opt) => {
+        {question.options?.map((opt, optIndex) => {
           const isCorrect = opt.id === question.correctAnswerId;
           const isSelected = opt.id === selected;
           return (
@@ -1560,15 +1588,14 @@ function WhichLetterView({
               key={opt.id}
               type="button"
               disabled={selected !== null}
-              onClick={() => {
-                answerFeedback(opt.id === question.correctAnswerId);
-                setSelected(opt.id);
-              }}
+              aria-keyshortcuts={String(optIndex + 1)}
+                onClick={() => choose(opt.id)}
               className={cn(
-                "p-4",
+                "p-4 md:pt-8",
                 optionClasses(selected !== null, isCorrect, isSelected),
               )}
             >
+              {selected === null ? <KeyHint className="absolute left-2 top-2">{optIndex + 1}</KeyHint> : null}
               <span className="text-base font-semibold" lang="ar-Latn">
                 {opt.text}
               </span>
@@ -1610,6 +1637,15 @@ function ClozeView({
   onAnswer: (correct: boolean) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
+  function choose(id: string) {
+    if (selected !== null) return;
+    answerFeedback(id === question.correctAnswerId);
+    setSelected(id);
+  }
+  useChoiceKeys(question.options?.length ?? 0, selected === null, (index) => {
+    const option = question.options?.[index];
+    if (option) choose(option.id);
+  });
   const correctOption = question.options?.find(
     (o) => o.id === question.correctAnswerId,
   );
@@ -1668,7 +1704,7 @@ function ClozeView({
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {question.options?.map((opt) => {
+        {question.options?.map((opt, optIndex) => {
           const isCorrect = opt.id === question.correctAnswerId;
           const isSelected = opt.id === selected;
           return (
@@ -1676,15 +1712,14 @@ function ClozeView({
               key={opt.id}
               type="button"
               disabled={selected !== null}
-              onClick={() => {
-                answerFeedback(opt.id === question.correctAnswerId);
-                setSelected(opt.id);
-              }}
+              aria-keyshortcuts={String(optIndex + 1)}
+                onClick={() => choose(opt.id)}
               className={cn(
-                "p-3",
+                "p-3 md:pt-8",
                 optionClasses(selected !== null, isCorrect, isSelected),
               )}
             >
+              {selected === null ? <KeyHint className="absolute left-2 top-2">{optIndex + 1}</KeyHint> : null}
               <ArabicText
                 variant="display"
                 className={cn(
@@ -1734,6 +1769,15 @@ function ConnectingLettersView({
   onAnswer: (correct: boolean) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
+  function choose(id: string) {
+    if (selected !== null) return;
+    answerFeedback(id === question.correctAnswerId);
+    setSelected(id);
+  }
+  useChoiceKeys(question.options?.length ?? 0, selected === null, (index) => {
+    const option = question.options?.[index];
+    if (option) choose(option.id);
+  });
   const correct = selected === question.correctAnswerId;
   const correctOption = question.options?.find(
     (o) => o.id === question.correctAnswerId,
@@ -1766,7 +1810,7 @@ function ConnectingLettersView({
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-2">
-        {question.options?.map((opt) => {
+        {question.options?.map((opt, optIndex) => {
           const isCorrect = opt.id === question.correctAnswerId;
           const isSelected = opt.id === selected;
           return (
@@ -1774,15 +1818,14 @@ function ConnectingLettersView({
               <button
                 type="button"
                 disabled={selected !== null}
-                onClick={() => {
-                  answerFeedback(opt.id === question.correctAnswerId);
-                  setSelected(opt.id);
-                }}
+                aria-keyshortcuts={String(optIndex + 1)}
+                onClick={() => choose(opt.id)}
                 className={cn(
-                  "p-3 sm:p-4",
+                  "p-3 sm:p-4 md:px-9",
                   optionClasses(selected !== null, isCorrect, isSelected),
                 )}
               >
+                {selected === null ? <KeyHint className="absolute left-2 top-2">{optIndex + 1}</KeyHint> : null}
                 <ArabicText
                   variant="display"
                   className={cn(

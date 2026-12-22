@@ -1,16 +1,19 @@
 import Link from "next/link";
+import { ArrowRight, ScrollText } from "lucide-react";
 
 import { CurriculumLevelCard } from "@/components/curriculum-level-card";
 import { CurriculumUnitCard } from "@/components/curriculum-unit-card";
 import { FoundationsCard } from "@/components/foundations-card";
 import { TopicCard } from "@/components/topic-card";
 import { CURRICULUM_LEVELS, getCurriculumLevel } from "@/data/curriculum";
+import { getCourseStats } from "@/lib/course-stats";
 import { getSiteContent } from "@/lib/content";
 
 export const metadata = { title: "Lessons" };
 
 export default function TopicsPage() {
   const content = getSiteContent();
+  const stats = getCourseStats(content);
   const levelOne = getCurriculumLevel("level-1");
   const levelTwo = getCurriculumLevel("level-2");
   const levelOneTopics = (levelOne?.topicSlugs ?? [])
@@ -32,12 +35,22 @@ export default function TopicsPage() {
           <CurriculumLevelCard
             key={level.slug}
             level={level}
-            vocab={content.vocab.filter((entry) =>
-              entry.topicSlugs.some((slug) => level.topicSlugs.includes(slug)),
-            )}
+            wordIds={stats.wordIdsByLevel[level.slug]}
           />
         ))}
       </div>
+
+      {/* On wider screens Grammar is in the top navigation. */}
+      <Link href="/grammar" className="surface mt-4 flex items-center gap-4 p-4 hover-lift focus-ring md:hidden">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-primary-soft text-primary">
+          <ScrollText className="h-5 w-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-semibold">Grammar reference</span>
+          <span className="block text-sm text-muted-foreground">Pronouns, verb tables, plurals and each lesson&apos;s rules</span>
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+      </Link>
 
       {levelOneTopics.length > 0 ? (
         <section className="mt-12" aria-labelledby="topics-level-1-heading">

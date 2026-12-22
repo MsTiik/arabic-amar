@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BellOff } from "lucide-react";
+import { Volume2, VolumeX } from "lucide-react";
 
 import { feedbackActions, useFeedbackPreference } from "@/lib/feedback";
 import { cn } from "@/lib/cn";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 export function FeedbackToggle({ className }: { className?: string }) {
   const pref = useFeedbackPreference();
   const on = pref === "on";
-  const Icon = on ? Bell : BellOff;
+  const Icon = on ? Volume2 : VolumeX;
   const label = on ? "Mute answer sounds" : "Unmute answer sounds";
 
   return (

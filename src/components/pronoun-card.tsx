@@ -97,7 +97,7 @@ export function PronounCard({ pronoun, className }: Props) {
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="-my-1 py-1 text-xs font-medium text-primary hover:underline focus-ring rounded"
+            className="tap-target -my-1 py-2 text-xs font-medium text-primary hover:underline focus-ring rounded"
           >
             {open ? "Hide example" : "Show example"}
           </button>
@@ -137,7 +137,7 @@ export function PronounCard({ pronoun, className }: Props) {
                 </p>
               ) : null}
               {pronoun.example!.citation ? (
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">
                   — {pronoun.example!.citation}
                 </p>
               ) : null}

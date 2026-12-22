@@ -27,7 +27,7 @@ export default function VerbFamiliesPage() {
           <PractiseDeckButton href="/practice/verb-families" />
         </div>
         <details className="mt-3 max-w-3xl tile p-3 text-sm sm:mt-4 sm:p-4 leading-relaxed text-foreground-soft">
-          <summary className="cursor-pointer font-semibold text-primary focus-ring">
+          <summary className="tap-target cursor-pointer py-1 font-semibold text-primary focus-ring">
             How the reference forms work
           </summary>
           <p className="mt-2">

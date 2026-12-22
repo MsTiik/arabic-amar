@@ -120,7 +120,7 @@ function ReadingQuestionCard({
           <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <div className="mt-2 border-t border-hairline pt-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{answerLabel}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{answerLabel}</p>
           <ArabicText className="text-xl leading-loose text-foreground sm:text-2xl">
             {readingSentenceToArabic(question.answer)}
           </ArabicText>

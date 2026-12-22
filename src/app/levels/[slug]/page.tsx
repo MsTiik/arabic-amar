@@ -57,7 +57,7 @@ export default async function CurriculumLevelPage({
           {level.description}
         </p>
         {level.status === "in-progress" ? (
-          <p className="mt-4 inline-flex rounded-full bg-accent-gold-soft px-3 py-1 text-xs font-semibold text-accent-gold">
+          <p className="mt-4 inline-flex rounded-full bg-accent-gold-soft px-3 py-1 text-xs font-semibold text-foreground">
             This course will grow as new material is added.
           </p>
         ) : null}

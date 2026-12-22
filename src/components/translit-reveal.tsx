@@ -54,7 +54,7 @@ export function TranslitReveal({
         aria-pressed={shown}
         aria-label={shown ? shownLabel : hiddenLabel}
         className={cn(
-          "block w-full text-center text-[11px] leading-tight text-muted-foreground/80 underline decoration-dotted underline-offset-2 hover:text-muted-foreground focus-ring rounded",
+          "block min-h-8 w-full text-center text-xs leading-tight text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground focus-ring rounded",
           className,
         )}
         lang={shown ? resolvedLang : undefined}
@@ -74,7 +74,7 @@ export function TranslitReveal({
       aria-pressed={shown}
       aria-label={shown ? shownLabel : hiddenLabel}
       className={cn(
-        "mx-auto mt-1 block text-xs italic text-muted-foreground/70 hover:text-muted-foreground focus-ring rounded px-2",
+        "mx-auto block py-2 text-xs italic text-muted-foreground hover:text-foreground focus-ring rounded px-2",
         className,
       )}
       lang={shown ? resolvedLang : undefined}

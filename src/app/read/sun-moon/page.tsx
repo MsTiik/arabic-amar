@@ -197,7 +197,7 @@ function LetterGridCard({
             >
               <div className="font-arabic-display text-xl">{l}</div>
               {entry ? (
-                <div className="text-[9px] italic text-muted-foreground" dir="ltr">
+                <div className="text-xs italic text-muted-foreground" dir="ltr">
                   {entry.name}
                 </div>
               ) : null}

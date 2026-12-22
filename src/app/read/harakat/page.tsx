@@ -196,11 +196,11 @@ function HarakahCard({
           <span className="ml-2 text-xs italic text-foreground-soft">
             {h.example.translit}
           </span>
-          <span className="ml-2 text-[11px] text-muted-foreground">
+          <span className="ml-2 text-xs text-muted-foreground">
             — {h.example.gloss}
           </span>
           {h.example.citation ? (
-            <div className="text-[10px] text-muted-foreground">
+            <div className="text-xs text-muted-foreground">
               {h.example.citation}
             </div>
           ) : null}
@@ -230,7 +230,7 @@ function CompareRow({ entries }: { entries: HarakahEntry[] }) {
             <ArabicText variant="display" as="span" className="text-4xl">
               {h.carrier.syllable}
             </ArabicText>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {h.carrier.translit}
             </span>
             <LetterSpeakerButton

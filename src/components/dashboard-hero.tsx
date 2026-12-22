@@ -165,7 +165,7 @@ function DashboardHero({ vocab, topics }: { vocab: VocabEntry[]; topics: Topic[]
             <div className="col-span-2 grid grid-cols-2 items-center gap-4 rounded-[14px] bg-background-soft p-3 ring-1 ring-inset ring-hairline shadow-[var(--shadow-sm),inset_0_1px_0_oklch(1_0_0/40%)]">
               <div className="flex min-w-0 flex-col items-center">
                 <GoalRing seen={seen} goal={goal} reached={goalReached} />
-                <div className="mt-1 flex flex-col items-center text-center text-[10px] leading-snug text-muted-foreground">
+                <div className="mt-1 flex flex-col items-center text-center text-xs leading-snug text-muted-foreground">
                   <span>
                     Daily goal:{" "}
                     <span className="font-semibold text-foreground tabular-nums">
@@ -174,7 +174,7 @@ function DashboardHero({ vocab, topics }: { vocab: VocabEntry[]; topics: Topic[]
                   </span>
                   <button
                     type="button"
-                    className="font-semibold text-primary underline-offset-4 hover:underline focus-ring"
+                    className="tap-target py-1 font-semibold text-primary underline-offset-4 hover:underline focus-ring"
                     onClick={openGoalDialog}
                   >
                     Edit goal
@@ -296,7 +296,7 @@ export function ResetProgressButton() {
     <>
       <button
         type="button"
-        className="rounded text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-ring"
+        className="tap-target rounded py-2 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-ring"
         onClick={() => setOpen(true)}
       >
         Reset progress
@@ -365,7 +365,7 @@ function GoalRing({
           reached && "goal-ring-reached",
         )}
       />
-      <span className="eyebrow flex items-center gap-1 !text-[10px]">
+      <span className="eyebrow flex items-center gap-1 !text-xs">
         <Target className="h-3 w-3" aria-hidden />
         Daily goal
       </span>
@@ -396,7 +396,7 @@ function StreakFlame({ count, freezes }: { count: number; freezes: number }) {
           {count}d
         </span>
       </div>
-      <span className="eyebrow flex items-center gap-1 !text-[10px]">
+      <span className="eyebrow flex items-center gap-1 !text-xs">
         Streak
         {freezes > 0 ? (
           <span className="flex items-center gap-0.5 text-primary">
@@ -429,12 +429,12 @@ function Stat({
   const toneClasses: Record<typeof tone, string> = {
     primary: "bg-primary-soft text-primary",
     success: "bg-success/10 text-success",
-    gold: "bg-accent-gold-soft text-accent-gold",
+    gold: "bg-accent-gold-soft text-accent-amber",
     muted: "bg-muted text-muted-foreground",
   };
   return (
     <div className={cn("px-4 py-3", className)}>
-      <div className="eyebrow flex items-center gap-2 !text-[10px]">
+      <div className="eyebrow flex items-center gap-2 !text-xs">
         <span className={cn("flex h-5 w-5 items-center justify-center rounded-md", toneClasses[tone])}>
           {icon}
         </span>
@@ -442,7 +442,7 @@ function Stat({
       </div>
       <div className="font-display mt-1 text-2xl leading-none tabular-nums text-foreground">{value}</div>
       {sublabel ? (
-        <div className="mt-1 flex items-center gap-1 text-[10px] font-medium text-muted-foreground">
+        <div className="mt-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
           {sublabelIcon}
           {sublabel}
         </div>
@@ -495,7 +495,7 @@ function DailyPathStepCard({
         ) : (
           <span className="flex-1" aria-hidden />
         )}
-        <span className="rounded-md bg-background/60 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-foreground-soft ring-1 ring-inset ring-hairline">
+        <span className="rounded-md bg-background/60 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-foreground-soft ring-1 ring-inset ring-hairline">
           {step.count}
         </span>
       </div>
@@ -548,7 +548,7 @@ function CourseProgressCard({ course }: { course: CourseProgress }) {
     >
       <div className="flex items-center justify-between gap-3">
         <div className="leading-tight">
-          <div className="eyebrow !text-[10px]">
+          <div className="eyebrow !text-xs">
             Course progress
           </div>
           <div className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
@@ -560,7 +560,7 @@ function CourseProgressCard({ course }: { course: CourseProgress }) {
         {course.lessonsCovered > 0 ? (
           <span className="chip !h-6 shrink-0 tabular-nums text-foreground-soft">
             <Trophy className="h-3.5 w-3.5 text-accent-gold" aria-hidden />
-            {course.lessonsCovered} of {course.lessonsTotal} lessons covered
+            {course.lessonsCovered} {course.lessonsCovered === 1 ? "lesson" : "lessons"} covered
           </span>
         ) : null}
       </div>
