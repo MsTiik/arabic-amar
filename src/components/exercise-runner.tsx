@@ -27,6 +27,7 @@ import { autoplayWord, stopAutoplay } from "@/lib/autoplay";
 import { getSiteContent } from "@/lib/content";
 import { unlockWordPlayer } from "@/lib/word-player";
 import { summarizeMastery, useProgress } from "@/lib/progress";
+import { clearSession, saveSession, type SessionState } from "@/lib/saved-session";
 import {
   answerFeedback,
   comboFeedback,
@@ -55,6 +56,10 @@ import type { ExerciseDeck, ExerciseQuestion, MatchPair } from "@/lib/types";
 
 interface Props {
   deck: ExerciseDeck;
+  /** Where to keep the session so a reload can carry on; see saved-session.ts. */
+  slot: string;
+  /** Carry on from here instead of the first card (read once, on mount). */
+  resume?: SessionState;
   onExit: () => void;
   onAttempt: (
     wordId: string | undefined,
@@ -88,6 +93,8 @@ export function ExerciseRunner({ masteryWordIds, ...props }: Props) {
 
 function ExerciseRunnerInner({
   deck,
+  slot,
+  resume,
   onExit,
   onAttempt,
   completionExtra,
@@ -144,27 +151,38 @@ function ExerciseRunnerInner({
     }),
     [deck],
   );
+  // A session carried on after a reload was already counted as started.
+  const [resumedAt] = useState(resume?.index);
   useEffect(() => {
-    if (hasQuestions) trackEvent("practice_session_started", sessionInfo);
-  }, [hasQuestions, sessionInfo]);
+    if (!hasQuestions) return;
+    if (resumedAt === undefined) trackEvent("practice_session_started", sessionInfo);
+    else trackEvent("practice_session_resumed", { ...sessionInfo, question_index: resumedAt });
+  }, [hasQuestions, resumedAt, sessionInfo]);
 
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(resume?.index ?? 0);
   // The questions being asked: the deck's, plus re-asked copies of misses
   // (decks with `requeueMisses`). Reset whenever the deck changes.
-  const [questions, setQuestions] = useState(deck.questions);
+  const [questions, setQuestions] = useState(resume?.questions ?? deck.questions);
   const [questionsDeck, setQuestionsDeck] = useState(deck);
   if (questionsDeck !== deck) {
     setQuestionsDeck(deck);
     setQuestions(deck.questions);
   }
-  const [results, setResults] = useState<{ correct: number; wrong: number }>({
-    correct: 0,
-    wrong: 0,
-  });
-  const [missedWordIds, setMissedWordIds] = useState<string[]>([]);
-  const [combo, setCombo] = useState(0);
-  const [bestCombo, setBestCombo] = useState(0);
+  const [results, setResults] = useState<{ correct: number; wrong: number }>(
+    resume?.results ?? { correct: 0, wrong: 0 },
+  );
+  const [missedWordIds, setMissedWordIds] = useState<string[]>(resume?.missedWordIds ?? []);
+  const [combo, setCombo] = useState(resume?.combo ?? 0);
+  const [bestCombo, setBestCombo] = useState(resume?.bestCombo ?? 0);
   const [done, setDone] = useState(false);
+
+  // Remember the current card for a reload. Finishing or leaving the session
+  // forgets it; a reload runs no cleanup, so there it stays.
+  useEffect(() => {
+    if (!hasQuestions || done) return clearSession();
+    saveSession({ slot, deck, state: { questions, index, results, missedWordIds, combo, bestCombo } });
+  }, [bestCombo, combo, deck, done, hasQuestions, index, missedWordIds, questions, results, slot]);
+  useEffect(() => () => clearSession(), []);
 
   // Drop-off analytics: one `practice_session_exited` per unfinished run,
   // whether the learner taps exit, closes the tab or navigates away.
@@ -243,6 +261,7 @@ function ExerciseRunnerInner({
       <CompletionScreen
         deckTitle={deck.title}
         total={gradedTotal}
+        unit={gradedTotal < total ? "questions" : "cards"}
         correct={results.correct}
         wrong={results.wrong}
         bestCombo={bestCombo}
@@ -458,6 +477,7 @@ function CountUpNumber({
 function CompletionScreen({
   deckTitle,
   total,
+  unit,
   correct,
   wrong,
   bestCombo,
@@ -468,6 +488,8 @@ function CompletionScreen({
 }: {
   deckTitle: string;
   total: number;
+  /** "questions" when the session also had cards that only showed a word. */
+  unit: "cards" | "questions";
   correct: number;
   wrong: number;
   bestCombo: number;
@@ -508,7 +530,7 @@ function CompletionScreen({
       </div>
       <h2 className="mt-4 section-title">{heading}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        {deckTitle} · {total} cards
+        {deckTitle} · {total} {unit}
       </p>
       <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-6">
         <div className="min-w-0 rounded-[10px] border border-primary/30 bg-primary/5 px-2 py-3 text-center sm:px-4">
@@ -587,7 +609,7 @@ function CompletionScreen({
 }
 
 /** Words mastered across the vocabulary bank, derived from existing progress.
- *  Before the first one is mastered it counts words in progress instead, so a
+ *  Before the first one is mastered it counts words started instead, so a
  *  good first session never ends on "0 mastered". */
 function MasteryChip() {
   const progress = useProgress();
@@ -598,11 +620,10 @@ function MasteryChip() {
   );
   const summary = summarizeMastery(progress, allWordIds);
   if (summary.mastered === 0) {
-    const inProgress = summary.learning + summary.familiar;
-    if (inProgress === 0) return null;
+    if (summary.started === 0) return null;
     return (
       <p className="chip tabular-nums">
-        {inProgress} {inProgress === 1 ? "word" : "words"} in progress
+        {summary.started} {summary.started === 1 ? "word" : "words"} started
       </p>
     );
   }
@@ -807,6 +828,21 @@ function IntroCardView({
         <p className="mt-1 w-full max-w-full break-words px-1 text-2xl font-semibold leading-snug tracking-tight text-balance sm:text-3xl">
           {question.prompt}
         </p>
+        {question.answerForms?.length ? (
+          <dl className="grid w-full max-w-md grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 text-left text-sm">
+            {question.answerForms.map((form) => (
+              <div key={form.label} className="contents">
+                <dt className="text-xs font-semibold text-muted-foreground">{form.label}</dt>
+                <dd className="text-foreground-soft">
+                  <span lang="ar-Latn" className="italic">{form.pronunciation}</span> · {form.english}
+                </dd>
+                <dd className="text-right">
+                  <ArabicText className="text-xl leading-normal text-foreground">{form.arabic}</ArabicText>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
         {question.answerDetail ? (
           <p className="max-w-xl text-sm leading-6 text-foreground-soft">
             {question.answerDetail}

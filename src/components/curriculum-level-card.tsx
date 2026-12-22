@@ -86,7 +86,13 @@ export function CurriculumLevelCard({ level, vocab, className }: Props) {
       <div className="relative z-10 mt-auto flex items-end justify-between gap-3 pt-4">
         <span className="text-xs text-muted-foreground">
           {level.units?.length ?? level.topicSlugs.length} {level.units ? "units" : "lessons"}
-          {summary.total > 0 ? ` · ${summary.mastered}/${summary.total} words mastered` : ""}
+          {summary.mastered > 0
+            ? ` · ${summary.mastered}/${summary.total} words mastered`
+            : summary.started > 0
+              ? ` · ${summary.started} of ${summary.total} words started`
+              : summary.total > 0
+                ? ` · ${summary.total} words`
+                : ""}
         </span>
         <ArrowRight
           className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-1"

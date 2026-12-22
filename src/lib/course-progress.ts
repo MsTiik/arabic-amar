@@ -9,6 +9,8 @@ import type { Topic, UserProgress, VocabEntry } from "@/lib/types";
 export interface CourseProgress {
   totalWords: number;
   masteredWords: number;
+  /** Words answered at least once, right or wrong. */
+  startedWords: number;
   /** 0..1 share of the vocabulary bank that is mastered. */
   masteredFraction: number;
   lessonsTotal: number;
@@ -38,6 +40,7 @@ export function getCourseProgress(
   return {
     totalWords: summary.total,
     masteredWords: summary.mastered,
+    startedWords: summary.started,
     masteredFraction: summary.total > 0 ? summary.mastered / summary.total : 0,
     lessonsTotal: ordered.length,
     lessonsCovered,

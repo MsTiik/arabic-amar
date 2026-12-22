@@ -33,6 +33,10 @@ export interface AnalyticsEvents {
     wrong: number;
     reason: "exit_button" | "left_page";
   };
+  /** A reload carried on from the same card. The reload also sent `practice_session_exited`. */
+  practice_session_resumed: AnalyticsEvents["practice_session_started"] & {
+    question_index: number;
+  };
   practice_session_completed: AnalyticsEvents["practice_session_started"] & {
     correct: number;
     wrong: number;

@@ -46,6 +46,7 @@ import type {
   GrammarRule,
   Lesson,
   Topic,
+  UserProgress,
   VocabEntry,
 } from "@/lib/types";
 import { ExerciseRunner } from "@/components/exercise-runner";
@@ -66,7 +67,9 @@ import {
 import { useNamesPace } from "@/lib/names-pace";
 import { getLessonIdentity } from "@/lib/lesson-identity";
 import { countReadyTomorrow, nextStepLabel, planNextStep } from "@/lib/next-step";
-import { countWaiting, SESSION_CARD_LIMIT, shortSession } from "@/lib/session-size";
+import { loadSession } from "@/lib/saved-session";
+import { SESSION_CARD_LIMIT, shortSession } from "@/lib/session-size";
+import { teachFirst } from "@/lib/teach-first";
 
 interface Props {
   vocab: VocabEntry[];
@@ -77,10 +80,14 @@ interface Props {
 
 export function PracticeClient(props: Props) {
   return (
-    <Suspense fallback={<div className="text-sm text-muted-foreground">Loading…</div>}>
+    <Suspense fallback={<PracticeLoading />}>
       <PracticeInner {...props} />
     </Suspense>
   );
+}
+
+function PracticeLoading() {
+  return <div className="text-sm text-muted-foreground">Loading…</div>;
 }
 
 const noopSubscribe = () => () => {};
@@ -118,7 +125,6 @@ function urlDeckKeyOf(
 }
 
 function buildUrlDeck({
-  allWordIds,
   deckParam,
   fullTopic,
   kindParam,
@@ -126,12 +132,10 @@ function buildUrlDeck({
   namesPace,
   namesSetIndex,
   progress,
-  progressReadable,
   topicSlug,
   topics,
   vocab,
 }: {
-  allWordIds: string[];
   deckParam: string | null;
   fullTopic: boolean;
   kindParam: string;
@@ -139,29 +143,12 @@ function buildUrlDeck({
   namesPace: number;
   namesSetIndex: number | undefined;
   progress: ReturnType<typeof useProgress>;
-  progressReadable: boolean;
   topicSlug: string;
   topics: Topic[];
   vocab: VocabEntry[];
 }): ExerciseDeck | null {
-  if (deckParam === "mistakes") {
-    const ids = new Set(getMistakeWords(progress, allWordIds));
-    const subset = vocab.filter((v) => ids.has(v.id));
-    if (subset.length === 0) return null;
-    return makeMultipleChoiceDeck(subset, vocab, "ar-to-en", {
-      id: "deck-mistakes",
-      title: "Review mistakes",
-    });
-  }
-  if (deckParam === "weak") {
-    const ids = new Set(getWeakWordIds(progress, vocab));
-    const subset = vocab.filter((v) => ids.has(v.id));
-    if (subset.length === 0) return null;
-    return makeMultipleChoiceDeck(subset, vocab, "ar-to-en", {
-      id: "deck-weak",
-      title: "Fix weak words",
-    });
-  }
+  if (deckParam === "mistakes") return buildFixDeck("deck-mistakes", progress, vocab);
+  if (deckParam === "weak") return buildFixDeck("deck-weak", progress, vocab);
   if (deckParam === "due") {
     const byId = new Map(vocab.map((v) => [v.id, v]));
     const subset = getDueStudyWordIds(progress, vocab)
@@ -184,10 +171,6 @@ function buildUrlDeck({
     });
   }
   if (deckParam === "names-of-allah") {
-    // The Names deck depends on which names were started. Until stored
-    // progress is readable (hydration) progress looks empty, and the snapshot
-    // below would lock a returning learner into set 1.
-    if (!progressReadable) return null;
     return buildNamesOfAllahSessionDeck(progress, {
       mode: namesMode,
       setIndex: namesSetIndex,
@@ -196,9 +179,10 @@ function buildUrlDeck({
   }
   if (topicSlug) {
     const deck = buildTopicDeck(topicSlug, kindParam, topics, vocab);
-    if (!deck || fullTopic) return deck;
-    // Which cards a short session holds depends on what was already practised.
-    return progressReadable ? shortSession(deck, progress) : null;
+    if (!deck) return null;
+    const teach = kindParam === "flashcard" ? undefined : vocab;
+    if (!fullTopic) return shortSession(deck, progress, { teach });
+    return teach ? { ...deck, questions: teachFirst(deck.questions, teach, progress) } : deck;
   }
   return null;
 }
@@ -216,6 +200,11 @@ function PracticeInner({ vocab, topics, lessons, rules }: Props) {
   const urlDeckKey = urlDeckKeyOf(deckParam, topicSlug, kindParam, namesSetIndex, namesMode, fullTopic);
   const hasUrlParams = Boolean(deckParam || topicSlug || rawKindParam);
   const namesUrlStale = isStaleNamesPracticeUrl(search);
+
+  // Decks depend on what was practised, and a reload may have a session to
+  // carry on with. Both live in browser storage, so wait until it is readable.
+  const progressReadable = useProgressReadable();
+  if (!progressReadable) return <PracticeLoading />;
 
   return (
     <PracticeSession
@@ -262,7 +251,6 @@ function PracticeSession({
   const router = useRouter();
 
   const progress = useProgress();
-  const progressReadable = useProgressReadable();
   const namesPace = useNamesPace();
   const allWordIds = useMemo(() => vocab.map((v) => v.id), [vocab]);
   const masteryWordIds = useMemo(() => vocab.filter((v) => !v.isExtra).map((v) => v.id), [vocab]);
@@ -275,7 +263,10 @@ function PracticeSession({
   // Bumped to restart the runner on a new deck from its own end screen.
   const [runKey, setRunKey] = useState(0);
   // Manually selected deck (from button clicks) takes precedence over the URL deck.
-  const [manualDeck, setManualDeck] = useState<ExerciseDeck | null>(null);
+  // After a reload it starts as the deck that was running.
+  const slot = `/practice|${urlDeckKey}`;
+  const [saved] = useState(() => loadSession(slot));
+  const [manualDeck, setManualDeck] = useState<ExerciseDeck | null>(saved?.deck ?? null);
   const [urlDeckSnapshot, setUrlDeckSnapshot] = useState<{
     key: string;
     deck: ExerciseDeck | null;
@@ -283,7 +274,6 @@ function PracticeSession({
     key: urlDeckKey,
     deck: hasUrlParams
       ? buildUrlDeck({
-          allWordIds,
           deckParam,
           fullTopic,
           kindParam,
@@ -291,7 +281,6 @@ function PracticeSession({
           namesPace,
           namesSetIndex,
           progress,
-          progressReadable,
           topicSlug,
           topics,
           vocab,
@@ -302,7 +291,6 @@ function PracticeSession({
   const nextUrlDeck = useMemo(() => {
     if (!hasUrlParams) return null;
     return buildUrlDeck({
-      allWordIds,
       deckParam,
       fullTopic,
       kindParam,
@@ -310,13 +298,11 @@ function PracticeSession({
       namesPace,
       namesSetIndex,
       progress,
-      progressReadable,
       topicSlug,
       topics,
       vocab,
     });
   }, [
-    allWordIds,
     deckParam,
     fullTopic,
     hasUrlParams,
@@ -325,7 +311,6 @@ function PracticeSession({
     namesPace,
     namesSetIndex,
     progress,
-    progressReadable,
     topicSlug,
     topics,
     vocab,
@@ -388,13 +373,32 @@ function PracticeSession({
   /** End screen of a topic session: the topic's next cards, while any are waiting. */
   function nextTopicSession() {
     if (!inTopicSession || fullTopic) return null;
-    const waiting = Math.min(countWaiting(topicDeck, progress), SESSION_CARD_LIMIT);
-    if (waiting === 0) return null;
+    const next = shortSession(topicDeck, progress, {
+      teach: kindParam === "flashcard" ? undefined : vocab,
+      waitingOnly: true,
+    });
+    const cards = next.questions.length;
+    if (cards === 0) return null;
     return {
-      label: waiting === 1 ? "Next card" : `Next ${waiting} cards`,
+      label: cards === 1 ? "Next card" : `Next ${cards} cards`,
       onStart: () => {
-        const next = shortSession(topicDeck, progress);
-        setManualDeck({ ...next, questions: next.questions.slice(0, waiting) });
+        setManualDeck(next);
+        setRunKey((key) => key + 1);
+      },
+    };
+  }
+
+  const fixDeckId = activeDeck && isFixDeckId(activeDeck.id) ? activeDeck.id : null;
+
+  /** End screen of a weak-words or mistakes session: the ones that didn't fit. */
+  function nextFixSession() {
+    const next = fixDeckId ? buildFixDeck(fixDeckId, progress, vocab) : null;
+    if (!next) return null;
+    const words = next.questions.length;
+    return {
+      label: words === 1 ? "Fix 1 more word" : `Fix ${words} more words`,
+      onStart: () => {
+        setManualDeck(next);
         setRunKey((key) => key + 1);
       },
     };
@@ -402,8 +406,8 @@ function PracticeSession({
 
   /** End screen: go straight into the words just missed, or a few new ones. */
   function nextStepAfter(missedWordIds: string[]) {
-    const topicStep = missedWordIds.length === 0 ? nextTopicSession() : null;
-    if (topicStep) return topicStep;
+    const moreOfTheSame = missedWordIds.length === 0 ? (nextTopicSession() ?? nextFixSession()) : null;
+    if (moreOfTheSame) return moreOfTheSame;
     const plan = planNextStep(missedWordIds, getNewWordIds(progress, vocab));
     if (!plan) return null;
     const ids = new Set(plan.wordIds);
@@ -420,9 +424,9 @@ function PracticeSession({
         setManualDeck(
           plan.kind === "missed"
             ? makeMultipleChoiceDeck(words, vocab, "ar-to-en", {
-                id: "deck-missed",
+                // The id and topic keep the rest on offer once the misses are repaired.
+                id: fixDeckId ?? "deck-missed",
                 title: "Words you missed",
-                // Keeps "Next 12" on offer once the misses are repaired.
                 topicSlug: activeDeck?.topicSlug,
               })
             : makeFlashcardDeck(words, { id: "deck-new", title: "Add new words" }),
@@ -437,6 +441,8 @@ function PracticeSession({
       <ExerciseRunner
         key={runKey}
         deck={activeDeck}
+        slot={slot}
+        resume={saved?.deck === activeDeck ? saved.state : undefined}
         masteryWordIds={masteryWordIds}
         completionExtra={
           activeDeck.topicSlug === NAMES_OF_ALLAH_TOPIC_SLUG ? (
@@ -665,20 +671,11 @@ function PracticeSession({
           {mistakeIds.length > 0 ? (
             <DeckCard
               title="Review mistakes"
-              description="Words you've recently gotten wrong."
+              description="Words you've recently gotten wrong, up to 12 at a time."
               icon={AlertTriangle}
               hue="danger"
               badge={`${mistakeIds.length} to fix`}
-              onClick={() => {
-                const ids = new Set(mistakeIds);
-                const subset = vocab.filter((v) => ids.has(v.id));
-                setManualDeck(
-                  makeMultipleChoiceDeck(subset, vocab, "ar-to-en", {
-                    id: "deck-mistakes",
-                    title: "Review mistakes",
-                  }),
-                );
-              }}
+              onClick={() => setManualDeck(buildFixDeck("deck-mistakes", progress, vocab))}
             />
           ) : null}
         </div>
@@ -877,6 +874,33 @@ function PracticeSession({
       </section>
     </div>
   );
+}
+
+const FIX_DECK_TITLES = {
+  "deck-weak": "Fix weak words",
+  "deck-mistakes": "Review mistakes",
+} as const;
+
+type FixDeckId = keyof typeof FIX_DECK_TITLES;
+
+function isFixDeckId(id: string): id is FixDeckId {
+  return id in FIX_DECK_TITLES;
+}
+
+/** One short session of words answered wrong last time, longest ago first. */
+function buildFixDeck(id: FixDeckId, progress: UserProgress, vocab: VocabEntry[]): ExerciseDeck | null {
+  const ids = new Set(
+    id === "deck-weak"
+      ? getWeakWordIds(progress, vocab)
+      : getMistakeWords(
+          progress,
+          vocab.map((v) => v.id),
+        ),
+  );
+  if (ids.size === 0) return null;
+  const words = vocab.filter((v) => ids.has(v.id));
+  const deck = makeMultipleChoiceDeck(words, vocab, "ar-to-en", { id, title: FIX_DECK_TITLES[id] });
+  return shortSession(deck, progress);
 }
 
 function practiseAllHref(topicSlug: string, kind: string): string {
