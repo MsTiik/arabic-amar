@@ -169,6 +169,9 @@ function grammarSheetBankWords(sheet: LevelTwoGrammarSheet): LevelTwoBankWord[] 
       push(`${marker.id}-${index + 1}`, `Feminine ending ${marker.symbol}`, example);
     }
   }
+  for (const word of sheet.feminineWithoutEnding) {
+    push(`feminine-${word.transliteration}`, "Feminine without an ending", word);
+  }
   for (const [index, pair] of sheet.pairs.entries()) {
     push(`pair-${index + 1}-m`, "Masculine and feminine pairs", pair.masculine);
     push(`pair-${index + 1}-f`, "Masculine and feminine pairs", pair.feminine);

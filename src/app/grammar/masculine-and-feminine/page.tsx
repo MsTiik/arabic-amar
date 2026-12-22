@@ -54,9 +54,7 @@ export default function MasculineAndFemininePage() {
           title="How to spot a feminine noun"
           intro={<>A noun is usually feminine when it ends in one of these three
           endings. If it has none of them, it&apos;s usually masculine, but a
-          few everyday words are feminine without one, such as{" "}
-          <ArabicText variant="inline">أُمّ</ArabicText> (mother) and{" "}
-          <ArabicText variant="inline">أَرْض</ArabicText> (earth).</>}
+          few everyday words are feminine without one.</>}
           contents={["3 endings", "masculine → feminine"]} defaultOpen next={{ id: SECTIONS[1].id, label: SECTIONS[1].label }}
         >
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -81,6 +79,19 @@ export default function MasculineAndFemininePage() {
               </ul>
             </article>
           ))}
+        </div>
+        <div className="rounded-[12px] border border-hairline bg-card p-3 sm:p-4">
+          <p className="text-sm text-foreground-soft">Feminine with no ending to show it:</p>
+          <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {SHEET.feminineWithoutEnding.map((word) => (
+              <li key={word.transliteration} className="tile px-3 py-2 text-center">
+                <ArabicText className="text-2xl text-foreground">{word.arabic}</ArabicText>
+                <p className="text-xs text-muted-foreground">
+                  <span lang="ar-Latn" className="italic">{word.transliteration}</span> · {word.english}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="rounded-[12px] border border-hairline bg-card p-3 sm:p-4">
           <p className="text-sm text-foreground-soft">
@@ -161,7 +172,7 @@ export default function MasculineAndFemininePage() {
           <ArabicText variant="inline" className="text-primary">ـينَ</ArabicText> at
           the end. Model verb: <ArabicText variant="inline">فَعَلَ</ArabicText>{" "}
           (to do).</>}
-          contents={["5 forms", "5 example sentences"]} next={{ id: SECTIONS[3].id, label: SECTIONS[3].label }}
+          contents={["5 forms", `${SHEET.verbExamples.length} example sentences`]} next={{ id: SECTIONS[3].id, label: SECTIONS[3].label }}
         >
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-5 sm:gap-2">
           {modelForms.map((form) => (
@@ -205,7 +216,7 @@ export default function MasculineAndFemininePage() {
           id="chart"
           number={4}
           title="Verb chart"
-          intro={<>Ten everyday verbs in the present tense, for all five people. Pick a
+          intro={<>Twelve everyday verbs in the present tense, for all five people. Pick a
           verb to see its chart.</>}
           contents={[`${SHEET.chartVerbs.length} verbs`]} next={{ id: SECTIONS[4].id, label: SECTIONS[4].label }}
         >

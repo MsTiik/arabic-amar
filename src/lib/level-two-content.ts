@@ -333,6 +333,7 @@ export function validateLevelTwoPublishedContent(
         : family.levelTwoLesson !== undefined
           ? `lesson ${family.levelTwoLesson}`
           : undefined;
+    const sourceTags = [sourceTag, ...(family.levelTwoMoreLessons ?? []).map((lesson) => `lesson ${lesson}`)];
     if (family.levelTwoSourcePage !== undefined) requirePage(family.levelTwoSourcePage, location);
     if (
       family.levelTwoLesson !== undefined &&
@@ -370,7 +371,7 @@ export function validateLevelTwoPublishedContent(
           message: "The form to notice must appear exactly in the Arabic example.",
         });
       }
-      if (example.kind === "class" && sourceTag && !example.reference.includes(sourceTag)) {
+      if (example.kind === "class" && sourceTag && !sourceTags.some((tag) => tag && example.reference.includes(tag))) {
         issues.push({
           location: exampleLocation,
           message: "Class example reference does not match the family’s source page or lesson.",

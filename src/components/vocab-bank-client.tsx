@@ -6,7 +6,7 @@ import { ChevronDown, Search, X } from "lucide-react";
 import { ArabicText } from "@/components/arabic-text";
 import { VocabCard } from "@/components/vocab-card";
 import { vocabCardSpansTwoCols } from "@/lib/vocab-card-layout";
-import { foldForSearch, foldedSearchMatches, isArabicFolded } from "@/lib/diacritics";
+import { createVocabSearch } from "@/lib/vocab-search";
 import { cn } from "@/lib/cn";
 import type { Topic, VocabEntry } from "@/lib/types";
 
@@ -28,39 +28,12 @@ export function VocabBankClient({ vocab, topics }: Props) {
   const deferred = useDeferredValue(query);
 
   const filtered = useMemo(() => {
-    const folded = foldForSearch(deferred);
-    const allowArabicPrefix =
-      Boolean(folded && isArabicFolded(folded)) &&
-      !vocab.some((v) =>
-        [v.arabicFolded, ...(v.arabicSearchForms ?? []), foldForSearch(v.arabic)].some((value) =>
-          foldedSearchMatches(value, folded, { exactArabic: true }),
-        ),
-      );
+    const matches = createVocabSearch(vocab, deferred);
     return vocab.filter((v) => {
       if (topicSlug && !v.topicSlugs.includes(topicSlug)) return false;
       if (gender && v.gender !== gender) return false;
       if (extraOnly && !v.isExtra) return false;
-      if (folded) {
-        const haystack = [
-          v.arabicFolded,
-          ...(v.arabicSearchForms ?? []),
-          foldForSearch(v.arabic),
-          foldForSearch(v.pronunciation ?? ""),
-          foldForSearch(v.english),
-          foldForSearch(v.category),
-          foldForSearch(v.subCategory ?? ""),
-          foldForSearch(v.continent ?? ""),
-          foldForSearch(v.country ?? ""),
-        ];
-        if (
-          !haystack.some((value) =>
-            foldedSearchMatches(value, folded, { exactArabic: true, allowArabicPrefix }),
-          )
-        ) {
-          return false;
-        }
-      }
-      return true;
+      return matches(v);
     });
   }, [vocab, deferred, topicSlug, gender, extraOnly]);
 

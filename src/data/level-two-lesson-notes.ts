@@ -2,6 +2,8 @@ import type { ContentReviewStatus } from "@/data/level-two-lessons";
 import { LEVEL_TWO_LESSON_13 } from "@/data/level-two-lesson-13";
 import { LEVEL_TWO_LESSON_14 } from "@/data/level-two-lesson-14";
 import { LEVEL_TWO_LESSON_15 } from "@/data/level-two-lesson-15";
+import { LEVEL_TWO_FAMILY_JOBS_STUDY } from "@/data/level-two-family-jobs-study";
+import { LEVEL_TWO_VERBS_PRONOUNS_COMMANDS } from "@/data/level-two-verbs-pronouns-commands";
 
 /** An Arabic word, phrase or sentence with its transliteration and English. */
 export interface NoteItem {
@@ -88,6 +90,8 @@ export type NoteBlock =
    * vocabulary bank through the reading itself.
    */
   | { kind: "reading"; id: string; title?: string; slug: string }
+  /** A button to the page that teaches the rest of the topic. */
+  | { kind: "link"; id: string; title?: string; href: string; label: string }
   | {
       kind: "quiz";
       id: string;
@@ -124,7 +128,13 @@ export interface LevelTwoLessonNotes {
   sentenceWords: readonly NoteItem[];
 }
 
-export const LEVEL_TWO_LESSON_NOTES: readonly LevelTwoLessonNotes[] = [LEVEL_TWO_LESSON_13, LEVEL_TWO_LESSON_14, LEVEL_TWO_LESSON_15];
+export const LEVEL_TWO_LESSON_NOTES: readonly LevelTwoLessonNotes[] = [
+  LEVEL_TWO_LESSON_13,
+  LEVEL_TWO_LESSON_14,
+  LEVEL_TWO_LESSON_15,
+  LEVEL_TWO_FAMILY_JOBS_STUDY,
+  LEVEL_TWO_VERBS_PRONOUNS_COMMANDS,
+];
 
 export function getLevelTwoLessonNotes(slug: string): LevelTwoLessonNotes | undefined {
   return LEVEL_TWO_LESSON_NOTES.find((notes) => notes.slug === slug);

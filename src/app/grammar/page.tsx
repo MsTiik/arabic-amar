@@ -52,8 +52,17 @@ const REFERENCE_PAGES = [
     title: "The dual and the broken plural",
     titleArabic: "المُثَنَّى وَجَمْعُ التَّكْسِيرِ",
     description:
-      "One, two, three or more: the regular dual ending ـَانِ, broken plurals and their patterns, the sound feminine plural, and counting to four.",
+      "One, two, three or more: the regular dual ending ـَانِ, broken plurals and their patterns, the two sound plurals, and counting to four.",
     accent: "bg-accent-amber-soft text-accent-amber",
+    badge: "Level 2",
+  },
+  {
+    href: "/levels/level-2/verbs-pronouns-and-commands#commands",
+    title: "Commands to a man, a woman and a group",
+    titleArabic: "فِعْلُ الأَمْرِ",
+    description:
+      "How to make a command from the present, which vowel it starts with, what weak letters do, and 39 verbs with all three commands.",
+    accent: "bg-tense-command text-tense-command-accent",
     badge: "Level 2",
   },
 ] as const;

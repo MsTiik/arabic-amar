@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, House, Languages, MessagesSquare, ShoppingBasket, VenusAndMars, Waypoints } from "lucide-react";
+import { ArrowRight, Briefcase, House, Languages, Megaphone, MessagesSquare, ShoppingBasket, VenusAndMars, Waypoints } from "lucide-react";
 
 import { ReadingScoreBadge } from "@/components/reading-score-badge";
 import type { CurriculumUnit } from "@/data/curriculum";
@@ -30,6 +30,14 @@ const UNIT_IDENTITIES = {
   "masculine-and-feminine": {
     icon: VenusAndMars,
     chip: "bg-accent-teal-soft text-accent-teal",
+  },
+  "family-jobs-and-study": {
+    icon: Briefcase,
+    chip: "bg-accent-sky-soft text-accent-sky",
+  },
+  "verbs-pronouns-and-commands": {
+    icon: Megaphone,
+    chip: "bg-accent-emerald-soft text-accent-emerald",
   },
 } as const;
 

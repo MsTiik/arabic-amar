@@ -12,7 +12,7 @@ import {
   mergeProgress,
 } from "../../src/lib/progress";
 import {
-  LEVEL_TWO_DECKS,
+  KEPT_CARD_IDS, LEVEL_TWO_DECKS,
   LEVEL_TWO_DECK_LIST,
   getLevelTwoStudyCards,
   getStudyContent,
@@ -57,7 +57,7 @@ describe("Level 2 flashcards", () => {
 
   test("each Level 2 verb is one card holding its past, present, command and verbal noun", () => {
     for (const family of levelTwoFamilies) {
-      const card = cards.find((entry) => entry.id === `level-2-card__verb__${family.id}`);
+      const card = cards.find((entry) => entry.id === `level-2-card__${KEPT_CARD_IDS[`verb__${family.id}`] ?? `verb__${family.id}`}`);
       expect(card, family.id).toBeDefined();
       expect(card?.arabic).toBe(family.forms.past.arabic);
       expect(card?.cardForms?.map((form) => form.arabic)).toEqual([
@@ -167,14 +167,18 @@ describe("Level 2 flashcards", () => {
   test("Masculine and feminine has its own deck", () => {
     const deck = deckCards(LEVEL_TWO_DECKS.masculineFeminine.slug);
     const arabic = deck.map((entry) => entry.arabic);
-    for (const word of ["طَالِبَة", "صَحْرَاء", "لَيْلَى", "هَذِهِ", "هِيَ", "أَنْتَ", "أَنْتِ", "أَنَا"]) {
+    for (const word of ["طَالِبَةٌ / طَالِبَاتٌ", "صَحْرَاء", "لَيْلَى", "هَذِهِ", "هِيَ", "أَنْتَ", "أَنْتِ", "أَنَا"]) {
       expect(arabic, word).toContain(word);
     }
     // Chart verbs: a verb Level 2 already teaches joins the deck; a new one is its he-form.
     expect(deck.some((entry) => entry.id === "level-2-card__verb__kataba")).toBe(true);
-    const study = deck.find((entry) => entry.arabic === "يَدْرُسُ");
-    expect(study?.english).toBe("he studies");
-    expect(study?.cardNotes).toContain("you (f.): تَدْرُسِينَ (you (f.) study)");
+    const pray = deck.find((entry) => entry.arabic === "يُصَلِّي");
+    expect(pray?.english).toBe("he prays");
+    expect(pray?.cardNotes).toContain("you (f.): تُصَلِّينَ (you (f.) pray)");
+    // Each pronoun is one card, shared with the Verbs, pronouns and commands deck.
+    for (const pronoun of ["أَنَا", "هُوَ", "هِيَ", "أَنْتَ", "أَنْتِ"]) {
+      expect(cards.filter((entry) => entry.arabic === pronoun), pronoun).toHaveLength(1);
+    }
     expect(levelTwoDeckForPage("/grammar/masculine-and-feminine")).toBe(LEVEL_TWO_DECKS.masculineFeminine);
   });
 
