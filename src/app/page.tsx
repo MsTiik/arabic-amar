@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { CurriculumLevelCard } from "@/components/curriculum-level-card";
-import { DashboardHero, ResetProgressButton } from "@/components/dashboard-hero";
+import { HomeHero, ResetProgressButton } from "@/components/dashboard-hero";
 import { FoundationsCard } from "@/components/foundations-card";
 import { NamesOfAllahTeaser } from "@/components/names-of-allah-teaser";
 import { RefreshContentButton } from "@/components/refresh-content-button";
@@ -16,7 +16,7 @@ export default function Home() {
 
   return (
     <div className="ambient-hero mx-auto w-full max-w-6xl px-4 py-5 sm:py-7">
-      <DashboardHero vocab={study.vocab} topics={study.topics} />
+      <HomeHero vocab={study.vocab} topics={study.topics} />
 
       <section className="mt-12">
         <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">

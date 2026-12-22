@@ -7,6 +7,9 @@ import type { UserProgress } from "./types";
  */
 export const WHATS_NEW_STORAGE_KEY = "arabic-amar:whats-new-seen:v1";
 export const WHATS_NEW_ID = "names-of-allah-sets-2026-12";
+/** When the announced change went live. Anyone who started later has only ever
+ *  known the site with it, so it is not news to them. Update with the id. */
+export const WHATS_NEW_RELEASED_AT = "2026-12-11T22:15:00.000Z";
 
 /** Pages where a pop-up would interrupt (a session) or repeat what the page says. */
 const QUIET_PATH_PREFIXES = ["/practice", "/vocabulary/names-of-allah", "/sync", "/admin"];
@@ -31,6 +34,7 @@ export function shouldShowWhatsNew({
   pathname: string;
 }): boolean {
   if (!isReturningLearner(progress)) return false;
+  if (Date.parse(progress.startedAt) >= Date.parse(WHATS_NEW_RELEASED_AT)) return false;
   if (QUIET_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
     return false;
   }

@@ -753,6 +753,18 @@ body::before {
   }
 }
 
+/* Any screen size: the install hint must never cover a session's answers. */
+body.session-active .install-hint {
+  display: none;
+}
+
+/* Homepage before React starts: learnerBootstrapScript marks <html> so only
+   the version meant for this visitor is painted. */
+html[data-learner="returning"] .first-visit-view,
+html:not([data-learner="returning"]) .returning-view {
+  display: none;
+}
+
 :root {
   --tabbar-height: 3.75rem;
 }

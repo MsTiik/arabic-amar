@@ -39,6 +39,7 @@ import {
   checkFillBlankAnswer,
   checkMatchPairsAnswer,
   checkOrderingAnswer,
+  attemptsToRecord,
   gradedQuestionCount,
   isRequeuedCopy,
   requeueMissed,
@@ -64,6 +65,15 @@ interface Props {
   masteryWordIds?: string[];
   /** Extra content on the completion screen, under the stats. */
   completionExtra?: ReactNode;
+  /** The end screen's main button, given the words missed this session. */
+  nextStep?: (missedWordIds: string[]) => SessionNextStep | null;
+}
+
+export interface SessionNextStep {
+  label: string;
+  /** What happens next, e.g. how many words are ready tomorrow. */
+  detail?: string;
+  onStart: () => void;
 }
 
 const MasteryWordIdsContext = createContext<string[] | undefined>(undefined);
@@ -81,6 +91,7 @@ function ExerciseRunnerInner({
   onExit,
   onAttempt,
   completionExtra,
+  nextStep,
 }: Omit<Props, "masteryWordIds">) {
   // Immersive mode: on phones the site chrome (topbar, tab bar, footer) is
   // hidden via this body class while a deck is running, so the whole
@@ -150,6 +161,7 @@ function ExerciseRunnerInner({
     correct: 0,
     wrong: 0,
   });
+  const [missedWordIds, setMissedWordIds] = useState<string[]>([]);
   const [combo, setCombo] = useState(0);
   const [bestCombo, setBestCombo] = useState(0);
   const [done, setDone] = useState(false);
@@ -235,12 +247,14 @@ function ExerciseRunnerInner({
         wrong={results.wrong}
         bestCombo={bestCombo}
         extra={completionExtra}
+        nextStep={nextStep?.(missedWordIds) ?? null}
         onRunAgain={() => {
           trackEvent("practice_session_started", sessionInfo);
           exitTracker().reset();
           setIndex(0);
           setQuestions(deck.questions);
           setResults({ correct: 0, wrong: 0 });
+          setMissedWordIds([]);
           setCombo(0);
           setBestCombo(0);
           setDone(false);
@@ -261,6 +275,10 @@ function ExerciseRunnerInner({
           ? { ...r, correct: r.correct + 1 }
           : { ...r, wrong: r.wrong + 1 },
       );
+    }
+    if (!correct) {
+      const missed = attemptsToRecord(question, false, { dueReview: false }).map((a) => a.wordId);
+      setMissedWordIds((ids) => [...ids, ...missed]);
     }
     let nextQuestions = questions;
     if (!correct && deck.requeueMisses) {
@@ -444,6 +462,7 @@ function CompletionScreen({
   wrong,
   bestCombo,
   extra,
+  nextStep,
   onRunAgain,
   onExit,
 }: {
@@ -453,6 +472,7 @@ function CompletionScreen({
   wrong: number;
   bestCombo: number;
   extra?: ReactNode;
+  nextStep: SessionNextStep | null;
   onRunAgain: () => void;
   onExit: () => void;
 }) {
@@ -492,7 +512,7 @@ function CompletionScreen({
       </p>
       <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-6">
         <div className="min-w-0 rounded-[10px] border border-primary/30 bg-primary/5 px-2 py-3 text-center sm:px-4">
-          <p className="text-3xl font-bold text-primary">
+          <p className="text-2xl sm:text-3xl font-bold text-primary">
             <CountUpNumber value={accuracy} suffix="%" />
           </p>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -500,7 +520,7 @@ function CompletionScreen({
           </p>
         </div>
         <div className="min-w-0 rounded-[10px] border border-success/40 bg-success-soft px-2 py-3 text-center sm:px-4">
-          <p className="text-3xl font-bold text-success">
+          <p className="text-2xl sm:text-3xl font-bold text-success">
             <CountUpNumber value={correct} />
           </p>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -508,7 +528,7 @@ function CompletionScreen({
           </p>
         </div>
         <div className="min-w-0 rounded-[10px] border border-danger/40 bg-danger-soft px-2 py-3 text-center sm:px-4">
-          <p className="text-3xl font-bold text-danger">
+          <p className="text-2xl sm:text-3xl font-bold text-danger">
             <CountUpNumber value={wrong} />
           </p>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -526,6 +546,20 @@ function CompletionScreen({
         <MasteryChip />
       </div>
       {extra}
+      {nextStep ? (
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={nextStep.onStart}
+            className="btn-chunky btn-chunky-primary w-full rounded-[14px] bg-primary px-5 py-3 text-base font-bold text-primary-foreground focus-ring sm:w-auto"
+          >
+            {nextStep.label}
+          </button>
+          {nextStep.detail ? (
+            <p className="mt-3 text-sm text-muted-foreground">{nextStep.detail}</p>
+          ) : null}
+        </div>
+      ) : null}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
@@ -538,7 +572,12 @@ function CompletionScreen({
         <button
           type="button"
           onClick={onExit}
-          className="btn-chunky btn-chunky-primary rounded-[14px] bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground focus-ring"
+          className={cn(
+            "btn-chunky rounded-[14px] px-5 py-2.5 text-sm font-semibold focus-ring",
+            nextStep
+              ? "border border-hairline bg-background-soft hover:bg-muted"
+              : "btn-chunky-primary bg-primary text-primary-foreground",
+          )}
         >
           Back to practice
         </button>
@@ -547,7 +586,9 @@ function CompletionScreen({
   );
 }
 
-/** Words mastered across the vocabulary bank, derived from existing progress. */
+/** Words mastered across the vocabulary bank, derived from existing progress.
+ *  Before the first one is mastered it counts words in progress instead, so a
+ *  good first session never ends on "0 mastered". */
 function MasteryChip() {
   const progress = useProgress();
   const provided = useContext(MasteryWordIdsContext);
@@ -556,6 +597,15 @@ function MasteryChip() {
     [provided],
   );
   const summary = summarizeMastery(progress, allWordIds);
+  if (summary.mastered === 0) {
+    const inProgress = summary.learning + summary.familiar;
+    if (inProgress === 0) return null;
+    return (
+      <p className="chip tabular-nums">
+        {inProgress} {inProgress === 1 ? "word" : "words"} in progress
+      </p>
+    );
+  }
   return (
     <p
       className="chip tabular-nums"

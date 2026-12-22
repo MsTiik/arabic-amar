@@ -80,6 +80,11 @@ describe("shouldShowWhatsNew", () => {
     ).toBe(false);
   });
 
+  test("never shows to someone who started after the change went live", () => {
+    const progress = { ...returningProgress(), startedAt: "2026-12-20T00:00:00.000Z" };
+    expect(shouldShowWhatsNew({ progress, storage: memoryStorage(), pathname: "/" })).toBe(false);
+  });
+
   test("does not show again once seen", () => {
     const storage = memoryStorage({ [WHATS_NEW_STORAGE_KEY]: WHATS_NEW_ID });
     expect(shouldShowWhatsNew({ progress: returningProgress(), storage, pathname: "/" })).toBe(false);
