@@ -56,6 +56,15 @@ const REFERENCE_PAGES = [
     accent: "bg-accent-amber-soft text-accent-amber",
     badge: "Level 2",
   },
+  {
+    href: "/levels/level-2/verbs-pronouns-and-commands#commands",
+    title: "Commands to a man, a woman and a group",
+    titleArabic: "فِعْلُ الأَمْرِ",
+    description:
+      "How to make a command from the present, which vowel it starts with, what weak letters do, and 34 verbs with all three commands.",
+    accent: "bg-tense-command text-tense-command-accent",
+    badge: "Level 2",
+  },
 ] as const;
 
 export default function GrammarPage() {

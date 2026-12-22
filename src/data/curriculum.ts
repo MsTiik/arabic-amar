@@ -62,7 +62,7 @@ const LEVEL_TWO_UNITS: readonly CurriculumUnit[] = [
     id: "core-verb-families",
     title: "Verb families",
     description:
-      "Compare past, present, command, verbal noun, and related forms for 24 everyday verbs, from writing and studying to sitting, drawing, buying, weighing, welcoming and sleeping.",
+      "Compare past, present, command, verbal noun, and related forms for 49 everyday verbs, from writing and studying to sitting, buying, cooking, cleaning, working and teaching.",
     topicSlugs: ["verbs-in-the-classroom"],
     href: "/practice/verb-families",
     cta: "Explore the verb families",
@@ -101,6 +101,35 @@ const LEVEL_TWO_UNITS: readonly CurriculumUnit[] = [
     topicSlugs: [],
     href: "/grammar/masculine-and-feminine",
     cta: "Open the grammar guide",
+  },
+  {
+    id: "family-jobs-and-study",
+    title: "Family, jobs and study",
+    description:
+      "The family, people’s jobs and where they work, schools, colleges and school subjects, all with plurals. Read about Khalid’s family, then say what you want to be and why.",
+    topicSlugs: [],
+    href: "/levels/level-2/family-jobs-and-study",
+    cta: "Open the lesson",
+    includes: [
+      "Khalid’s family (reading, Lesson 20)",
+      "What do you want to be? (dialogue, Lesson 21)",
+      "22 jobs for a man, a woman and a group",
+      "Colleges, subjects and 17 verbs (Lessons 22 to 24)",
+    ],
+  },
+  {
+    id: "verbs-pronouns-and-commands",
+    title: "Verbs, pronouns and commands",
+    description:
+      "Every pronoun with its past and present verb, one, two and many, weak letters, and how to tell a man, a woman or a group to do something, with 34 verbs.",
+    topicSlugs: [],
+    href: "/levels/level-2/verbs-pronouns-and-commands",
+    cta: "Open the lesson",
+    includes: [
+      "Ahmad at school (reading, Lesson 19)",
+      "Past and present for every pronoun (Revision 1 to 3)",
+      "Commands to a man, a woman and a group (Lessons 25 and 26)",
+    ],
   },
 ] as const;
 

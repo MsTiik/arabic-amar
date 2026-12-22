@@ -35,6 +35,8 @@ describe("curriculum levels", () => {
       "home-and-places",
       "getting-to-know-each-other",
       "masculine-and-feminine",
+      "family-jobs-and-study",
+      "verbs-pronouns-and-commands",
     ]);
   });
 

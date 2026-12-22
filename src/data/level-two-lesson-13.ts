@@ -598,7 +598,7 @@ const LESSON: LevelTwoLessonNotes = {
           columns: ["Singular", "Dual", "Plural"],
           rows: [
             [n("سَاعَةٌ", "sāʿatun", "clock, watch, hour"), n("سَاعَتَانِ", "sāʿatāni", "two clocks"), n("سَاعَاتٌ", "sāʿātun", "clocks, hours")],
-            [n("مِسَّاحَةٌ", "missāḥatun", "eraser"), n("مِسَّاحَتَانِ", "missāḥatāni", "two erasers"), n("مِسَّاحَاتٌ", "missāḥātun", "erasers")],
+            [n("مَسَّاحَةٌ", "massāḥatun", "eraser"), n("مَسَّاحَتَانِ", "massāḥatāni", "two erasers"), n("مَسَّاحَاتٌ", "massāḥātun", "erasers")],
             [n("لَوْحَةٌ", "lawḥatun", "board, painting"), n("لَوْحَتَانِ", "lawḥatāni", "two boards"), n("لَوْحَاتٌ", "lawḥātun", "boards, paintings")],
           ],
         },
@@ -607,7 +607,7 @@ const LESSON: LevelTwoLessonNotes = {
           id: "sound-feminine-notes",
           items: [
             "These words make their plural by swapping ة for ـَات. “Sound” means the singular stays whole: nothing is broken.",
-            "مِسَّاحَة means “eraser” in the classroom. Without the shadda, مَسَاحَة means “area” or “space”.",
+            "مَسَّاحَة means “eraser” in the classroom. Without the shadda, مِسَاحَة means “area” or “space”.",
           ],
         },
         {
@@ -778,7 +778,7 @@ const LESSON: LevelTwoLessonNotes = {
             [n("فَصْل", "faṣl", "classroom"), "noun"],
             [n("خَرِيطَة", "kharīṭah", "map"), "noun"],
             [n("مِسْطَرَة", "misṭarah", "ruler"), "noun"],
-            [n("مِسَّاحَة", "missāḥah", "eraser"), "noun"],
+            [n("مَسَّاحَة", "massāḥah", "eraser"), "noun"],
           ],
         },
         {

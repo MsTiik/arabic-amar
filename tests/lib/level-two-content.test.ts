@@ -58,7 +58,7 @@ describe("published Level 2 content", () => {
     expect(LEVEL_TWO_MARKETPLACE_READING.flatMap((sentence) => sentence.tokens)).toHaveLength(39);
     expect(LEVEL_TWO_KHALIDS_HOUSE.sentences).toHaveLength(9);
     expect(LEVEL_TWO_KHALIDS_HOUSE.questions).toHaveLength(8);
-    expect(LEVEL_TWO_READINGS).toHaveLength(4);
+    expect(LEVEL_TWO_READINGS).toHaveLength(7);
     expect(LEVEL_TWO_MASJID_AL_HARAM.sentences).toHaveLength(13);
     expect(LEVEL_TWO_MASJID_AL_HARAM.questions).toHaveLength(12);
     expect(LEVEL_TWO_MASJID_AL_HARAM.drills?.map((drill) => drill.kind)).toEqual(["match", "order", "correct"]);
@@ -92,8 +92,8 @@ describe("published Level 2 content", () => {
     expect(LEVEL_TWO_ACTIONS).toHaveLength(27);
     expect(LEVEL_TWO_ACTION_SENTENCES).toHaveLength(11);
     expect(VERB_FAMILIES.filter((family) => family.levelTwoSourcePage !== undefined)).toHaveLength(5);
-    expect(VERB_FAMILIES.filter((family) => family.levelTwoLesson !== undefined)).toHaveLength(32);
-    expect(VERB_FAMILIES.filter((family) => family.levelTwoOrder !== undefined)).toHaveLength(37);
+    expect(VERB_FAMILIES.filter((family) => family.levelTwoLesson !== undefined)).toHaveLength(44);
+    expect(VERB_FAMILIES.filter((family) => family.levelTwoOrder !== undefined)).toHaveLength(49);
   });
 
   test("keeps the ʿUmar story sheet word for word, with its six questions", () => {

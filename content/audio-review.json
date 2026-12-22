@@ -129,6 +129,48 @@
         "حَمَلَ"
       ],
       "note": "ḥamala (he carried), not ḥaml: forced-choice speech recognition"
+    },
+    "رجل": {
+      "forms": [
+        "رَجُل"
+      ],
+      "note": "rajul (man), not rijl (leg): forced-choice speech recognition"
+    },
+    "حسب": {
+      "forms": [
+        "حَسَب"
+      ],
+      "note": "Checked by forced-choice speech recognition against the site's other reading(s)"
+    },
+    "دافع": {
+      "forms": [
+        "دَافِع"
+      ],
+      "note": "dāfiʿ, not dāfaʿa: file is vowelled دَافِع and speech recognition agrees"
+    },
+    "يكون": {
+      "forms": [
+        "يَكُون"
+      ],
+      "note": "Checked by forced-choice speech recognition against the site's other reading(s)"
+    },
+    "كل": {
+      "forms": [
+        "كُلّ"
+      ],
+      "note": "kull (all, every), not kul (eat!): forced-choice speech recognition"
+    },
+    "مساحة": {
+      "forms": [
+        "مِسَاحَة"
+      ],
+      "note": "misāḥah (area), not massāḥah (eraser): forced-choice speech recognition"
+    },
+    "ومن": {
+      "forms": [
+        "وَمِن"
+      ],
+      "note": "wa-min (and from): forced-choice speech recognition, by a small margin"
     }
   },
   "verified": [

@@ -29,12 +29,14 @@ export interface VerbFamily {
   forms: Record<VerbFormKey, VerbForm>;
   /** Optional nouns or participles recorded alongside the four core forms. */
   relatedForms?: Array<VerbForm & { label: string }>;
-  /** Display order for the Level 2 families (class notes first, then lessons 3 to 14). */
+  /** Display order for the Level 2 families (class notes first, then lessons 3 to 25). */
   levelTwoOrder?: number;
   /** Page in the supplied Level 2 PDF notes (the five class-note families). */
   levelTwoSourcePage?: number;
   /** Lesson whose board the family was copied from (the Level 2 verb-families sheet). */
   levelTwoLesson?: number;
+  /** Other class lessons whose board sentences are used as examples. */
+  levelTwoMoreLessons?: readonly number[];
   /** Verb pattern as labelled on the sheet, e.g. "Form II" or "Form I · ends in ي". */
   pattern?: string;
   levelTwoReviewStatus?: "confirmed" | "normalised";
@@ -2073,7 +2075,7 @@ const VERB_FAMILY_DECK: VerbFamily[] = [
   {
     id: "nashara",
     root: "ن-ش-ر",
-    meaning: "to spread out, hang out (washing)",
+    meaning: "to spread out, hang out (washing); to publish",
     pattern: "Form I",
     levelTwoOrder: 36,
     levelTwoLesson: 18,
@@ -2121,6 +2123,327 @@ const VERB_FAMILY_DECK: VerbFamily[] = [
     ],
     usageNote:
       "Form II, like رَتَّبَ and نَظَّفَ: يُجَهِّزُ, جَهِّزْ (to a woman جَهِّزِي) and the verbal noun تَجْهِيز, whose plural تَجْهِيزَات means preparations or equipment. جَهَّزَ المَائِدَةَ is to set the table.",
+  },
+  {
+    id: "arada",
+    root: "ر-و-د",
+    meaning: "to want",
+    pattern: "Form IV",
+    levelTwoOrder: 38,
+    levelTwoLesson: 20,
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "أَرَادَ", transliteration: "arāda", english: "he wanted" },
+      present: { arabic: "يُرِيدُ", transliteration: "yurīdu", english: "he wants" },
+      command: { arabic: "أَرِدْ", transliteration: "arid", english: "want!" },
+      masdar: { arabic: "إِرَادَة", transliteration: "irādah", english: "wanting, will" },
+    },
+    examples: [
+      board(20, "مَاذَا تُرِيدُ أَنْ تَكُونَ يَا مُحَمَّدُ؟", "mādhā turīdu an takūna yā muḥammad?", "What do you want to be, Muhammad?", "تُرِيدُ"),
+      board(20, "أُرِيدُ أَنْ أَكُونَ طَبِيبًا.", "urīdu an akūna ṭabīban.", "I want to be a doctor.", "أُرِيدُ"),
+      board(20, "مَاذَا تُرِيدِينَ أَنْ تَكُونِي؟", "mādhā turīdīna an takūnī?", "What do you want to be? (to a woman)", "تُرِيدِينَ"),
+    ],
+    usageNote:
+      "Use it with أَنْ and a present verb ending in fatḥah: أُرِيدُ أَنْ أَكُونَ, “I want to be”. Or put the thing you want straight after it. The command is rare.",
+  },
+  {
+    id: "kana",
+    root: "ك-و-ن",
+    meaning: "to be",
+    pattern: "Form I · middle letter و",
+    levelTwoOrder: 39,
+    levelTwoLesson: 20,
+    levelTwoMoreLessons: [21],
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "كَانَ", transliteration: "kāna", english: "he was" },
+      present: { arabic: "يَكُونُ", transliteration: "yakūnu", english: "he is, will be" },
+      command: { arabic: "كُنْ", transliteration: "kun", english: "be!" },
+      masdar: { arabic: "كَوْن", transliteration: "kawn", english: "being, existence" },
+    },
+    examples: [
+      board(20, "أُرِيدُ أَنْ أَكُونَ عَالِمًا.", "urīdu an akūna ʿāliman.", "I want to be a scholar.", "أَكُونَ"),
+      board(20, "وَهِيَ تُرِيدُ أَنْ تَكُونَ طَالِبَةَ عِلْمٍ.", "wa-hiya turīdu an takūna ṭālibata ʿilm.", "And she wants to be a student of knowledge.", "تَكُونَ"),
+      board(21, "مَاذَا تَفْعَلُ لِتَكُونَ طَبِيبًا؟", "mādhā tafʿalu li-takūna ṭabīban?", "What do you do to become a doctor?", "لِتَكُونَ"),
+    ],
+    usageNote:
+      "What someone was or will be takes a fatḥah ending: أَكُونَ طَبِيبًا. The weak و drops in the command: كُنْ. For “I am a doctor” now, Arabic uses no verb: أَنَا طَبِيبٌ.",
+  },
+  {
+    id: "allama",
+    root: "ع-ل-م",
+    meaning: "to teach",
+    pattern: "Form II",
+    levelTwoOrder: 40,
+    levelTwoLesson: 21,
+    levelTwoMoreLessons: [22],
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "عَلَّمَ", transliteration: "ʿallama", english: "he taught" },
+      present: { arabic: "يُعَلِّمُ", transliteration: "yuʿallimu", english: "he teaches" },
+      command: { arabic: "عَلِّمْ", transliteration: "ʿallim", english: "teach!" },
+      masdar: { arabic: "تَعْلِيم", transliteration: "taʿlīm", english: "teaching, education" },
+    },
+    relatedForms: [
+      { label: "Active participle", arabic: "مُعَلِّم", transliteration: "muʿallim", english: "teacher" },
+      { label: "Related noun", arabic: "عِلْم", transliteration: "ʿilm", english: "knowledge" },
+      { label: "Related noun", arabic: "عَالِم", transliteration: "ʿālim", english: "scholar" },
+    ],
+    opposite: { arabic: "تَعَلَّمَ", transliteration: "taʿallama", english: "he learnt", familyId: "taallama" },
+    examples: [
+      board(21, "لِأَنَّ المُعَلِّمَ يُعَلِّمُ التَّلَامِيذَ القِرَاءَةَ وَالكِتَابَةَ.", "li-anna l-muʿallima yuʿallimu t-talāmīdha l-qirāʾata wal-kitābah.", "Because the teacher teaches the pupils reading and writing.", "يُعَلِّمُ"),
+      board(22, "أُسْتَاذُ الجَامِعَةِ يُعَلِّمُ الأَدَبَ وَاللُّغَةَ.", "ustādhu l-jāmiʿati yuʿallimu l-adaba wal-lughah.", "The university professor teaches literature and language.", "يُعَلِّمُ"),
+      {
+        kind: "hadith",
+        reference: "Sahih al-Bukhari 5027 · on the lesson 21 board",
+        arabic: "خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ",
+        transliteration: "khayrukum man taʿallama l-qurʾāna wa-ʿallamah",
+        english: "The best of you is the one who learns the Qur’an and teaches it.",
+        focusArabic: "عَلَّمَهُ",
+        url: "https://sunnah.com/bukhari:5027",
+        note: "Narrated by ʿUthmān. It uses both verbs: تَعَلَّمَ (learn) and عَلَّمَ (teach).",
+      },
+    ],
+    usageNote:
+      "عَلَّمَ is to teach someone; تَعَلَّمَ, with تَـ in front, is to learn. The person and the subject both come straight after the verb: يُعَلِّمُ التَّلَامِيذَ القِرَاءَةَ.",
+  },
+  {
+    id: "alaja",
+    root: "ع-ل-ج",
+    meaning: "to treat (a patient)",
+    pattern: "Form III",
+    levelTwoOrder: 41,
+    levelTwoLesson: 21,
+    levelTwoMoreLessons: [22],
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "عَالَجَ", transliteration: "ʿālaja", english: "he treated" },
+      present: { arabic: "يُعَالِجُ", transliteration: "yuʿāliju", english: "he treats" },
+      command: { arabic: "عَالِجْ", transliteration: "ʿālij", english: "treat!" },
+      masdar: { arabic: "عِلَاج", transliteration: "ʿilāj", english: "treatment, cure" },
+    },
+    relatedForms: [
+      { label: "Verbal noun", arabic: "مُعَالَجَة", transliteration: "muʿālajah", english: "treating, treatment" },
+    ],
+    examples: [
+      board(21, "لِأَنَّ الطَّبِيبَ يُعَالِجُ المَرْضَى.", "li-anna ṭ-ṭabība yuʿāliju l-marḍā.", "Because the doctor treats the sick.", "يُعَالِجُ"),
+      board(22, "الطَّبِيبُ يُعَالِجُ المَرْضَى.", "aṭ-ṭabību yuʿāliju l-marḍā.", "The doctor treats the sick.", "يُعَالِجُ"),
+    ],
+    usageNote:
+      "Form III has a long ā after the first root letter: عَالَجَ, like شَاهَدَ and ذَاكَرَ. Its present starts with ḍamma: يُعَالِجُ.",
+  },
+  {
+    id: "dafaa-an",
+    root: "د-ف-ع",
+    meaning: "to defend",
+    pattern: "Form III",
+    levelTwoOrder: 42,
+    levelTwoLesson: 21,
+    levelTwoMoreLessons: [22],
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "دَافَعَ", transliteration: "dāfaʿa", english: "he defended" },
+      present: { arabic: "يُدَافِعُ", transliteration: "yudāfiʿu", english: "he defends" },
+      command: { arabic: "دَافِعْ", transliteration: "dāfiʿ", english: "defend!" },
+      masdar: { arabic: "دِفَاع", transliteration: "difāʿ", english: "defence" },
+    },
+    relatedForms: [
+      { label: "Verbal noun", arabic: "مُدَافَعَة", transliteration: "mudāfaʿah", english: "defending" },
+    ],
+    examples: [
+      board(21, "لِأَنَّ المُحَامِيَ يُدَافِعُ عَنِ الحَقِّ.", "li-anna l-muḥāmiya yudāfiʿu ʿani l-ḥaqq.", "Because the lawyer defends what is right.", "يُدَافِعُ"),
+      board(22, "المُحَامِي يُدَافِعُ عَنِ الحَقِّ.", "al-muḥāmī yudāfiʿu ʿani l-ḥaqq.", "The lawyer defends what is right.", "يُدَافِعُ"),
+    ],
+    usageNote:
+      "It comes from the same root as دَفَعَ (to pay, push). What you defend comes after عَنْ: يُدَافِعُ عَنِ الحَقِّ.",
+  },
+  {
+    id: "amila",
+    root: "ع-م-ل",
+    meaning: "to work, do",
+    pattern: "Form I",
+    levelTwoOrder: 43,
+    levelTwoLesson: 23,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "عَمِلَ", transliteration: "ʿamila", english: "he worked" },
+      present: { arabic: "يَعْمَلُ", transliteration: "yaʿmalu", english: "he works" },
+      command: { arabic: "اِعْمَلْ", transliteration: "iʿmal", english: "work!" },
+      masdar: { arabic: "عَمَل", transliteration: "ʿamal", english: "work" },
+    },
+    relatedForms: [
+      { label: "Active participle", arabic: "عَامِل", transliteration: "ʿāmil", english: "worker" },
+      { label: "Plural", arabic: "عُمَّال", transliteration: "ʿummāl", english: "workers" },
+    ],
+    examples: [
+      board(23, "يَعْمَلُ زَيْدٌ عَامِلَ نَظَافَةٍ.", "yaʿmalu zaydun ʿāmila naẓāfah.", "Zayd works as a cleaner.", "يَعْمَلُ"),
+      board(23, "عُمَّالُ النَّظَافَةِ يُنَظِّفُونَ الشَّوَارِعَ.", "ʿummālu n-naẓāfati yunaẓẓifūna sh-shawāriʿ.", "The cleaners clean the streets.", "عُمَّالُ"),
+      board(23, "مَاذَا تَعْمَلُ أُخْتُكَ؟", "mādhā taʿmalu ukhtuk?", "What does your sister do?", "تَعْمَلُ"),
+      board(23, "يَعْمَلُ أَخِي طَبِيبًا فِي مُسْتَشْفًى.", "yaʿmalu akhī ṭabīban fī mustashfā.", "My brother works as a doctor in a hospital.", "يَعْمَلُ"),
+    ],
+    usageNote:
+      "The job after يَعْمَلُ takes a fatḥah ending: يَعْمَلُ طَبِيبًا. عُمَّال is the plural of عَامِل (worker); the plural of عَمَل (work) is أَعْمَال.",
+  },
+  {
+    id: "darasa",
+    root: "د-ر-س",
+    meaning: "to study",
+    pattern: "Form I",
+    levelTwoOrder: 44,
+    levelTwoLesson: 23,
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "دَرَسَ", transliteration: "darasa", english: "he studied" },
+      present: { arabic: "يَدْرُسُ", transliteration: "yadrusu", english: "he studies" },
+      command: { arabic: "اُدْرُسْ", transliteration: "udrus", english: "study!" },
+      masdar: { arabic: "دِرَاسَة", transliteration: "dirāsah", english: "studying, study" },
+    },
+    relatedForms: [
+      { label: "Related noun", arabic: "مَدْرَسَة", transliteration: "madrasah", english: "school" },
+      { label: "Related noun", arabic: "دَرْس", transliteration: "dars", english: "lesson" },
+      { label: "Related noun", arabic: "مُدَرِّس", transliteration: "mudarris", english: "teacher" },
+    ],
+    examples: [
+      board(23, "أَيْنَ تَدْرُسُ؟", "ayna tadrus?", "Where do you study?", "تَدْرُسُ"),
+      board(23, "أَدْرُسُ فِي جَامِعَةِ الرَّحْمَانِيَّةِ.", "adrusu fī jāmiʿati r-raḥmāniyyah.", "I study at the Rahmaniyyah university.", "أَدْرُسُ"),
+      board(23, "أَيْنَ يَدْرُسُ أَحْمَدُ؟", "ayna yadrusu aḥmad?", "Where does Ahmad study?", "يَدْرُسُ"),
+      board(23, "المُدَرِّسُ يَعْمَلُ فِي المَدْرَسَةِ.", "al-mudarrisu yaʿmalu fī l-madrasah.", "The teacher works in the school.", "المَدْرَسَةِ"),
+    ],
+    usageNote:
+      "The board gives دَرَسَ as the root of مَدْرَسَة, “a place of study”. دَرَسَ is to study; with a shaddah, دَرَّسَ is to teach, which gives مُدَرِّس (teacher).",
+  },
+  {
+    id: "hafiza",
+    root: "ح-ف-ظ",
+    meaning: "to memorise; to preserve, protect",
+    pattern: "Form I",
+    levelTwoOrder: 45,
+    levelTwoLesson: 24,
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "حَفِظَ", transliteration: "ḥafiẓa", english: "he memorised, protected" },
+      present: { arabic: "يَحْفَظُ", transliteration: "yaḥfaẓu", english: "he memorises, protects" },
+      command: { arabic: "اِحْفَظْ", transliteration: "iḥfaẓ", english: "memorise! protect!" },
+      masdar: { arabic: "حِفْظ", transliteration: "ḥifẓ", english: "memorising; protection" },
+    },
+    relatedForms: [
+      { label: "Active participle", arabic: "حَافِظ", transliteration: "ḥāfiẓ", english: "one who has memorised; guardian" },
+      { label: "Plural", arabic: "حُفَّاظ", transliteration: "ḥuffāẓ", english: "memorisers" },
+    ],
+    examples: [
+      board(24, "حَفِظَ الإِمَامُ الشَّافِعِيُّ القُرْآنَ وَعُمْرُهُ سَبْعُ سَنَوَاتٍ.", "ḥafiẓa l-imāmu sh-shāfiʿiyyu l-qurʾāna wa-ʿumruhu sabʿu sanawāt.", "Imam ash-Shāfiʿī memorised the Qur’an when he was seven years old.", "حَفِظَ"),
+      board(24, "يَحْفَظُ القُرْآنُ اللُّغَةَ العَرَبِيَّةَ.", "yaḥfaẓu l-qurʾānu l-lughata l-ʿarabiyyah.", "The Qur’an preserves the Arabic language.", "يَحْفَظُ"),
+      board(24, "يَا أَخِي، اِذْهَبْ فِي حِفْظِ اللهِ.", "yā akhī, idhhab fī ḥifẓi llāh.", "My brother, go in Allah’s protection.", "حِفْظِ"),
+      {
+        kind: "quran",
+        reference: "Qur’an 12:64 · on the lesson 24 board",
+        arabic: "فَاللَّهُ خَيْرٌ حَافِظًا",
+        transliteration: "fa-llāhu khayrun ḥāfiẓan",
+        english: "Allah is the best guardian",
+        focusArabic: "حَافِظًا",
+        url: "https://quran.com/12/64",
+        note: "Yūsuf: Yaʿqūb’s words when his sons ask to take their brother with them.",
+      },
+    ],
+    usageNote:
+      "One verb, three meanings: to memorise (the Qur’an), to preserve (a language) and to protect (a person). The teacher that helps others memorise is مُحَفِّظ, from the Form II verb حَفَّظَ.",
+  },
+  {
+    id: "talaba",
+    root: "ط-ل-ب",
+    meaning: "to ask for, seek",
+    pattern: "Form I",
+    levelTwoOrder: 46,
+    levelTwoLesson: 25,
+    levelTwoMoreLessons: [20, 26],
+    levelTwoReviewStatus: "confirmed",
+    forms: {
+      past: { arabic: "طَلَبَ", transliteration: "ṭalaba", english: "he asked for" },
+      present: { arabic: "يَطْلُبُ", transliteration: "yaṭlubu", english: "he asks for" },
+      command: { arabic: "اُطْلُبْ", transliteration: "uṭlub", english: "ask for!" },
+      masdar: { arabic: "طَلَب", transliteration: "ṭalab", english: "request, seeking" },
+    },
+    relatedForms: [
+      { label: "Active participle", arabic: "طَالِب", transliteration: "ṭālib", english: "student (one who seeks)" },
+      { label: "Related word", arabic: "طَالِبَة", transliteration: "ṭālibah", english: "student (f.)" },
+    ],
+    examples: [
+      board(26, "أَنْتَ اُطْلُبْ، أَنْتُمْ اُطْلُبُوا.", "anta uṭlub, antum uṭlubū.", "You (m.), ask! You (plural), ask!", "اُطْلُبُوا"),
+      board(20, "وَهِيَ تُرِيدُ أَنْ تَكُونَ طَالِبَةَ عِلْمٍ.", "wa-hiya turīdu an takūna ṭālibata ʿilm.", "And she wants to be a student (a seeker) of knowledge.", "طَالِبَةَ"),
+    ],
+    usageNote:
+      "A طَالِب is someone who seeks, so طَالِبُ عِلْمٍ is a seeker of knowledge. طَلَبَ is to ask for something; سَأَلَ is to ask a question.",
+  },
+  {
+    id: "arada-show",
+    root: "ع-ر-ض",
+    meaning: "to show, present",
+    pattern: "Form I",
+    levelTwoOrder: 47,
+    levelTwoLesson: 25,
+    levelTwoMoreLessons: [19, 26],
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "عَرَضَ", transliteration: "ʿaraḍa", english: "he showed" },
+      present: { arabic: "يَعْرِضُ", transliteration: "yaʿriḍu", english: "he shows" },
+      command: { arabic: "اِعْرِضْ", transliteration: "iʿriḍ", english: "show!" },
+      masdar: { arabic: "عَرْض", transliteration: "ʿarḍ", english: "showing, presentation" },
+    },
+    examples: [
+      board(19, "يَعْرِضُ المُدَرِّسُ المُحَاضَرَةَ عَلَى الطُّلَّابِ.", "yaʿriḍu l-mudarrisu l-muḥāḍarata ʿalā ṭ-ṭullāb.", "The teacher presents the lecture to the students.", "يَعْرِضُ"),
+      board(26, "أَنْتَ اِعْرِضْ، أَنْتُمْ اِعْرِضُوا.", "anta iʿriḍ, antum iʿriḍū.", "You (m.), show! You (plural), show!", "اِعْرِضُوا"),
+    ],
+    usageNote:
+      "The board explains عَرَضَ as أَظْهَرَ (to make visible). Do not mix it up with أَعْرَضَ, which means the opposite kind of thing: to turn away.",
+  },
+  {
+    id: "aarada",
+    root: "ع-ر-ض",
+    meaning: "to turn away",
+    pattern: "Form IV",
+    levelTwoOrder: 48,
+    levelTwoLesson: 25,
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "أَعْرَضَ", transliteration: "aʿraḍa", english: "he turned away" },
+      present: { arabic: "يُعْرِضُ", transliteration: "yuʿriḍu", english: "he turns away" },
+      command: { arabic: "أَعْرِضْ", transliteration: "aʿriḍ", english: "turn away!" },
+      masdar: { arabic: "إِعْرَاض", transliteration: "iʿrāḍ", english: "turning away" },
+    },
+    examples: [
+      {
+        kind: "quran",
+        reference: "Qur’an 4:63 · on the lesson 25 board",
+        arabic: "فَأَعْرِضْ عَنْهُمْ",
+        transliteration: "fa-aʿriḍ ʿanhum",
+        english: "so turn away from them",
+        focusArabic: "أَعْرِضْ",
+        url: "https://quran.com/4/63",
+        note: "An-Nisāʾ; the board has these two words. The hamza is said, so it is أَعْرِضْ, not اِعْرِضْ.",
+      },
+    ],
+    usageNote:
+      "The extra hamza makes this a different verb from عَرَضَ (to show). Its command keeps the hamza with fatḥah, and what you turn away from follows عَنْ.",
+  },
+  {
+    id: "dhakara",
+    root: "ذ-ك-ر",
+    meaning: "to revise, study",
+    pattern: "Form III",
+    levelTwoOrder: 49,
+    levelTwoLesson: 26,
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "ذَاكَرَ", transliteration: "dhākara", english: "he revised" },
+      present: { arabic: "يُذَاكِرُ", transliteration: "yudhākiru", english: "he revises" },
+      command: { arabic: "ذَاكِرْ", transliteration: "dhākir", english: "revise!" },
+      masdar: { arabic: "مُذَاكَرَة", transliteration: "mudhākarah", english: "revising, revision" },
+    },
+    examples: [
+      board(26, "يَا طُلَّابُ، ذَاكِرُوا الدُّرُوسَ.", "yā ṭullābu, dhākirū d-durūs.", "Students, revise the lessons.", "ذَاكِرُوا"),
+    ],
+    usageNote:
+      "The command needs no extra ا, because the ذ already has a vowel: يُذَاكِرُ, ذَاكِرْ. To a woman ذَاكِرِي, to a group ذَاكِرُوا.",
   },
 ];
 

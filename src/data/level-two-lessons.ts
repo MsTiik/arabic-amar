@@ -1,3 +1,6 @@
+import { LEVEL_TWO_AHMAD_AT_SCHOOL } from "@/data/level-two-ahmad-at-school";
+import { LEVEL_TWO_CAREERS_DIALOGUE } from "@/data/level-two-careers-dialogue";
+import { LEVEL_TWO_KHALIDS_FAMILY } from "@/data/level-two-khalids-family";
 import { LEVEL_TWO_KHALIDS_HOUSE_ROOMS } from "@/data/level-two-khalids-house-rooms";
 import { LEVEL_TWO_MASJID_AL_HARAM } from "@/data/level-two-masjid-al-haram";
 import { LEVEL_TWO_UMAR_STORY } from "@/data/level-two-umar-story";
@@ -559,4 +562,7 @@ export const LEVEL_TWO_READINGS: readonly LevelTwoReading[] = [
   LEVEL_TWO_KHALIDS_HOUSE_ROOMS,
   LEVEL_TWO_MASJID_AL_HARAM,
   LEVEL_TWO_UMAR_STORY,
+  LEVEL_TWO_KHALIDS_FAMILY,
+  LEVEL_TWO_CAREERS_DIALOGUE,
+  LEVEL_TWO_AHMAD_AT_SCHOOL,
 ];

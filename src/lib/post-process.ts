@@ -190,6 +190,17 @@ function findSharedVerbCard(present: string | undefined, cards: readonly VocabEn
 }
 
 /**
+ * Verbs whose Level 1 card was published before Level 2 taught them. They keep
+ * their own ID, because saved progress is stored under it; `getStudyContent`
+ * puts the card in the Level 2 deck as well.
+ */
+const VERBS_WITH_LEVEL_ONE_IDS = new Set(
+  ["darasa", "allama", "fataha", "aghlaqa", "dakhala", "akhadha"].map(
+    (verb) => `lesson-verbs-in-the-classroom__verb__${verb}`,
+  ),
+);
+
+/**
  * A lesson whose words live only in a verb-forms table (Lesson 10, "Verbs in
  * the Classroom") would otherwise show "0 words" and be skipped by practice.
  * Give each table row one verb card holding all four forms. Lessons that
@@ -224,11 +235,11 @@ export function deriveVerbCardsForEmptyLessons(
         }
         const past = forms.find((form) => form.label === "Past");
         if (!past || !past.pronunciation) continue;
-        const shared = findSharedVerbCard(
-          forms.find((form) => form.label === "Present")?.arabic,
-          sharedVerbCards,
-        );
-        const id = shared?.id ?? `${lesson.id}__verb__${verbIdPart(past.pronunciation)}`;
+        const ownId = `${lesson.id}__verb__${verbIdPart(past.pronunciation)}`;
+        const shared = VERBS_WITH_LEVEL_ONE_IDS.has(ownId)
+          ? undefined
+          : findSharedVerbCard(forms.find((form) => form.label === "Present")?.arabic, sharedVerbCards);
+        const id = shared?.id ?? ownId;
         if (ids.includes(id)) continue;
         const command = forms.find((form) => form.label === "Command");
         const cardForms = shared?.cardForms

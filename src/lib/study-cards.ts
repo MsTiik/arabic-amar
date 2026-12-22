@@ -14,7 +14,8 @@ import {
   type VocabSetWord,
 } from "@/data/level-two-vocab-sets";
 import { VERB_FAMILIES, type VerbFamily } from "@/data/verb-families";
-import { foldForSearch, stripDiacritics } from "@/lib/diacritics";
+import { coreVowelling } from "@/lib/audio-keys";
+import { foldForSearch } from "@/lib/diacritics";
 import type { CardForm, SiteContent, Topic, VocabEntry } from "@/lib/types";
 
 /**
@@ -70,6 +71,16 @@ export const LEVEL_TWO_DECKS = {
     name: "Level 2 · Masculine and feminine",
     href: "/grammar/masculine-and-feminine",
   },
+  familyJobsStudy: {
+    slug: `${LEVEL_TWO_DECK_PREFIX}family-jobs-and-study`,
+    name: "Level 2 · Family, jobs and study",
+    href: "/levels/level-2/family-jobs-and-study",
+  },
+  verbsAndCommands: {
+    slug: `${LEVEL_TWO_DECK_PREFIX}verbs-pronouns-and-commands`,
+    name: "Level 2 · Verbs, pronouns and commands",
+    href: "/levels/level-2/verbs-pronouns-and-commands",
+  },
 } as const satisfies Record<string, LevelTwoDeck>;
 
 export const LEVEL_TWO_DECK_LIST: readonly LevelTwoDeck[] = [
@@ -78,6 +89,8 @@ export const LEVEL_TWO_DECK_LIST: readonly LevelTwoDeck[] = [
   LEVEL_TWO_DECKS.homeAndPlaces,
   LEVEL_TWO_DECKS.gettingToKnow,
   LEVEL_TWO_DECKS.masculineFeminine,
+  LEVEL_TWO_DECKS.familyJobsStudy,
+  LEVEL_TWO_DECKS.verbsAndCommands,
 ];
 
 /** The deck for a Level 2 topic page, if its words are on flashcards. */
@@ -106,9 +119,13 @@ interface Card {
   joined: Map<string, number>;
 }
 
-/** The bare letters of the first form shown on a card, used to spot the same word taught twice. */
+/**
+ * The first form shown on a card, used to spot the same word taught twice.
+ * Vowels count, but not case endings or the stretch mark in لِـ: عَالِم (scholar)
+ * is not عَالَم (world).
+ */
 function wordKey(arabic: string): string {
-  return stripDiacritics(arabic.split(/\s*\/\s*/)[0]).replace(/\s+/g, " ").trim();
+  return coreVowelling(arabic.split(/\s*\/\s*/)[0].replace(/\u0640/g, "")).replace(/\s+/g, " ").trim();
 }
 
 function slugify(text: string): string {
@@ -181,23 +198,24 @@ class CardCollector {
 
   /** The key of a verb card that already teaches this form (past, present, command…), if any. */
   verbWithForm(arabic: string): string | undefined {
-    const bare = wordKey(arabic);
+    const spelling = wordKey(arabic);
     for (const card of this.cards.values()) {
       if (!card.key.startsWith("verb:")) continue;
       const forms = card.entry.cardForms ?? [{ arabic: card.entry.arabic }];
-      if (forms.some((form) => wordKey(form.arabic) === bare)) return card.key;
+      if (forms.some((form) => wordKey(form.arabic) === spelling)) return card.key;
     }
     return undefined;
   }
 
   /** Give a verb card known only by one form (a present-tense action) the full set of forms. */
-  addForms(key: string, card: Pick<VocabEntry, "arabic" | "pronunciation" | "cardForms">): void {
+  addForms(key: string, card: Pick<VocabEntry, "arabic" | "pronunciation" | "cardForms"> & { english?: string }): void {
     const entry = this.cards.get(key)?.entry;
     if (!entry || entry.cardForms) return;
     entry.arabic = card.arabic;
     entry.arabicFolded = foldForSearch(card.arabic);
     entry.pronunciation = card.pronunciation;
     entry.cardForms = card.cardForms;
+    if (card.english) entry.english = card.english;
   }
 
   addToDeck(key: string, deck: LevelTwoDeck): void {
@@ -406,6 +424,83 @@ function addVerbRows(cards: CardCollector, lessonSlug: string, tableId: string, 
   }
 }
 
+/**
+ * One verb card per row of a table whose columns are the verb's forms, in the
+ * order given by `labels`, then its meaning. Extra commands (to a woman, to a
+ * group) go on the back.
+ */
+function addVerbFormRows(
+  cards: CardCollector,
+  lessonSlug: string,
+  tableId: string,
+  deck: LevelTwoDeck,
+  labels: readonly string[],
+): void {
+  for (const row of lessonTable(lessonSlug, tableId)) {
+    const items = cellItems(row);
+    const [past, present] = items;
+    if (!past || !present) continue;
+    const main: readonly string[] = Object.values(VERB_FORM_LABELS);
+    const cardForms: CardForm[] = [];
+    const notes: string[] = [];
+    items.forEach((item, index) => {
+      if (main.includes(labels[index])) {
+        cardForms.push({ label: labels[index], arabic: item.arabic, pronunciation: item.transliteration, english: item.english });
+      } else {
+        notes.push(`${labels[index]}: ${item.arabic}`);
+      }
+    });
+    const key = cards.verbWithForm(past.arabic) ?? verbKey(present.arabic);
+    const meaningCell = row.find((cell) => !isNoteItem(cell));
+    const english = typeof meaningCell === "string" ? meaningCell : past.english;
+    if (cards.has(key)) cards.addForms(key, { arabic: past.arabic, pronunciation: past.transliteration, cardForms, english });
+    cards.add(key, deck, {
+      id: `${lessonSlug}__${slugify(past.transliteration)}`,
+      arabic: past.arabic,
+      pronunciation: past.transliteration,
+      english,
+      subCategory: "Verb",
+      cardForms,
+      ...(notes.length ? { cardNotes: notes } : {}),
+    });
+  }
+}
+
+/** One card per pronoun, matched by its full spelling: أَنْتَ and أَنْتِ differ only in the last vowel. */
+function addPronounRows(cards: CardCollector, lessonSlug: string, tableId: string, deck: LevelTwoDeck): void {
+  for (const row of lessonTable(lessonSlug, tableId)) {
+    const [word] = cellItems(row);
+    if (!word) continue;
+    cards.add(`exact:${word.arabic}`, deck, {
+      id: `${lessonSlug}__${slugify(word.transliteration)}`,
+      arabic: word.arabic,
+      pronunciation: word.transliteration,
+      english: word.english,
+      subCategory: "Pronoun",
+    });
+  }
+}
+
+/** One card per job: the word for a man with its plural, and the word for a woman on the back. */
+function addPeopleRows(cards: CardCollector, lessonSlug: string, tableId: string, deck: LevelTwoDeck): void {
+  for (const row of lessonTable(lessonSlug, tableId)) {
+    const [man, woman, plural] = cellItems(row);
+    if (!man || !woman || !plural) continue;
+    addItem(
+      cards,
+      `${lessonSlug}__${slugify(man.transliteration)}`,
+      deck,
+      {
+        arabic: `${man.arabic} / ${plural.arabic}`,
+        transliteration: `${man.transliteration} / ${plural.transliteration}`,
+        english: `${man.english} / ${plural.english}`,
+      },
+      "Singular and plural",
+      [`Woman: ${gloss(woman)}`],
+    );
+  }
+}
+
 /** A verb taught only by its past form (e.g. as an opposite): one card, unless a verb card already has it. */
 function addPastVerb(cards: CardCollector, id: string, deck: LevelTwoDeck, past: NoteItem, notes: string[]): void {
   const existing = cards.verbWithForm(past.arabic);
@@ -515,7 +610,7 @@ function addGrammarSheets(cards: CardCollector, deck: LevelTwoDeck): void {
 
 function buildLevelTwoCards(): Card[] {
   const cards = new CardCollector();
-  const { actionVerbs, verbFamilies, homeAndPlaces, gettingToKnow, masculineFeminine } = LEVEL_TWO_DECKS;
+  const { actionVerbs, verbFamilies, homeAndPlaces, gettingToKnow, masculineFeminine, familyJobsStudy, verbsAndCommands } = LEVEL_TWO_DECKS;
 
   // Verbs first, so the same verb met elsewhere joins this one card.
   const families = VERB_FAMILIES.filter((family) => family.levelTwoOrder !== undefined).sort(
@@ -621,6 +716,26 @@ function buildLevelTwoCards(): Card[] {
 
   addGrammarSheets(cards, masculineFeminine);
 
+  // Family, jobs and study (Lessons 20 to 24).
+  const family = "family-jobs-and-study";
+  addPluralRows(cards, family, "family-words", familyJobsStudy);
+  addPeopleRows(cards, family, "jobs-table", familyJobsStudy);
+  addWordRows(cards, family, "job-phrases", familyJobsStudy, "Job");
+  addPluralRows(cards, family, "workplace-words", familyJobsStudy);
+  addFirstColumn(cards, family, "school-stages", familyJobsStudy, "School");
+  addFirstColumn(cards, family, "subject-words", familyJobsStudy, "School subject");
+  addVerbFormRows(cards, family, "topic-verbs", familyJobsStudy, ["Past", "Present", "Command", "Verbal noun"]);
+  addOtherWords(cards, family, familyJobsStudy);
+
+  // Verbs, pronouns and commands (Lesson 19, the revision classes, Lessons 25 and 26).
+  const commands = "verbs-pronouns-and-commands";
+  addPronounRows(cards, commands, "present-pronouns", verbsAndCommands);
+  addPronounRows(cards, commands, "absent-pronouns", verbsAndCommands);
+  addVerbFormRows(cards, commands, "command-verbs", verbsAndCommands, ["Past", "Present", "Command", "To a woman", "To a group"]);
+  addVerbFormRows(cards, commands, "arada-pair", verbsAndCommands, ["Past", "Present", "Command"]);
+  addPluralRows(cards, commands, "classroom-numbers", verbsAndCommands);
+  addOtherWords(cards, commands, verbsAndCommands);
+
   return cards.list();
 }
 
@@ -647,10 +762,14 @@ export function getStudyContent(base: SiteContent): { vocab: VocabEntry[]; topic
   // Level 1 cards built from a Level 2 card carry its ID (see
   // deriveVerbCardsForEmptyLessons): they are the same card.
   const levelOneById = new Map<string, VocabEntry>();
+  // Level 1 verbs that keep their own ID are matched by their present form.
+  const levelOneVerbs = new Map<string, VocabEntry>();
   for (const entry of vocab) {
     const key = wordKey(entry.arabic);
     if (!levelOneByKey.has(key)) levelOneByKey.set(key, entry);
     levelOneById.set(entry.id, entry);
+    const present = entry.cardForms?.find((form) => form.label === VERB_FORM_LABELS.present);
+    if (present) levelOneVerbs.set(verbKey(present.arabic), entry);
   }
 
   // Each deck lists its cards in the order its topic teaches them, including Level 1 cards it shares.
@@ -659,7 +778,7 @@ export function getStudyContent(base: SiteContent): { vocab: VocabEntry[]; topic
   for (const card of buildLevelTwoCardsOnce()) {
     const existing =
       levelOneById.get(card.entry.id) ??
-      (card.key.startsWith("word:") ? levelOneByKey.get(card.key.slice("word:".length)) : undefined);
+      (card.key.startsWith("word:") ? levelOneByKey.get(card.key.slice("word:".length)) : levelOneVerbs.get(card.key));
     const entry = existing ?? { ...card.entry, topicSlugs: [...card.entry.topicSlugs] };
     if (existing) {
       for (const slug of card.entry.topicSlugs) {

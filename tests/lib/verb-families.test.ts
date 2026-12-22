@@ -74,6 +74,7 @@ describe("verb families", () => {
     expect(byLesson(18)).toEqual(["istahamma", "saida", "farasha", "nashara", "jahhaza"]);
     expect(VERB_FAMILIES.filter((family) => family.levelTwoOrder !== undefined).slice(24).map((family) => family.levelTwoLesson)).toEqual([
       17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18,
+      20, 20, 21, 21, 21, 23, 23, 24, 25, 25, 25, 26,
     ]);
     const byId = (id: string) => VERB_FAMILIES.find((family) => family.id === id);
     for (const id of [...byLesson(17), ...byLesson(18)]) {
