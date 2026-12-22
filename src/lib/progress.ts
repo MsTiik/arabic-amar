@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { MERGED_CARD_IDS } from "./merged-cards";
 import type { Mastery, Topic, UserProgress, VocabEntry, WordProgress } from "./types";
 import { GRADUATING_INTERVAL_DAYS, LEARNING_REPS_TO_GRADUATE, localDateIso, srsOf } from "./srs";
 
@@ -126,6 +127,7 @@ function loadFromStorage(): UserProgress {
     if (!parsed.streak.lastFreezeRegenAt) {
       parsed.streak.lastFreezeRegenAt = todayIso();
     }
+    carryOverMergedCards(parsed.words);
     return parsed;
   } catch {
     backUpUnreadable(raw);
@@ -343,6 +345,29 @@ function strongerWordProgress(a: WordProgress, b: WordProgress): WordProgress {
   return aSeen > bSeen ? a : b;
 }
 
+/** The same word's progress from two records: the latest one, first seen on the earlier day. */
+function combineWordProgress(a: WordProgress, b: WordProgress): WordProgress {
+  const merged = { ...strongerWordProgress(a, b) };
+  const firstSeenDay =
+    a.firstSeenDay && b.firstSeenDay
+      ? a.firstSeenDay < b.firstSeenDay
+        ? a.firstSeenDay
+        : b.firstSeenDay
+      : (a.firstSeenDay ?? b.firstSeenDay);
+  if (firstSeenDay) merged.firstSeenDay = firstSeenDay;
+  return merged;
+}
+
+/** Give a card the progress saved on a duplicate that was merged into it. The
+ *  old record stays, so running this again (or on another device) is harmless. */
+function carryOverMergedCards(words: UserProgress["words"]): void {
+  for (const [dropped, kept] of Object.entries(MERGED_CARD_IDS)) {
+    const old = words[dropped];
+    if (!old) continue;
+    words[kept] = words[kept] ? combineWordProgress(words[kept], old) : { ...old };
+  }
+}
+
 export function mergeProgress(local: UserProgress, remote: UserProgress): UserProgress {
   const startedAt =
     new Date(local.startedAt).getTime() <= new Date(remote.startedAt).getTime()
@@ -364,21 +389,9 @@ export function mergeProgress(local: UserProgress, remote: UserProgress): UserPr
         : remote.daily;
   const words: UserProgress["words"] = { ...local.words };
   for (const [id, word] of Object.entries(remote.words)) {
-    if (!words[id]) {
-      words[id] = word;
-      continue;
-    }
-    const localDay = words[id].firstSeenDay;
-    const merged = { ...strongerWordProgress(words[id], word) };
-    const firstSeenDay =
-      localDay && word.firstSeenDay
-        ? localDay < word.firstSeenDay
-          ? localDay
-          : word.firstSeenDay
-        : (localDay ?? word.firstSeenDay);
-    if (firstSeenDay) merged.firstSeenDay = firstSeenDay;
-    words[id] = merged;
+    words[id] = words[id] ? combineWordProgress(words[id], word) : word;
   }
+  carryOverMergedCards(words);
   const topics: UserProgress["topics"] = { ...local.topics };
   for (const [slug, remoteTopic] of Object.entries(remote.topics)) {
     const localTopic = topics[slug];

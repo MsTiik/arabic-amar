@@ -153,6 +153,9 @@ function gloss(item: { arabic: string; english: string }): string {
 export const KEPT_CARD_IDS: Readonly<Record<string, string>> = {
   "getting-to-know-each-other__sabburatun": "getting-to-know-each-other__sabburah",
   "grammar__masculine-and-feminine__umm": "family-jobs-and-study__umm",
+  "getting-to-know-each-other__massahatun": "getting-to-know-each-other__missahatun",
+  "verb__talaba__talibah": "grammar__masculine-and-feminine__taliba",
+  "verb__dhakara": "action__revise",
   "verb__khata": "family-jobs-and-study__khata",
   "verb__takallama": "family-jobs-and-study__takallama",
   "verb__akala": "family-jobs-and-study__akala",
