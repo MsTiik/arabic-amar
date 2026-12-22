@@ -2331,8 +2331,23 @@ const VERB_FAMILY_DECK: VerbFamily[] = [
       { label: "Plural", arabic: "حُفَّاظ", transliteration: "ḥuffāẓ", english: "memorisers" },
     ],
     examples: [
-      board(24, "حَفِظَ الإِمَامُ الشَّافِعِيُّ القُرْآنَ وَعُمْرُهُ سَبْعُ سَنَوَاتٍ.", "ḥafiẓa l-imāmu sh-shāfiʿiyyu l-qurʾāna wa-ʿumruhu sabʿu sanawāt.", "Imam ash-Shāfiʿī memorised the Qur’an when he was seven years old.", "حَفِظَ"),
+      {
+        ...board(24, "حَفِظَ الإِمَامُ الشَّافِعِيُّ القُرْآنَ وَعُمْرُهُ سَبْعُ سَنَوَاتٍ.", "ḥafiẓa l-imāmu sh-shāfiʿiyyu l-qurʾāna wa-ʿumruhu sabʿu sanawāt.", "Imam ash-Shāfiʿī memorised the Qur’an when he was seven years old.", "حَفِظَ"),
+        reference: "AMAR Level 2 · lesson 24 · board sentence, age corrected",
+        note: "The board says three; the biographies report seven, in ash-Shāfiʿī’s own words.",
+      },
       board(24, "يَحْفَظُ القُرْآنُ اللُّغَةَ العَرَبِيَّةَ.", "yaḥfaẓu l-qurʾānu l-lughata l-ʿarabiyyah.", "The Qur’an preserves the Arabic language.", "يَحْفَظُ"),
+      {
+        kind: "hadith",
+        reference: "Jāmiʿ at-Tirmidhī 2516 · on the lesson 24 board",
+        grade: "Ḥasan",
+        arabic: "اِحْفَظِ اللهَ يَحْفَظْكَ",
+        transliteration: "iḥfaẓi llāha yaḥfaẓka",
+        english: "Be mindful of Allah and He will protect you.",
+        focusArabic: "يَحْفَظْكَ",
+        url: "https://sunnah.com/tirmidhi:2516",
+        note: "From the Prophet’s ﷺ advice to Ibn ʿAbbās. In class it was said to Khālid: يَا خَالِدُ.",
+      },
       board(24, "يَا أَخِي، اِذْهَبْ فِي حِفْظِ اللهِ.", "yā akhī, idhhab fī ḥifẓi llāh.", "My brother, go in Allah’s protection.", "حِفْظِ"),
       {
         kind: "quran",
@@ -2444,6 +2459,144 @@ const VERB_FAMILY_DECK: VerbFamily[] = [
     ],
     usageNote:
       "The command needs no extra ا, because the ذ already has a vowel: يُذَاكِرُ, ذَاكِرْ. To a woman ذَاكِرِي, to a group ذَاكِرُوا.",
+  },
+  {
+    id: "khata",
+    root: "خ-ي-ط",
+    meaning: "to sew",
+    pattern: "Form I · weak middle letter",
+    levelTwoOrder: 50,
+    levelTwoLesson: 21,
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "خَاطَ", transliteration: "khāṭa", english: "he sewed" },
+      present: { arabic: "يَخِيطُ", transliteration: "yakhīṭu", english: "he sews" },
+      command: { arabic: "خِطْ", transliteration: "khiṭ", english: "sew!" },
+      masdar: { arabic: "خِيَاطَة", transliteration: "khiyāṭah", english: "sewing" },
+    },
+    examples: [
+      {
+        kind: "class",
+        reference: "AMAR Level 2 · lesson 21 · practice sentence",
+        note: "Written for the site with words from the lesson.",
+        arabic: "الخَيَّاطَةُ تَخِيطُ المَلَابِسَ.",
+        transliteration: "al-khayyāṭatu takhīṭu l-malābis.",
+        english: "The seamstress sews the clothes.",
+        focusArabic: "تَخِيطُ",
+      },
+    ],
+    usageNote:
+      "The middle letter is weak, so it drops in the command: يَخِيطُ, خِطْ. A خَيَّاط is a tailor, a خَيَّاطَة a seamstress, and خَيْط is thread.",
+  },
+  {
+    id: "wasala-connect",
+    root: "و-ص-ل",
+    meaning: "to connect, match",
+    pattern: "Form I · starts with و",
+    levelTwoOrder: 51,
+    levelTwoLesson: 21,
+    levelTwoMoreLessons: [22],
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "وَصَلَ", transliteration: "waṣala", english: "he connected" },
+      present: { arabic: "يَصِلُ", transliteration: "yaṣilu", english: "he connects" },
+      command: { arabic: "صِلْ", transliteration: "ṣil", english: "connect! match!" },
+      masdar: { arabic: "وَصْل", transliteration: "waṣl", english: "connecting" },
+    },
+    examples: [
+      board(21, "صِلِ الكَلِمَةَ بِالصُّورَةِ.", "ṣili l-kalimata biṣ-ṣūrah.", "Match the word to the picture.", "صِلِ"),
+    ],
+    usageNote:
+      "You will see صِلْ at the top of matching exercises. The و drops in the present and the command: يَصِلُ, صِلْ. With إِلَى the same verb means to arrive, and its verbal noun is then وُصُول.",
+  },
+  {
+    id: "kawwana",
+    root: "ك-و-ن",
+    meaning: "to form, make up",
+    pattern: "Form II",
+    levelTwoOrder: 52,
+    levelTwoLesson: 22,
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "كَوَّنَ", transliteration: "kawwana", english: "he formed" },
+      present: { arabic: "يُكَوِّنُ", transliteration: "yukawwinu", english: "he forms" },
+      command: { arabic: "كَوِّنْ", transliteration: "kawwin", english: "form!" },
+      masdar: { arabic: "تَكْوِين", transliteration: "takwīn", english: "forming" },
+    },
+    examples: [
+      board(22, "رَتِّبِ الكَلِمَاتِ وَكَوِّنْ جُمَلًا وَاكْتُبْ.", "rattibi l-kalimāti wa-kawwin jumalan wa-ktub.", "Put the words in order, form sentences and write.", "كَوِّنْ"),
+    ],
+    usageNote:
+      "كَوَّنَ is to form something; تَكَوَّنَ مِنْ is to be made up of something: تَتَكَوَّنُ أُسْرَةُ خَالِدٍ مِنْ سِتَّةِ أَفْرَادٍ.",
+  },
+  {
+    id: "takallama",
+    root: "ك-ل-م",
+    meaning: "to speak",
+    pattern: "Form V",
+    levelTwoOrder: 53,
+    levelTwoLesson: 24,
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "تَكَلَّمَ", transliteration: "takallama", english: "he spoke" },
+      present: { arabic: "يَتَكَلَّمُ", transliteration: "yatakallamu", english: "he speaks" },
+      command: { arabic: "تَكَلَّمْ", transliteration: "takallam", english: "speak!" },
+      masdar: { arabic: "تَكَلُّم", transliteration: "takallum", english: "speaking" },
+    },
+    examples: [
+      board(24, "مُعَاذٌ ثَقَافَتُهُ عَرَبِيَّةٌ، يَأْكُلُ وَيَلْبَسُ وَيَتَكَلَّمُ كَالعَرَبِ.", "muʿādhun thaqāfatuhu ʿarabiyyah, yaʾkulu wa-yalbasu wa-yatakallamu kal-ʿarab.", "Muʿadh’s culture is Arab: he eats, dresses and speaks like the Arabs.", "يَتَكَلَّمُ"),
+    ],
+    usageNote:
+      "كَلِمَة (a word) comes from the same root.",
+  },
+  {
+    id: "akala",
+    root: "أ-ك-ل",
+    meaning: "to eat",
+    pattern: "Form I · starts with a hamza",
+    levelTwoOrder: 54,
+    levelTwoLesson: 24,
+    levelTwoMoreLessons: [25],
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "أَكَلَ", transliteration: "akala", english: "he ate" },
+      present: { arabic: "يَأْكُلُ", transliteration: "yaʾkulu", english: "he eats" },
+      command: { arabic: "كُلْ", transliteration: "kul", english: "eat!" },
+      masdar: { arabic: "أَكْل", transliteration: "akl", english: "eating" },
+    },
+    examples: [
+      board(24, "مُعَاذٌ ثَقَافَتُهُ عَرَبِيَّةٌ، يَأْكُلُ وَيَلْبَسُ وَيَتَكَلَّمُ كَالعَرَبِ.", "muʿādhun thaqāfatuhu ʿarabiyyah, yaʾkulu wa-yalbasu wa-yatakallamu kal-ʿarab.", "Muʿadh’s culture is Arab: he eats, dresses and speaks like the Arabs.", "يَأْكُلُ"),
+    ],
+    usageNote:
+      "The hamza drops in the command: يَأْكُلُ, كُلْ. To a woman كُلِي, to a group كُلُوا. أَخَذَ does the same: خُذْ.",
+  },
+  {
+    id: "istamaa",
+    root: "س-م-ع",
+    meaning: "to listen",
+    pattern: "Form VIII",
+    levelTwoOrder: 55,
+    levelTwoLesson: 20,
+    levelTwoReviewStatus: "normalised",
+    forms: {
+      past: { arabic: "اِسْتَمَعَ", transliteration: "istamaʿa", english: "he listened" },
+      present: { arabic: "يَسْتَمِعُ", transliteration: "yastamiʿu", english: "he listens" },
+      command: { arabic: "اِسْتَمِعْ", transliteration: "istamiʿ", english: "listen!" },
+      masdar: { arabic: "اِسْتِمَاع", transliteration: "istimāʿ", english: "listening" },
+    },
+    examples: [
+      {
+        kind: "class",
+        reference: "AMAR Level 2 · lesson 20 · practice sentence",
+        note: "Written for the site with words from the lesson.",
+        arabic: "أَحْمَدُ يَسْتَمِعُ إِلَى المُدَرِّسِ.",
+        transliteration: "aḥmadu yastamiʿu ilā l-mudarris.",
+        english: "Ahmad listens to the teacher.",
+        focusArabic: "يَسْتَمِعُ",
+      },
+    ],
+    usageNote:
+      "سَمِعَ is to hear; اِسْتَمَعَ is to listen on purpose. What you listen to follows إِلَى.",
   },
 ];
 

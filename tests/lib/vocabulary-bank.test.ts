@@ -404,6 +404,7 @@ describe("Level 2 vocabulary bank coverage", () => {
       for (const example of sheet.markers.flatMap((marker) => marker.examples)) {
         expectArabicInLevelTwoBank(plainArabic(example.arabic));
       }
+      for (const word of sheet.feminineWithoutEnding) word.arabic.split(" / ").forEach(expectArabicInLevelTwoBank);
       for (const pair of sheet.pairs) {
         expectArabicInLevelTwoBank(pair.masculine.arabic);
         expectArabicInLevelTwoBank(plainArabic(pair.feminine.arabic));

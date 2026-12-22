@@ -62,7 +62,7 @@ const LEVEL_TWO_UNITS: readonly CurriculumUnit[] = [
     id: "core-verb-families",
     title: "Verb families",
     description:
-      "Compare past, present, command, verbal noun, and related forms for 49 everyday verbs, from writing and studying to sitting, buying, cooking, cleaning, working and teaching.",
+      "Compare past, present, command, verbal noun, and related forms for 55 everyday verbs, from writing and studying to sitting, buying, cooking, cleaning, working, teaching and speaking.",
     topicSlugs: ["verbs-in-the-classroom"],
     href: "/practice/verb-families",
     cta: "Explore the verb families",
@@ -88,7 +88,7 @@ const LEVEL_TWO_UNITS: readonly CurriculumUnit[] = [
     id: "getting-to-know-each-other",
     title: "Getting to know each other",
     description:
-      "Greetings, names, how you are, where you are from and nationalities, with dialogue exercises and words of position. Then the dual, the broken plural, and counting from one to four.",
+      "Greetings, names, how you are, where you are from and nationalities, with dialogue exercises and words of position. Then the dual, the three kinds of plural, and counting from one to four.",
     topicSlugs: [],
     href: "/levels/level-2/getting-to-know-each-other",
     cta: "Open the lesson",
@@ -106,7 +106,7 @@ const LEVEL_TWO_UNITS: readonly CurriculumUnit[] = [
     id: "family-jobs-and-study",
     title: "Family, jobs and study",
     description:
-      "The family, people’s jobs and where they work, schools, colleges and school subjects, all with plurals. Read about Khalid’s family, then say what you want to be and why.",
+      "The family, people’s jobs and where they work, schools, colleges and school subjects, all with plurals. Read about Khalid’s family and Ahmad at school, then say what you want to be and why.",
     topicSlugs: [],
     href: "/levels/level-2/family-jobs-and-study",
     cta: "Open the lesson",
@@ -114,19 +114,19 @@ const LEVEL_TWO_UNITS: readonly CurriculumUnit[] = [
       "Khalid’s family (reading, Lesson 20)",
       "What do you want to be? (dialogue, Lesson 21)",
       "22 jobs for a man, a woman and a group",
-      "Colleges, subjects and 17 verbs (Lessons 22 to 24)",
+      "Colleges and school subjects (Lessons 22 to 24)",
+      "Ahmad at school (reading, Lesson 19)",
     ],
   },
   {
     id: "verbs-pronouns-and-commands",
     title: "Verbs, pronouns and commands",
     description:
-      "Every pronoun with its past and present verb, one, two and many, weak letters, and how to tell a man, a woman or a group to do something, with 34 verbs.",
+      "Every pronoun with its past and present verb, weak letters, and how to tell a man, a woman or a group to do something, with 39 verbs.",
     topicSlugs: [],
     href: "/levels/level-2/verbs-pronouns-and-commands",
     cta: "Open the lesson",
     includes: [
-      "Ahmad at school (reading, Lesson 19)",
       "Past and present for every pronoun (Revision 1 to 3)",
       "Commands to a man, a woman and a group (Lessons 25 and 26)",
     ],

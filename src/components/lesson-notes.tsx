@@ -382,6 +382,15 @@ function Block({ block }: { block: NoteBlock }) {
 
   if (block.kind === "reading") return <LessonReading block={block} />;
 
+  if (block.kind === "link") {
+    return (
+      <Link href={block.href} className="btn btn-secondary btn-sm">
+        {block.label}
+        <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+      </Link>
+    );
+  }
+
   return (
     <Disclosure
       tone="quiz"

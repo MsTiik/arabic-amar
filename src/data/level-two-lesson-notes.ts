@@ -90,6 +90,8 @@ export type NoteBlock =
    * vocabulary bank through the reading itself.
    */
   | { kind: "reading"; id: string; title?: string; slug: string }
+  /** A button to the page that teaches the rest of the topic. */
+  | { kind: "link"; id: string; title?: string; href: string; label: string }
   | {
       kind: "quiz";
       id: string;

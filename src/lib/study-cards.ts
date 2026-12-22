@@ -146,6 +146,33 @@ function gloss(item: { arabic: string; english: string }): string {
   return `${item.arabic} (${item.english})`;
 }
 
+/**
+ * Cards whose word moved to another page keep the ID they were first given,
+ * so learners keep the progress saved on them. New ID to kept ID.
+ */
+export const KEPT_CARD_IDS: Readonly<Record<string, string>> = {
+  "getting-to-know-each-other__sabburatun": "getting-to-know-each-other__sabburah",
+  "grammar__masculine-and-feminine__umm": "family-jobs-and-study__umm",
+  "verb__khata": "family-jobs-and-study__khata",
+  "verb__takallama": "family-jobs-and-study__takallama",
+  "verb__akala": "family-jobs-and-study__akala",
+  "verb__istamaa": "family-jobs-and-study__istamaa",
+  "verb__wasala-connect": "family-jobs-and-study__wasala",
+  "verb__kawwana": "family-jobs-and-study__kawwana",
+  "verbs-pronouns-and-commands__quwwah": "family-jobs-and-study__quwwah",
+  "verbs-pronouns-and-commands__ayah-ayat": "family-jobs-and-study__ayah-ayat",
+  "verbs-pronouns-and-commands__sifah-sifat": "family-jobs-and-study__sifah-sifat",
+  "verbs-pronouns-and-commands__tawil": "family-jobs-and-study__tawil",
+  "getting-to-know-each-other__maqadun": "verbs-pronouns-and-commands__maqad",
+  "getting-to-know-each-other__kursiyyun": "verbs-pronouns-and-commands__kursiyy",
+  "getting-to-know-each-other__mirwahatun": "verbs-pronouns-and-commands__mirwahah",
+  "getting-to-know-each-other__muhadaratun": "verbs-pronouns-and-commands__muhadarah",
+  "getting-to-know-each-other__rajulun": "verbs-pronouns-and-commands__rajul",
+  "getting-to-know-each-other__asadun": "verbs-pronouns-and-commands__asad",
+  "grammar__masculine-and-feminine__shams": "verbs-pronouns-and-commands__shams",
+  "grammar__masculine-and-feminine__hamil-hawamil": "verbs-pronouns-and-commands__hamil-hawamil",
+};
+
 class CardCollector {
   private readonly cards = new Map<string, Card>();
   private joins = 0;
@@ -180,7 +207,7 @@ class CardCollector {
       joined: new Map(),
       entry: {
         ...card,
-        id: `level-2-card__${card.id}`,
+        id: `level-2-card__${KEPT_CARD_IDS[card.id] ?? card.id}`,
         arabicFolded: foldForSearch(card.arabic),
         category: deck.name,
         isExtra: false,
@@ -194,6 +221,10 @@ class CardCollector {
 
   has(key: string): boolean {
     return this.cards.has(key);
+  }
+
+  hasId(id: string): boolean {
+    return this.list().some((card) => card.entry.id === `level-2-card__${id}`);
   }
 
   /** The key of a verb card that already teaches this form (past, present, command…), if any. */
@@ -454,8 +485,10 @@ function addVerbFormRows(
     const meaningCell = row.find((cell) => !isNoteItem(cell));
     const english = typeof meaningCell === "string" ? meaningCell : past.english;
     if (cards.has(key)) cards.addForms(key, { arabic: past.arabic, pronunciation: past.transliteration, cardForms, english });
+    // قَتَلَ (qatala) and قَاتَلَ (qātala) shorten to the same id: the second adds its present.
+    const shortId = `${lessonSlug}__${slugify(past.transliteration)}`;
     cards.add(key, deck, {
-      id: `${lessonSlug}__${slugify(past.transliteration)}`,
+      id: cards.hasId(shortId) ? `${shortId}-${slugify(present.transliteration)}` : shortId,
       arabic: past.arabic,
       pronunciation: past.transliteration,
       english,
@@ -560,6 +593,9 @@ function addGrammarSheets(cards: CardCollector, deck: LevelTwoDeck): void {
       for (const example of marker.examples) {
         addItem(cards, id(example.transliteration), deck, plain(example), "Feminine word", [`Feminine ending ${marker.symbol}`]);
       }
+    }
+    for (const word of sheet.feminineWithoutEnding) {
+      addItem(cards, id(word.transliteration), deck, plain(word), "Feminine word", ["Feminine with no ending to show it"]);
     }
     for (const pair of sheet.pairs) {
       const masculine = plain(pair.masculine);
@@ -689,6 +725,7 @@ function buildLevelTwoCards(): Card[] {
   const lesson13 = "getting-to-know-each-other";
   addPluralRows(cards, lesson13, "broken-plurals", gettingToKnow);
   addPluralRows(cards, lesson13, "sound-feminine", gettingToKnow);
+  addPluralRows(cards, lesson13, "sound-masculine", gettingToKnow);
   addFirstColumn(cards, lesson13, "lesson-vocabulary", gettingToKnow, "Lesson vocabulary");
   addFirstColumn(cards, lesson13, "positions", gettingToKnow, "Where things are");
   addFirstColumn(cards, lesson13, "number-forms", gettingToKnow, "Singular, dual, plural");
@@ -724,7 +761,6 @@ function buildLevelTwoCards(): Card[] {
   addPluralRows(cards, family, "workplace-words", familyJobsStudy);
   addFirstColumn(cards, family, "school-stages", familyJobsStudy, "School");
   addFirstColumn(cards, family, "subject-words", familyJobsStudy, "School subject");
-  addVerbFormRows(cards, family, "topic-verbs", familyJobsStudy, ["Past", "Present", "Command", "Verbal noun"]);
   addOtherWords(cards, family, familyJobsStudy);
 
   // Verbs, pronouns and commands (Lesson 19, the revision classes, Lessons 25 and 26).
@@ -733,7 +769,6 @@ function buildLevelTwoCards(): Card[] {
   addPronounRows(cards, commands, "absent-pronouns", verbsAndCommands);
   addVerbFormRows(cards, commands, "command-verbs", verbsAndCommands, ["Past", "Present", "Command", "To a woman", "To a group"]);
   addVerbFormRows(cards, commands, "arada-pair", verbsAndCommands, ["Past", "Present", "Command"]);
-  addPluralRows(cards, commands, "classroom-numbers", verbsAndCommands);
   addOtherWords(cards, commands, verbsAndCommands);
 
   return cards.list();

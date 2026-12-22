@@ -39,6 +39,11 @@ export default function ConjugationsPage() {
           <span lang="ar-Latn" className="italic">Muḍāriʿ</span>), and command
           forms. Switch tense with the tabs.
         </p>
+        <p className="mt-2 text-sm">
+          <Link href="/levels/level-2/verbs-pronouns-and-commands#past-and-present" className="font-medium text-primary hover:underline">
+            Level 2: past and present for every pronoun, with “you two” and “they two” →
+          </Link>
+        </p>
       </header>
 
       {intro && intro.paragraphs.length > 0 ? (

@@ -19,101 +19,10 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
   shortTitle: "Verbs, pronouns and commands",
   titleArabic: "الأَفْعَالُ وَالضَّمَائِرُ وَالأَمْرُ",
   description:
-    "From Lesson 19, the three revision classes and Lessons 25 to 26: one, two and many; every pronoun with its past and present verb; what happens to weak letters; and how to give a command to a man, a woman or a group, with 34 verbs. Starts with a short reading, “Ahmad at school”.",
-  source: "Lesson 19, Revision parts 1 to 3 and Lessons 25 to 27 class boards, Ustadh Abdulrahman Hassan; missing forms supplied from standard usage",
+    "From the three revision classes and Lessons 24 to 26: every pronoun with its past and present verb; what happens to weak letters; and how to give a command to a man, a woman or a group, with 39 verbs.",
+  source: "Revision parts 1 to 3 and Lessons 24 to 27 class boards, Ustadh Abdulrahman Hassan; missing forms supplied from standard usage",
   reviewStatus: "normalised",
   sections: [
-    {
-      id: "ahmad-at-school",
-      label: "Ahmad at school",
-      part: 1,
-      title: "Reading: Ahmad at school",
-      heading: n("اِقْرَأْ وَأَجِبْ", "iqraʾ wa-ajib", "read and answer"),
-      intro: "A day in class, with sixteen present-tense verbs. Tap any word for its meaning, then answer the questions.",
-      blocks: [{ kind: "reading", id: "ahmad-reading", slug: "ahmad-at-school" }],
-    },
-    {
-      id: "one-two-many",
-      label: "One, two, many",
-      part: 1,
-      title: "One, two, many",
-      heading: n("المُفْرَدُ وَالمُثَنَّى وَالجَمْعُ", "al-mufradu wal-muthannā wal-jamʿ", "the singular, the dual and the plural"),
-      intro: "For two of something add ـَانِ. A final ة opens into ت first: لَوْحَة, لَوْحَتَانِ. Plurals have to be learnt with each word.",
-      blocks: [
-        {
-          kind: "table",
-          id: "classroom-numbers",
-          layout: "table",
-          columns: ["One", "Two", "Three or more"],
-          rows: rows(`
-            قَلَم | qalam | pen || قَلَمَانِ | qalamāni | two pens || أَقْلَام | aqlām | pens
-            كِتَاب | kitāb | book || كِتَابَانِ | kitābāni | two books || كُتُب | kutub | books
-            دَفْتَر | daftar | notebook || دَفْتَرَانِ | daftarāni | two notebooks || دَفَاتِر | dafātir | notebooks
-            دَرْس | dars | lesson || دَرْسَانِ | darsāni | two lessons || دُرُوس | durūs | lessons
-            طَالِب | ṭālib | student || طَالِبَانِ | ṭālibāni | two students || طُلَّاب | ṭullāb | students
-            طَالِبَة | ṭālibah | student (f.) || طَالِبَتَانِ | ṭālibatāni | two students (f.) || طَالِبَات | ṭālibāt | students (f.)
-            مُدَرِّس | mudarris | teacher || مُدَرِّسَانِ | mudarrisāni | two teachers || مُدَرِّسُونَ | mudarrisūn | teachers
-            حَقِيبَة | ḥaqībah | bag || حَقِيبَتَانِ | ḥaqībatāni | two bags || حَقَائِب | ḥaqāʾib | bags
-            سَبُّورَة | sabbūrah | board || سَبُّورَتَانِ | sabbūratāni | two boards || سَبُّورَات | sabbūrāt | boards
-            مِسْطَرَة | misṭarah | ruler || مِسْطَرَتَانِ | misṭaratāni | two rulers || مَسَاطِر | masāṭir | rulers
-            مَسَّاحَة | massāḥah | board eraser || مَسَّاحَتَانِ | massāḥatāni | two erasers || مَسَّاحَات | massāḥāt | erasers
-            لَوْحَة | lawḥah | picture, poster || لَوْحَتَانِ | lawḥatāni | two pictures || لَوْحَات | lawḥāt | pictures
-            خَرِيطَة | kharīṭah | map || خَرِيطَتَانِ | kharīṭatāni | two maps || خَرَائِط | kharāʾiṭ | maps
-            مَقْعَد | maqʿad | seat || مَقْعَدَانِ | maqʿadāni | two seats || مَقَاعِد | maqāʿid | seats
-            كُرْسِيّ | kursiyy | chair || كُرْسِيَّانِ | kursiyyāni | two chairs || كَرَاسِيّ | karāsiyy | chairs
-            مَكْتَب | maktab | desk, office || مَكْتَبَانِ | maktabāni | two desks || مَكَاتِب | makātib | desks
-            مَكْتَبَة | maktabah | library, bookshop || مَكْتَبَتَانِ | maktabatāni | two libraries || مَكْتَبَات | maktabāt | libraries
-            مِرْوَحَة | mirwaḥah | fan || مِرْوَحَتَانِ | mirwaḥatāni | two fans || مَرَاوِح | marāwiḥ | fans
-            مِصْبَاح | miṣbāḥ | lamp || مِصْبَاحَانِ | miṣbāḥāni | two lamps || مَصَابِيح | maṣābīḥ | lamps
-            بَاب | bāb | door || بَابَانِ | bābāni | two doors || أَبْوَاب | abwāb | doors
-            نَافِذَة | nāfidhah | window || نَافِذَتَانِ | nāfidhatāni | two windows || نَوَافِذ | nawāfidh | windows
-            سَاعَة | sāʿah | clock, hour || سَاعَتَانِ | sāʿatāni | two clocks || سَاعَات | sāʿāt | clocks
-            فَصْل | faṣl | classroom || فَصْلَانِ | faṣlāni | two classrooms || فُصُول | fuṣūl | classrooms
-            مُحَاضَرَة | muḥāḍarah | lecture || مُحَاضَرَتَانِ | muḥāḍaratāni | two lectures || مُحَاضَرَات | muḥāḍarāt | lectures
-            رَجُل | rajul | man || رَجُلَانِ | rajulāni | two men || رِجَال | rijāl | men
-            اِمْرَأَة | imraʾah | woman || اِمْرَأَتَانِ | imraʾatāni | two women || نِسَاء | nisāʾ | women
-            أَسَد | asad | lion || أَسَدَانِ | asadāni | two lions || أُسُود / أُسْد | usūd / usd | lions`),
-        },
-        {
-          kind: "table",
-          id: "plural-kinds",
-          title: "Three kinds of plural",
-          columns: ["Kind", "How it is made", "Example"],
-          rows: rows(`
-            جَمْعُ مُذَكَّرٍ سَالِمٌ | jamʿu mudhakkarin sālim | sound masculine plural || Add ـُونَ || مُسْلِم / مُسْلِمُونَ | muslim / muslimūn | Muslim / Muslims
-            جَمْعُ مُؤَنَّثٍ سَالِمٌ | jamʿu muʾannathin sālim | sound feminine plural || ة becomes ـَات || طَالِبَة / طَالِبَات | ṭālibah / ṭālibāt | student (f.) / students (f.)
-            جَمْعُ تَكْسِيرٍ | jamʿu taksīr | broken plural || The word changes inside || رَجُل / رِجَال | rajul / rijāl | man / men`),
-        },
-        {
-          kind: "bullets",
-          id: "one-two-many-notes",
-          items: [
-            "حَقِيبَة، خَرِيطَة، مِسْطَرَة and نَافِذَة have broken plurals even though they end in ة: حَقَائِب، خَرَائِط، مَسَاطِر، نَوَافِذ.",
-            "مَسَّاحَة with a shaddah is a board eraser. Without it, مِسَاحَة means an area or space.",
-            "Most feminine words end in ة, but not all: الشَّمْس (the sun) and حَامِل (pregnant) are feminine with no ة.",
-          ],
-        },
-        {
-          kind: "practice",
-          id: "dual-practice",
-          title: "Give the dual and the plural",
-          questions: [
-            q("dual-lawha", "Two pictures. What is the dual of لَوْحَة?", `
-              لَوْحَانِ | lawḥāni | ✗ this is two of لَوْح (a board, tablet)
-              لَوْحَتَانِ | lawḥatāni | two pictures
-              لَوْحَات | lawḥāt | ✗ this is three or more`, "لَوْحَتَانِ", "ة opens into ت, then ـَانِ is added."),
-            q("dual-kursi", "Two chairs. What is the dual of كُرْسِيّ?", `
-              كُرْسِيَّانِ | kursiyyāni | two chairs
-              كَرَاسِيّ | karāsiyy | ✗ this is three or more
-              كُرْسِيّ | kursiyy | ✗ this is one chair`, "كُرْسِيَّانِ", "Keep the doubled ي and add ـَانِ."),
-            q("plural-haqiba", "What is the plural of حَقِيبَة?", `
-              حَقِيبَتَانِ | ḥaqībatāni | ✗ this is two bags
-              حَقَائِب | ḥaqāʾib | bags
-              حَقِيبَة | ḥaqībah | ✗ this is one bag`, "حَقَائِب", "حَقِيبَة، حَقَائِب follows the same pattern as خَرِيطَة، خَرَائِط."),
-          ],
-        },
-      ],
-    },
     {
       id: "pronouns",
       label: "The pronouns",
@@ -258,8 +167,6 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
           title: "Other words in this part",
           items: items(`
             كُرَةُ القَدَمِ | kuratu l-qadam | football
-            شَمْس | shams | sun (f.)
-            حَامِل / حَوَامِل | ḥāmil / ḥawāmil | pregnant / pregnant women
             سَوْفَ | sawfa | will (before a present verb)`),
         },
       ],
@@ -325,6 +232,41 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
               بِعْتُ | biʿtu | I sold`, "بِعْتُ", "يَبِيعُ has ي, so the first letter takes kasrah."),
           ],
         },
+        {
+          kind: "table",
+          id: "aydin-table",
+          title: "Two words that look the same: أَيْدٍ and أَيْد",
+          columns: ["Word", "Where it comes from"],
+          rows: rows(`
+            أَيْدٍ | aydin | hands || The plural of يَد (hand)
+            أَيْد | ayd | strength || The verbal noun of آدَ، يَئِيدُ (to be strong)`),
+        },
+        {
+          kind: "quran",
+          id: "aydin-quran",
+          items: [
+            {
+              surah: 51,
+              ayah: 47,
+              surahName: "Adh-Dhariyat",
+              text: "وَٱلسَّمَآءَ بَنَيۡنَٰهَا [بِأَيۡيْدٖ] …",
+              english: "And the heaven, We built it with strength …",
+              focus: n("بِأَيْدٍ", "bi-aydin", "with strength"),
+              note: "Tafsīr al-Jalālayn, shown in class, explains the word here as بِقُوَّةٍ (with strength), from آدَ. The teacher also noted Ibn ʿAbbās for this meaning.",
+            },
+          ],
+        },
+        {
+          kind: "examples",
+          id: "aydin-words",
+          title: "Other words in this part",
+          items: items(`
+            يَد / أَيْدٍ | yad / aydin | hand / hands
+            قُوَّة | quwwah | strength, power
+            آيَة / آيَات | āyah / āyāt | verse, sign / verses, signs
+            صِفَة / صِفَات | ṣifah / ṣifāt | attribute / attributes
+            تَأْوِيل | taʾwīl | interpretation`),
+        },
       ],
     },
     {
@@ -359,11 +301,12 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
         {
           kind: "table",
           id: "command-verbs",
-          title: "Thirty-four verbs with their commands",
+          title: "Thirty-nine verbs with their commands",
           layout: "table",
           columns: ["Past", "Present", "To a man", "To a woman", "To a group", "Meaning"],
           rows: rows(`
             جَلَسَ | jalasa | he sat || يَجْلِسُ | yajlisu | he sits || اِجْلِسْ | ijlis | sit! || اِجْلِسِي | ijlisī | sit! (f.) || اِجْلِسُوا | ijlisū | sit! (plural) || to sit
+            ضَرَبَ | ḍaraba | he hit || يَضْرِبُ | yaḍribu | he hits || اِضْرِبْ | iḍrib | hit! || اِضْرِبِي | iḍribī | hit! (f.) || اِضْرِبُوا | iḍribū | hit! (plural) || to hit
             قَرَأَ | qaraʾa | he read || يَقْرَأُ | yaqraʾu | he reads || اِقْرَأْ | iqraʾ | read! || اِقْرَئِي | iqraʾī | read! (f.) || اِقْرَؤُوا | iqraʾū | read! (plural) || to read
             شَرَحَ | sharaḥa | he explained || يَشْرَحُ | yashraḥu | he explains || اِشْرَحْ | ishraḥ | explain! || اِشْرَحِي | ishraḥī | explain! (f.) || اِشْرَحُوا | ishraḥū | explain! (plural) || to explain
             فَهِمَ | fahima | he understood || يَفْهَمُ | yafhamu | he understands || اِفْهَمْ | ifham | understand! || اِفْهَمِي | ifhamī | understand! (f.) || اِفْهَمُوا | ifhamū | understand! (plural) || to understand
@@ -380,6 +323,8 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
             دَخَلَ | dakhala | he entered || يَدْخُلُ | yadkhulu | he enters || اُدْخُلْ | udkhul | come in! || اُدْخُلِي | udkhulī | come in! (f.) || اُدْخُلُوا | udkhulū | come in! (plural) || to enter
             طَلَبَ | ṭalaba | he asked for || يَطْلُبُ | yaṭlubu | he asks for || اُطْلُبْ | uṭlub | ask for! || اُطْلُبِي | uṭlubī | ask for! (f.) || اُطْلُبُوا | uṭlubū | ask for! (plural) || to ask for, seek
             دَرَسَ | darasa | he studied || يَدْرُسُ | yadrusu | he studies || اُدْرُسْ | udrus | study! || اُدْرُسِي | udrusī | study! (f.) || اُدْرُسُوا | udrusū | study! (plural) || to study
+            نَصَرَ | naṣara | he helped || يَنْصُرُ | yanṣuru | he helps || اُنْصُرْ | unṣur | help! || اُنْصُرِي | unṣurī | help! (f.) || اُنْصُرُوا | unṣurū | help! (plural) || to help, support
+            قَتَلَ | qatala | he killed || يَقْتُلُ | yaqtulu | he kills || اُقْتُلْ | uqtul | kill! || اُقْتُلِي | uqtulī | kill! (f.) || اُقْتُلُوا | uqtulū | kill! (plural) || to kill
             اِشْتَرَى | ishtarā | he bought || يَشْتَرِي | yashtarī | he buys || اِشْتَرِ | ishtari | buy! || اِشْتَرِي | ishtarī | buy! (f.) || اِشْتَرُوا | ishtarū | buy! (plural) || to buy
             أَغْلَقَ | aghlaqa | he closed || يُغْلِقُ | yughliqu | he closes || أَغْلِقْ | aghliq | close! || أَغْلِقِي | aghliqī | close! (f.) || أَغْلِقُوا | aghliqū | close! (plural) || to close
             أَحْضَرَ | aḥḍara | he brought || يُحْضِرُ | yuḥḍiru | he brings || أَحْضِرْ | aḥḍir | bring! || أَحْضِرِي | aḥḍirī | bring! (f.) || أَحْضِرُوا | aḥḍirū | bring! (plural) || to bring
@@ -388,12 +333,14 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
             ذَاكَرَ | dhākara | he revised || يُذَاكِرُ | yudhākiru | he revises || ذَاكِرْ | dhākir | revise! || ذَاكِرِي | dhākirī | revise! (f.) || ذَاكِرُوا | dhākirū | revise! (plural) || to revise, study
             شَاهَدَ | shāhada | he watched || يُشَاهِدُ | yushāhidu | he watches || شَاهِدْ | shāhid | watch! || شَاهِدِي | shāhidī | watch! (f.) || شَاهِدُوا | shāhidū | watch! (plural) || to watch
             حَاسَبَ | ḥāsaba | he settled the bill || يُحَاسِبُ | yuḥāsibu | he settles the bill || حَاسِبْ | ḥāsib | settle the bill! || حَاسِبِي | ḥāsibī | settle the bill! (f.) || حَاسِبُوا | ḥāsibū | settle the bill! (plural) || to settle up with, hold to account
+            قَاتَلَ | qātala | he fought || يُقَاتِلُ | yuqātilu | he fights || قَاتِلْ | qātil | fight! || قَاتِلِي | qātilī | fight! (f.) || قَاتِلُوا | qātilū | fight! (plural) || to fight
             تَعَلَّمَ | taʿallama | he learnt || يَتَعَلَّمُ | yataʿallamu | he learns || تَعَلَّمْ | taʿallam | learn! || تَعَلَّمِي | taʿallamī | learn! (f.) || تَعَلَّمُوا | taʿallamū | learn! (plural) || to learn
             عَلَّمَ | ʿallama | he taught || يُعَلِّمُ | yuʿallimu | he teaches || عَلِّمْ | ʿallim | teach! || عَلِّمِي | ʿallimī | teach! (f.) || عَلِّمُوا | ʿallimū | teach! (plural) || to teach
             فَكَّرَ | fakkara | he thought || يُفَكِّرُ | yufakkiru | he thinks || فَكِّرْ | fakkir | think! || فَكِّرِي | fakkirī | think! (f.) || فَكِّرُوا | fakkirū | think! (plural) || to think (with فِي, about)
             صَحَّحَ | ṣaḥḥaḥa | he corrected || يُصَحِّحُ | yuṣaḥḥiḥu | he corrects || صَحِّحْ | ṣaḥḥiḥ | correct! || صَحِّحِي | ṣaḥḥiḥī | correct! (f.) || صَحِّحُوا | ṣaḥḥiḥū | correct! (plural) || to correct
             لَوَّنَ | lawwana | he coloured || يُلَوِّنُ | yulawwinu | he colours || لَوِّنْ | lawwin | colour! || لَوِّنِي | lawwinī | colour! (f.) || لَوِّنُوا | lawwinū | colour! (plural) || to colour
             أَخَذَ | akhadha | he took || يَأْخُذُ | yaʾkhudhu | he takes || خُذْ | khudh | take! || خُذِي | khudhī | take! (f.) || خُذُوا | khudhū | take! (plural) || to take
+            أَكَلَ | akala | he ate || يَأْكُلُ | yaʾkulu | he eats || كُلْ | kul | eat! || كُلِي | kulī | eat! (f.) || كُلُوا | kulū | eat! (plural) || to eat
             وَزَنَ | wazana | he weighed || يَزِنُ | yazinu | he weighs || زِنْ | zin | weigh! || زِنِي | zinī | weigh! (f.) || زِنُوا | zinū | weigh! (plural) || to weigh
             قَالَ | qāla | he said || يَقُولُ | yaqūlu | he says || قُلْ | qul | say! || قُولِي | qūlī | say! (f.) || قُولُوا | qūlū | say! (plural) || to say
             بَاعَ | bāʿa | he sold || يَبِيعُ | yabīʿu | he sells || بِعْ | biʿ | sell! || بِيعِي | bīʿī | sell! (f.) || بِيعُوا | bīʿū | sell! (plural) || to sell`),
@@ -402,7 +349,7 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
           kind: "bullets",
           id: "command-notes",
           items: [
-            "Verbs like يُذَاكِرُ and يُعَلِّمُ need no extra ا, because the letter after يُـ already has a vowel: ذَاكِرْ، عَلِّمْ.",
+            "Verbs like يُذَاكِرُ and يُعَلِّمُ need no extra ا, because the letter after يُـ already has a vowel: ذَاكِرْ، عَلِّمْ. Compare يُقَاتِلُ → قَاتِلْ (fight!) with يَقْتُلُ → اُقْتُلْ (kill!).",
             "Verbs on the pattern أَفْعَلَ keep their own hamza, always with fatḥah: أَغْلِقْ، أَحْضِرْ، أَجِبْ، أَعْطِ.",
             "خُذْ, and كُلْ from يَأْكُلُ, drop the first root letter.",
             "A weak middle letter drops for a man and comes back for a woman or a group: قُلْ، قُولِي، قُولُوا and بِعْ، بِيعِي، بِيعُوا and أَجِبْ، أَجِيبِي، أَجِيبُوا.",
@@ -477,22 +424,10 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
       id: "in-sentences",
       label: "Verbs in sentences",
       part: 3,
-      title: "Asking and answering with every singular pronoun",
-      heading: n("إِسْنَادُ المُضَارِعِ لِلضَّمِيرِ المُفْرَدِ", "isnādu l-muḍāriʿi liḍ-ḍamīri l-mufrad", "matching the present verb to a singular pronoun"),
-      intro: "Two verbs you use in every class: يَسْأَلُ (he asks) and يُجِيبُ (he answers).",
+      title: "Verbs in sentences",
+      heading: n("صَحِّحِ الجُمَلَ", "ṣaḥḥiḥi l-jumal", "correct the sentences"),
+      intro: "Match each verb to the person who did it.",
       blocks: [
-        {
-          kind: "table",
-          id: "ask-answer-table",
-          columns: ["Asks the teacher", "Answers the question"],
-          layout: "table",
-          rows: rows(`
-            أَنَا أَسْأَلُ الأُسْتَاذَ. | anā asʾalu l-ustādh. | I ask the teacher. || أَنَا أُجِيبُ عَنِ السُّؤَالِ. | anā ujību ʿani s-suʾāl. | I answer the question.
-            أَنْتَ تَسْأَلُ الأُسْتَاذَ. | anta tasʾalu l-ustādh. | You (m.) ask the teacher. || أَنْتَ تُجِيبُ عَنِ السُّؤَالِ. | anta tujību ʿani s-suʾāl. | You (m.) answer the question.
-            أَنْتِ تَسْأَلِينَ الأُسْتَاذَ. | anti tasʾalīna l-ustādh. | You (f.) ask the teacher. || أَنْتِ تُجِيبِينَ عَنِ السُّؤَالِ. | anti tujībīna ʿani s-suʾāl. | You (f.) answer the question.
-            هُوَ يَسْأَلُ الأُسْتَاذَ. | huwa yasʾalu l-ustādh. | He asks the teacher. || هُوَ يُجِيبُ عَنِ السُّؤَالِ. | huwa yujību ʿani s-suʾāl. | He answers the question.
-            هِيَ تَسْأَلُ الأُسْتَاذَ. | hiya tasʾalu l-ustādh. | She asks the teacher. || هِيَ تُجِيبُ عَنِ السُّؤَالِ. | hiya tujību ʿani s-suʾāl. | She answers the question.`),
-        },
         {
           kind: "practice",
           id: "story-practice",
@@ -595,7 +530,11 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
             رَفْع | rafʿ | the ḍamma ending
             نَصْب | naṣb | the fatḥah ending
             جَرّ | jarr | the kasrah ending
-            أَصْل | aṣl | origin, normal state`),
+            أَصْل | aṣl | origin, normal state
+            عِنْدَ | ʿinda | at, with (a word of place)
+            إِسْنَاد | isnād | joining a verb to its subject
+            رُبَّ | rubba | many a, how many a (before a noun)
+            الأَسْمَاءُ الخَمْسَةُ | al-asmāʾu l-khamsah | the five nouns: أَب، أَخ and three more, which take و، ا or ي (أَبُو، أَبَا، أَبِي)`),
         },
       ],
     },
@@ -613,7 +552,6 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
             { id: "vp-they", question: "Say “they (men) did” and “they (women) did”.", answer: n("فَعَلُوا، فَعَلْنَ", "faʿalū, faʿalna", "they did (m.), they did (f.)") },
             { id: "vp-two", question: "Say “you two do”.", answer: n("تَفْعَلَانِ", "tafʿalāni", "you two do") },
             { id: "vp-sell", question: "Tell a man, then a group, to sell.", answer: n("بِعْ، بِيعُوا", "biʿ, bīʿū", "sell! (to a man, to a group)"), note: "The ي drops for one man and comes back for a group." },
-            { id: "vp-fan", question: "Give the dual and plural of مِرْوَحَة (a fan).", answer: n("مِرْوَحَتَانِ، مَرَاوِح", "mirwaḥatāni, marāwiḥ", "two fans, fans") },
             { id: "vp-weak", question: "Which three letters are weak?", answer: "و، ا and ي." },
           ],
         },
@@ -621,21 +559,17 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
     },
   ],
   sentenceWords: items(`
-    وَأَجِبْ | wa-ajib | and answer!
-    المُفْرَدُ | al-mufradu | the singular
-    وَالمُثَنَّى | wal-muthannā | and the dual
-    وَالجَمْعُ | wal-jamʿu | and the plural
-    سَالِمٌ | sālimun | sound (a plural that keeps the word whole)
-    تَكْسِيرٍ | taksīrin | breaking (as in broken plural)
+    طُلَّاب | ṭullāb | students
+    طُلَّابُ | ṭullābu | students (when called)
+    مُسْلِمُونَ | muslimūna | Muslims (when called)
+    الجُمَلَ | al-jumala | the sentences (as the object)
+    صَحِّحِ | ṣaḥḥiḥi | correct! (before ال)
     حَاضِرٌ | ḥāḍirun | present, here
     وَغَائِبٌ | wa-ghāʾibun | and absent
     غَائِب | ghāʾib | absent
     المَاضِي | al-māḍī | the past
     وَالمُضَارِعُ | wal-muḍāriʿu | and the present
-    المُضَارِعِ | al-muḍāriʿi | the present tense
     الأَمْرِ | al-amri | the command
-    إِسْنَادُ | isnādu | attaching (a verb to its subject)
-    لِلضَّمِيرِ | liḍ-ḍamīri | to the pronoun
     أَحْمَدُ | aḥmadu | Ahmad (a name)
     فَاطِمَةُ | fāṭimatu | Fatimah (a name)
     خَالِدُ | khālidu | Khalid (when called)
@@ -669,17 +603,10 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
     القَلَمَ | al-qalama | the pen (as the object)
     السُّؤَالِ | as-suʾāli | the question
     الكُرْسِيِّ | al-kursiyyi | the chair
-    الأُسْتَاذَ | al-ustādha | the teacher (as the object)
     لَا | lā | no, not
     إِلَهَ | ilāha | god, one worthy of worship
     إِلَّا | illā | except
     اللهُ | allāhu | Allah
-    أَسْأَلُ | asʾalu | I ask
-    تَسْأَلُ | tasʾalu | you ask (m.); she asks
-    تَسْأَلِينَ | tasʾalīna | you ask (f.)
-    أُجِيبُ | ujību | I answer
-    تُجِيبُ | tujību | you answer (m.); she answers
-    تُجِيبِينَ | tujībīna | you answer (f.)
     الفِرَاشِ | al-firāshi | the bed
     الرِّيَاضَةِ | ar-riyāḍati | the exercise, sport
     وَأُمُّهُ | wa-ummuhu | and his mother
@@ -698,27 +625,25 @@ export const LEVEL_TWO_VERBS_PRONOUNS_COMMANDS: LevelTwoLessonNotes = {
     مَرَرْتُ | marartu | I passed (by)
     ـَانِ | -āni | dual ending
     ـُونَ | -ūna | ending for a group of men
-    ـَات | -āt | sound feminine plural ending
     ـُوا | -ū | ending for a group (past and command)
-    الشَّمْس | ash-shams | the sun
-    أ | ʾalif | hamza written on an alif
+    أ | hamza ʿalā alif | hamza written on an alif
     ؤ | hamza ʿalā wāw | hamza written on a wāw
     ئ | hamza ʿalā yāʾ | hamza written on a yāʾ
     سَأَفْعَلُ | sa-afʿalu | I will do
     حَفِظَ | ḥafiẓa | he memorised
     كَرُمَ | karuma | he was generous, noble
     لَعِبَ | laʿiba | he played
-    أَكَلَ | akala | he ate
     سَافَرَ | sāfara | he travelled
     مَشَى | mashā | he walked
-    كُلْ | kul | eat!
-    يَأْكُلُ | yaʾkulu | he eats
     ال | al- | the
     هَمْزَةُ | hamzatu | hamza (of)
+    الأَسْمَاءُ | al-asmāʾu | the nouns, the names
+    الخَمْسَةُ | al-khamsatu | the five
     الوَصْلِ | al-waṣli | joining
+    آدَ | āda | he was strong
+    يَئِيدُ | yaʾīdu | he is strong
+    بِقُوَّةٍ | bi-quwwatin | with strength
     اِسْتَـ | ista- | the letters that start Form X verbs
-    لَوْح | lawḥ | board, tablet
-    لَوْحَانِ | lawḥāni | two boards, two tablets
     يَقِيلُ | yaqīlu | he takes a midday nap
     قِلْتُ | qiltu | I took a midday nap
     تَلْعَبُ | talʿabu | she plays

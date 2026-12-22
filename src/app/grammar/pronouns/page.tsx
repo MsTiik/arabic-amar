@@ -34,6 +34,11 @@ export default function PronounsPage() {
           </span>{" "}
           on any card to reveal the citation.
         </p>
+        <p className="mt-2 text-sm">
+          <Link href="/levels/level-2/verbs-pronouns-and-commands#pronouns" className="font-medium text-primary hover:underline">
+            Level 2: every pronoun, with “you two” and “they two” →
+          </Link>
+        </p>
       </header>
 
       {intro && intro.paragraphs.length > 0 ? (

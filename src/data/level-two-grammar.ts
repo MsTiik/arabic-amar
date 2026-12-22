@@ -82,6 +82,8 @@ export interface LevelTwoGrammarSheet {
   reviewStatus: ContentReviewStatus;
   lessons: readonly number[];
   markers: readonly FeminineMarker[];
+  /** Everyday feminine nouns with none of the three endings. */
+  feminineWithoutEnding: readonly GrammarItem[];
   pairs: readonly GenderPair[];
   demonstrativeWords: readonly GrammarItem[];
   demonstratives: readonly DemonstrativeRow[];
@@ -203,6 +205,12 @@ export const MASCULINE_AND_FEMININE: LevelTwoGrammarSheet = {
       ],
     },
   ],
+  feminineWithoutEnding: [
+    g("أُمٌّ", "umm", "mother"),
+    g("أَرْضٌ", "arḍ", "earth, land"),
+    g("شَمْسٌ", "shams", "sun"),
+    g("حَامِل / حَوَامِل", "ḥāmil / ḥawāmil", "pregnant / pregnant women"),
+  ],
   pairs: [
     { masculine: g("طَالِبٌ", "ṭālib", "student (m.)"), feminine: g("طَالِبَ[ةٌ]", "ṭāliba", "student (f.)") },
     { masculine: g("مُدَرِّسٌ", "mudarris", "teacher (m.)"), feminine: g("مُدَرِّسَ[ةٌ]", "mudarrisa", "teacher (f.)") },
@@ -248,6 +256,8 @@ export const MASCULINE_AND_FEMININE: LevelTwoGrammarSheet = {
     { id: "doing-ahmad", ...g("مَاذَا [تَ]فْعَلُ يَا أَحْمَدُ؟", "mādhā tafʿalu yā aḥmad?", "What are you doing, Ahmad?") },
     { id: "doing-maryam", ...g("مَاذَا [تَ]فْعَلِ[ينَ] يَا مَرْيَمُ؟", "mādhā tafʿalīna yā maryam?", "What are you doing, Maryam?") },
     { id: "you-study", ...g("أَنْتِ [تَ]دْرُسِ[ينَ] اللُّغَةَ العَرَبِيَّةَ.", "anti tadrusīna l-lughata l-ʿarabiyya.", "You (f.) study the Arabic language.") },
+    { id: "asks-teacher", ...g("هُوَ [يَ]سْأَلُ الأُسْتَاذَ. أَنْتِ [تَ]سْأَلِ[ينَ] الأُسْتَاذَ.", "huwa yasʾalu l-ustādh. anti tasʾalīna l-ustādh.", "He asks the teacher. You (f.) ask the teacher.") },
+    { id: "answers-question", ...g("أَنَا [أُ]جِيبُ عَنِ السُّؤَالِ. هِيَ [تُ]جِيبُ عَنِ السُّؤَالِ.", "anā ujību ʿani s-suʾāl. hiya tujību ʿani s-suʾāl.", "I answer the question. She answers the question.") },
   ],
   chartVerbs: [
     verb("study", "to study", "studies", "study", "a", "دْرُسُ", "دْرُسِ", "drusu", "drusīna"),
@@ -259,6 +269,8 @@ export const MASCULINE_AND_FEMININE: LevelTwoGrammarSheet = {
     verb("learn", "to learn", "learns", "learn", "a", "تَعَلَّمُ", "تَعَلَّمِ", "taʿallamu", "taʿallamīna"),
     verb("watch", "to watch", "watches", "watch", "u", "شَاهِدُ", "شَاهِدِ", "shāhidu", "shāhidīna"),
     verb("revise", "to revise", "revises", "revise", "u", "ذَاكِرُ", "ذَاكِرِ", "dhākiru", "dhākirīna"),
+    verb("ask", "to ask", "asks", "ask", "a", "سْأَلُ", "سْأَلِ", "sʾalu", "sʾalīna"),
+    verb("answer", "to answer", "answers", "answer", "u", "جِيبُ", "جِيبِ", "jību", "jībīna"),
     verb("pray", "to pray", "prays", "pray", "u", "صَلِّي", "صَلِّ", "ṣallī", "ṣallīna"),
   ],
   practice: [
@@ -286,6 +298,9 @@ export const MASCULINE_AND_FEMININE: LevelTwoGrammarSheet = {
     g("مَاذَا", "mādhā", "what? (with a verb)"),
     g("يَا", "yā", "O (calling someone by name)"),
     g("عَلَى", "ʿalā", "on"),
+    g("عَنْ", "ʿan", "about"),
+    g("الأُسْتَاذُ", "al-ustādh", "the teacher"),
+    g("السُّؤَالُ", "as-suʾāl", "the question"),
     g("مُحَمَّدٌ", "muḥammad", "Muhammad"),
     g("فَاطِمَةُ", "fāṭima", "Fatima"),
     g("أَحْمَدُ", "aḥmad", "Ahmad"),

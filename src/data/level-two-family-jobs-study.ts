@@ -19,8 +19,8 @@ export const LEVEL_TWO_FAMILY_JOBS_STUDY: LevelTwoLessonNotes = {
   shortTitle: "Family, jobs and study",
   titleArabic: "الأُسْرَةُ وَالعَمَلُ وَالدِّرَاسَةُ",
   description:
-    "The words of Lessons 20 to 24: the family, people’s jobs and where they work, schools, colleges and school subjects, each with its plural. Read about Khalid’s family and the class dialogue “What do you want to be?”, then say what you want to be and why, with the verbs that go with it all.",
-  source: "Lessons 20 to 24 class boards, Ustadh Abdulrahman Hassan; missing plurals and verb forms supplied from standard usage",
+    "The words of Lessons 19 to 24: the family, people’s jobs and where they work, schools, colleges and school subjects, each with its plural. Read about Khalid’s family, Ahmad at school and the class dialogue “What do you want to be?”, then say what you want to be and why.",
+  source: "Lessons 19 to 24 class boards, Ustadh Abdulrahman Hassan; missing plurals and verb forms supplied from standard usage",
   reviewStatus: "normalised",
   sections: [
     {
@@ -461,6 +461,15 @@ export const LEVEL_TWO_FAMILY_JOBS_STUDY: LevelTwoLessonNotes = {
       ],
     },
     {
+      id: "ahmad-at-school",
+      label: "Ahmad at school",
+      part: 3,
+      title: "Reading: Ahmad at school",
+      heading: n("اِقْرَأْ وَأَجِبْ", "iqraʾ wa-ajib", "read and answer"),
+      intro: "A day in class, with sixteen present-tense verbs. Tap any word for its meaning, then answer the questions.",
+      blocks: [{ kind: "reading", id: "ahmad-reading", slug: "ahmad-at-school" }],
+    },
+    {
       id: "subjects",
       label: "School subjects",
       part: 3,
@@ -554,49 +563,15 @@ export const LEVEL_TWO_FAMILY_JOBS_STUDY: LevelTwoLessonNotes = {
       part: 3,
       title: "The verbs of this topic",
       heading: n("الأَفْعَالُ", "al-afʿāl", "the verbs"),
-      intro: "Each verb as he did, he does, do!, and the name of the action. The most useful ones have their own page in Verb families, with sentences.",
+      intro: "All the verbs of these lessons (to work, study, teach, memorise, want, treat, defend and more) are in Verb families, each with its four forms and sentences.",
       blocks: [
-        {
-          kind: "table",
-          id: "topic-verbs",
-          layout: "table",
-          columns: ["Past", "Present", "Command", "Verbal noun", "Meaning"],
-          rows: rows(`
-            عَمِلَ | ʿamila | he worked || يَعْمَلُ | yaʿmalu | he works || اِعْمَلْ | iʿmal | work! || عَمَل | ʿamal | work || to work, do
-            دَرَسَ | darasa | he studied || يَدْرُسُ | yadrusu | he studies || اُدْرُسْ | udrus | study! || دِرَاسَة | dirāsah | studying, study || to study
-            تَعَلَّمَ | taʿallama | he learnt || يَتَعَلَّمُ | yataʿallamu | he learns || تَعَلَّمْ | taʿallam | learn! || تَعَلُّم | taʿallum | learning || to learn
-            عَلَّمَ | ʿallama | he taught || يُعَلِّمُ | yuʿallimu | he teaches || عَلِّمْ | ʿallim | teach! || تَعْلِيم | taʿlīm | teaching || to teach
-            حَفِظَ | ḥafiẓa | he memorised || يَحْفَظُ | yaḥfaẓu | he memorises || اِحْفَظْ | iḥfaẓ | memorise! || حِفْظ | ḥifẓ | memorising, protecting || to memorise, protect
-            أَرَادَ | arāda | he wanted || يُرِيدُ | yurīdu | he wants || أَرِدْ | arid | want! || إِرَادَة | irādah | wanting, will || to want
-            كَانَ | kāna | he was || يَكُونُ | yakūnu | he is, will be || كُنْ | kun | be! || كَوْن | kawn | being || to be
-            عَالَجَ | ʿālaja | he treated || يُعَالِجُ | yuʿāliju | he treats || عَالِجْ | ʿālij | treat! || عِلَاج | ʿilāj | treatment || to treat (a patient)
-            دَافَعَ | dāfaʿa | he defended || يُدَافِعُ | yudāfiʿu | he defends || دَافِعْ | dāfiʿ | defend! || دِفَاع | difāʿ | defence || to defend (with عَنْ)
-            نَشَرَ | nashara | he published || يَنْشُرُ | yanshuru | he publishes || اُنْشُرْ | unshur | publish! || نَشْر | nashr | publishing || to publish, spread
-            طَلَبَ | ṭalaba | he asked for || يَطْلُبُ | yaṭlubu | he asks for || اُطْلُبْ | uṭlub | ask for! || طَلَب | ṭalab | request || to ask for, seek
-            خَاطَ | khāṭa | he sewed || يَخِيطُ | yakhīṭu | he sews || خِطْ | khiṭ | sew! || خِيَاطَة | khiyāṭah | sewing || to sew
-            تَكَلَّمَ | takallama | he spoke || يَتَكَلَّمُ | yatakallamu | he speaks || تَكَلَّمْ | takallam | speak! || تَكَلُّم | takallum | speaking || to speak
-            أَكَلَ | akala | he ate || يَأْكُلُ | yaʾkulu | he eats || كُلْ | kul | eat! || أَكْل | akl | eating || to eat
-            اِسْتَمَعَ | istamaʿa | he listened || يَسْتَمِعُ | yastamiʿu | he listens || اِسْتَمِعْ | istamiʿ | listen! || اِسْتِمَاع | istimāʿ | listening || to listen (with إِلَى)
-            وَصَلَ | waṣala | he connected || يَصِلُ | yaṣilu | he connects || صِلْ | ṣil | connect! match! || وَصْل | waṣl | connecting || to connect, match
-            كَوَّنَ | kawwana | he formed || يُكَوِّنُ | yukawwinu | he forms || كَوِّنْ | kawwin | form! || تَكْوِين | takwīn | forming || to form, make up`),
-        },
-        {
-          kind: "examples",
-          id: "hifz-sentences",
-          title: "The three meanings of حَفِظَ",
-          items: items(`
-            حَفِظَ الإِمَامُ الشَّافِعِيُّ القُرْآنَ وَعُمْرُهُ سَبْعُ سَنَوَاتٍ. | ḥafiẓa l-imāmu sh-shāfiʿiyyu l-qurʾāna wa-ʿumruhu sabʿu sanawāt. | Imam ash-Shāfiʿī memorised the Qur’an when he was seven years old. (memorise)
-            يَحْفَظُ القُرْآنُ اللُّغَةَ العَرَبِيَّةَ. | yaḥfaẓu l-qurʾānu l-lughata l-ʿarabiyyah. | The Qur’an preserves the Arabic language. (preserve)
-            يَا أَخِي، اِذْهَبْ فِي حِفْظِ اللهِ. | yā akhī, idhhab fī ḥifẓi llāh. | My brother, go in Allah’s protection. (protect)`),
-        },
+        { kind: "link", id: "verb-families-link", href: "/practice/verb-families", label: "Open Verb families" },
         {
           kind: "bullets",
           id: "verb-notes",
           items: [
             "عَلَّمَ is to teach someone else; تَعَلَّمَ is to learn yourself. The hadith in the dialogue uses both: تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ.",
-            "عَمِلَ gives عَامِل (a worker), plural عُمَّال. حَفِظَ gives حَافِظ (one who has memorised; a guardian), plural حُفَّاظ.",
             "From past to present, the vowel on the middle letter can change: عَمِلَ, يَعْمَلُ. That is a question of الصَّرْف (word forms). The ending of the last letter is a question of النَّحْو (grammar in the sentence).",
-            "كَانَ and خَاطَ have a weak middle letter, so the command is short: كُنْ، خِطْ.",
           ],
         },
         {
@@ -604,52 +579,8 @@ export const LEVEL_TWO_FAMILY_JOBS_STUDY: LevelTwoLessonNotes = {
           id: "verb-extra-words",
           title: "Other words in this part",
           items: items(`
-            حَافِظ / حُفَّاظ | ḥāfiẓ / ḥuffāẓ | one who has memorised; guardian / memorisers
             الصَّرْف | aṣ-ṣarf | morphology, word forms
             النَّحْو | an-naḥw | grammar, sentence structure`),
-        },
-      ],
-    },
-    {
-      id: "hands-or-strength",
-      label: "Hands or strength?",
-      part: 3,
-      title: "Two words that look the same: أَيْدٍ",
-      intro: "From Lesson 24: why knowing a word’s root matters when you read the Qur’an.",
-      blocks: [
-        {
-          kind: "table",
-          id: "aydin-table",
-          columns: ["Word", "Where it comes from"],
-          rows: rows(`
-            أَيْدٍ | aydin | hands || The plural of يَد (hand)
-            أَيْد | ayd | strength || The verbal noun of آدَ، يَئِيدُ (to be strong)`),
-        },
-        {
-          kind: "quran",
-          id: "aydin-quran",
-          items: [
-            {
-              surah: 51,
-              ayah: 47,
-              surahName: "Adh-Dhariyat",
-              text: "وَٱلسَّمَآءَ بَنَيۡنَٰهَا [بِأَيۡيْدٖ] …",
-              english: "And the heaven, We built it with strength …",
-              focus: n("بِأَيْدٍ", "bi-aydin", "with strength"),
-              note: "Tafsīr al-Jalālayn, shown in class, explains the word here as بِقُوَّةٍ (with strength), from آدَ. The teacher also noted Ibn ʿAbbās for this meaning.",
-            },
-          ],
-        },
-        {
-          kind: "examples",
-          id: "aydin-words",
-          title: "Other words in this part",
-          items: items(`
-            يَد / أَيْدٍ | yad / aydin | hand / hands
-            قُوَّة | quwwah | strength, power
-            آيَة / آيَات | āyah / āyāt | verse, sign / verses, signs
-            صِفَة / صِفَات | ṣifah / ṣifāt | attribute / attributes
-            تَأْوِيل | taʾwīl | interpretation`),
         },
       ],
     },
@@ -675,6 +606,35 @@ export const LEVEL_TWO_FAMILY_JOBS_STUDY: LevelTwoLessonNotes = {
     },
   ],
   sentenceWords: items(`
+    يَا | yā | O (calling someone)
+    وَعُمْرُهُ | wa-ʿumruhu | and his age (when he was)
+    سَبْعُ | sabʿu | seven (with a feminine noun)
+    اِذْهَبْ | idhhab | go!
+    الإِمَامُ | al-imāmu | the imam
+    الشَّافِعِيُّ | ash-shāfiʿiyyu | ash-Shāfiʿī (a name)
+    يَحْفَظْكَ | yaḥfaẓka | He will protect you
+    عَمِلَ | ʿamila | he worked
+    يَعْمَلُ | yaʿmalu | he works
+    دَرَسَ | darasa | he studied
+    يَدْرُسُ | yadrusu | he studies
+    تَعَلَّمَ | taʿallama | he learnt
+    عَلَّمَ | ʿallama | he taught
+    يُعَلِّمُ | yuʿallimu | he teaches
+    دَافَعَ | dāfaʿa | he defended
+    يُدَافِعُ | yudāfiʿu | he defends
+    نَشَرَ | nashara | he published
+    يَنْشُرُ | yanshuru | he publishes
+    يُعَالِجُ | yuʿāliju | he treats (a patient)
+    يُرِيدُ | yurīdu | he wants
+    يَكُونُ | yakūnu | he is, will be
+    يَكُونَ | yakūna | he be, become (after أَنْ)
+    يَأْكُلُ | yaʾkulu | he eats
+    يَخِيطُ | yakhīṭu | he sews
+    اِسْتَمِعْ | istamiʿ | listen!
+    اِقْرَأْ | iqraʾ | read!
+    وَأَجِبْ | wa-ajib | and answer!
+    دَرْسُ | darsu | lesson (of)
+    عِلْمٍ | ʿilmin | knowledge
     كَبِيرٌ | kabīr | big, older
     كَبِيرَةٌ | kabīrah | big, older (f.)
     الكَبِيرُ | al-kabīru | the big, the older
@@ -719,7 +679,6 @@ export const LEVEL_TWO_FAMILY_JOBS_STUDY: LevelTwoLessonNotes = {
     سِتَّةِ | sittati | six
     فِي | fī | in, at
     إِلَى | ilā | to
-    يَا | yā | O (calling someone)
     البَنْكِ | al-banki | the bank
     الإِسْلَامِيِّ | al-islāmiyyi | Islamic (after a masculine word)
     الإِسْلَامِيَّةُ | al-islāmiyyatu | Islamic (after a feminine word)
@@ -738,11 +697,8 @@ export const LEVEL_TWO_FAMILY_JOBS_STUDY: LevelTwoLessonNotes = {
     الاِبْتِدَائِيَّةُ | al-ibtidāʾiyyatu | primary (school)
     الثَّانَوِيَّةُ | ath-thānawiyyatu | secondary (school)
     عُمْرُهَا | ʿumruhā | her age
-    وَعُمْرُهُ | wa-ʿumruhu | and his age (when he was)
     سَنَتَانِ | sanatāni | two years
-    سَبْعُ | sabʿu | seven (with a feminine noun)
     تَذْهَبُ | tadhhabu | she goes
-    اِذْهَبْ | idhhab | go!
     رَوْضَةِ | rawḍati | garden (of); kindergarten
     الأَطْفَالِ | al-aṭfāli | the children
     هَذَا | hādhā | this (m.)
@@ -808,13 +764,8 @@ export const LEVEL_TWO_FAMILY_JOBS_STUDY: LevelTwoLessonNotes = {
     يَلْبَسُ | yalbasu | he wears, dresses
     وَيَلْبَسُ | wa-yalbasu | and he wears, dresses
     وَيَتَكَلَّمُ | wa-yatakallamu | and he speaks
-    الإِمَامُ | al-imāmu | the imam
-    الشَّافِعِيُّ | ash-shāfiʿiyyu | ash-Shāfiʿī (a name)
     القُرْآنَ | al-qurʾāna | the Qur’an
     وَعَلَّمَهُ | wa-ʿallamahu | and taught it
     ال | al- | the
-    آدَ | āda | he was strong
-    يَئِيدُ | yaʾīdu | he is strong
-    بِقُوَّةٍ | bi-quwwatin | with strength
   `),
 };
