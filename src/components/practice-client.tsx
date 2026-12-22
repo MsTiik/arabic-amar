@@ -66,6 +66,7 @@ import {
 import { useNamesPace } from "@/lib/names-pace";
 import { getLessonIdentity } from "@/lib/lesson-identity";
 import { countReadyTomorrow, nextStepLabel, planNextStep } from "@/lib/next-step";
+import { countWaiting, SESSION_CARD_LIMIT, shortSession } from "@/lib/session-size";
 
 interface Props {
   vocab: VocabEntry[];
@@ -110,14 +111,16 @@ function urlDeckKeyOf(
   kindParam: string,
   namesSetIndex: number | undefined,
   namesMode: NamesSessionMode | undefined,
+  fullTopic: boolean,
 ): string {
   if (deckParam === "names-of-allah") return "names-of-allah";
-  return `${deckParam ?? ""}|${topicSlug}|${kindParam}|${namesSetIndex ?? ""}|${namesMode ?? ""}`;
+  return `${deckParam ?? ""}|${topicSlug}|${kindParam}|${namesSetIndex ?? ""}|${namesMode ?? ""}|${fullTopic ? "all" : ""}`;
 }
 
 function buildUrlDeck({
   allWordIds,
   deckParam,
+  fullTopic,
   kindParam,
   namesMode,
   namesPace,
@@ -130,6 +133,7 @@ function buildUrlDeck({
 }: {
   allWordIds: string[];
   deckParam: string | null;
+  fullTopic: boolean;
   kindParam: string;
   namesMode: NamesSessionMode | undefined;
   namesPace: number;
@@ -191,11 +195,10 @@ function buildUrlDeck({
     });
   }
   if (topicSlug) {
-    const topic = topics.find((t) => t.slug === topicSlug);
-    const subset = topicVocab(vocab, topic, topicSlug);
-    if (subset.length === 0 || !topic) return null;
-    const title = `${topic.name} · ${kindLabel(kindParam)}`;
-    return buildDeck(kindParam, subset, vocab, topicSlug, title);
+    const deck = buildTopicDeck(topicSlug, kindParam, topics, vocab);
+    if (!deck || fullTopic) return deck;
+    // Which cards a short session holds depends on what was already practised.
+    return progressReadable ? shortSession(deck, progress) : null;
   }
   return null;
 }
@@ -209,7 +212,8 @@ function PracticeInner({ vocab, topics, lessons, rules }: Props) {
   const namesSetIndex = deckParam === "names-of-allah" ? parseNamesSetParam(search.get("set")) : undefined;
   const namesMode =
     deckParam === "names-of-allah" ? parseNamesSessionMode(search.get("mode")) : undefined;
-  const urlDeckKey = urlDeckKeyOf(deckParam, topicSlug, kindParam, namesSetIndex, namesMode);
+  const fullTopic = search.get("all") === "1"; // "Practise all" instead of a short session
+  const urlDeckKey = urlDeckKeyOf(deckParam, topicSlug, kindParam, namesSetIndex, namesMode, fullTopic);
   const hasUrlParams = Boolean(deckParam || topicSlug || rawKindParam);
   const namesUrlStale = isStaleNamesPracticeUrl(search);
 
@@ -223,6 +227,7 @@ function PracticeInner({ vocab, topics, lessons, rules }: Props) {
       deckParam={deckParam}
       topicSlug={topicSlug}
       kindParam={kindParam}
+      fullTopic={fullTopic}
       namesMode={namesMode}
       namesSetIndex={namesSetIndex}
       namesUrlStale={namesUrlStale}
@@ -239,6 +244,7 @@ function PracticeSession({
   deckParam,
   topicSlug,
   kindParam,
+  fullTopic,
   namesMode,
   namesSetIndex,
   namesUrlStale,
@@ -247,6 +253,7 @@ function PracticeSession({
   deckParam: string | null;
   topicSlug: string;
   kindParam: string;
+  fullTopic: boolean;
   namesMode: NamesSessionMode | undefined;
   namesSetIndex: number | undefined;
   namesUrlStale: boolean;
@@ -263,7 +270,7 @@ function PracticeSession({
     () => topics.filter((topic) => topic.slug.startsWith("level-2-")).sort((a, b) => a.order - b.order),
     [topics],
   );
-  const urlDeckKey = urlDeckKeyOf(deckParam, topicSlug, kindParam, namesSetIndex, namesMode);
+  const urlDeckKey = urlDeckKeyOf(deckParam, topicSlug, kindParam, namesSetIndex, namesMode, fullTopic);
 
   // Bumped to restart the runner on a new deck from its own end screen.
   const [runKey, setRunKey] = useState(0);
@@ -278,6 +285,7 @@ function PracticeSession({
       ? buildUrlDeck({
           allWordIds,
           deckParam,
+          fullTopic,
           kindParam,
           namesMode,
           namesPace,
@@ -296,6 +304,7 @@ function PracticeSession({
     return buildUrlDeck({
       allWordIds,
       deckParam,
+      fullTopic,
       kindParam,
       namesMode,
       namesPace,
@@ -309,6 +318,7 @@ function PracticeSession({
   }, [
     allWordIds,
     deckParam,
+    fullTopic,
     hasUrlParams,
     kindParam,
     namesMode,
@@ -368,8 +378,32 @@ function PracticeSession({
     setRunKey((key) => key + 1);
   }
 
+  // The whole deck behind a short topic session, for "Next 12" and "Practise all".
+  const topicDeck = useMemo(
+    () => (topicSlug && !deckParam ? buildTopicDeck(topicSlug, kindParam, topics, vocab) : null),
+    [deckParam, kindParam, topicSlug, topics, vocab],
+  );
+  const inTopicSession = topicDeck !== null && activeDeck?.topicSlug === topicSlug;
+
+  /** End screen of a topic session: the topic's next cards, while any are waiting. */
+  function nextTopicSession() {
+    if (!inTopicSession || fullTopic) return null;
+    const waiting = Math.min(countWaiting(topicDeck, progress), SESSION_CARD_LIMIT);
+    if (waiting === 0) return null;
+    return {
+      label: waiting === 1 ? "Next card" : `Next ${waiting} cards`,
+      onStart: () => {
+        const next = shortSession(topicDeck, progress);
+        setManualDeck({ ...next, questions: next.questions.slice(0, waiting) });
+        setRunKey((key) => key + 1);
+      },
+    };
+  }
+
   /** End screen: go straight into the words just missed, or a few new ones. */
   function nextStepAfter(missedWordIds: string[]) {
+    const topicStep = missedWordIds.length === 0 ? nextTopicSession() : null;
+    if (topicStep) return topicStep;
     const plan = planNextStep(missedWordIds, getNewWordIds(progress, vocab));
     if (!plan) return null;
     const ids = new Set(plan.wordIds);
@@ -388,6 +422,8 @@ function PracticeSession({
             ? makeMultipleChoiceDeck(words, vocab, "ar-to-en", {
                 id: "deck-missed",
                 title: "Words you missed",
+                // Keeps "Next 12" on offer once the misses are repaired.
+                topicSlug: activeDeck?.topicSlug,
               })
             : makeFlashcardDeck(words, { id: "deck-new", title: "Add new words" }),
         );
@@ -407,6 +443,15 @@ function PracticeSession({
             <NamesOfAllahSessionEnd onStart={startNamesSession} />
           ) : activeDeck.id === "deck-due" || activeDeck.id === "deck-todays-session" ? (
             <NamesOfAllahNudge />
+          ) : inTopicSession && !fullTopic && topicDeck.questions.length > SESSION_CARD_LIMIT ? (
+            <p className="mt-6 text-sm">
+              <Link
+                href={practiseAllHref(topicSlug, kindParam)}
+                className="rounded font-semibold text-primary underline underline-offset-2 focus-ring"
+              >
+                Practise all {topicDeck.questions.length} cards in one go
+              </Link>
+            </p>
           ) : undefined
         }
         nextStep={activeDeck.topicSlug === NAMES_OF_ALLAH_TOPIC_SLUG ? undefined : nextStepAfter}
@@ -727,7 +772,7 @@ function PracticeSession({
             Level 2 decks
           </h2>
           <p className="text-xs text-muted-foreground">
-            One deck per Level 2 topic. A verb is one card with its past, present, command and
+            One deck per Level 2 topic, up to 12 cards at a time. A verb is one card with its past, present, command and
             verbal noun; quizzes ask about one form at a time.
           </p>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -768,6 +813,11 @@ function PracticeSession({
                       <Link href={`/practice?topic=${deck.slug}&kind=mc`} className="rounded focus-ring hover:underline">
                         Quiz →
                       </Link>
+                      {subset.length > SESSION_CARD_LIMIT ? (
+                        <Link href={practiseAllHref(deck.slug, "flashcard")} className="rounded focus-ring hover:underline">
+                          All {subset.length} →
+                        </Link>
+                      ) : null}
                     </div>
                   </div>
                 </div>
@@ -780,7 +830,7 @@ function PracticeSession({
       <section>
         <h2 className="text-lg font-display">Level 1 lessons</h2>
         <p className="text-xs text-muted-foreground">
-          Run through a single lesson’s worth of words.
+          One lesson at a time, up to 12 cards per session: due and new words first.
         </p>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {lessons.map((l) => {
@@ -827,6 +877,23 @@ function PracticeSession({
       </section>
     </div>
   );
+}
+
+function practiseAllHref(topicSlug: string, kind: string): string {
+  return `/practice?topic=${topicSlug}&kind=${kind}&all=1`;
+}
+
+/** Every card of a topic, before it is cut down to one session. */
+function buildTopicDeck(
+  topicSlug: string,
+  kind: string,
+  topics: Topic[],
+  vocab: VocabEntry[],
+): ExerciseDeck | null {
+  const topic = topics.find((t) => t.slug === topicSlug);
+  const subset = topicVocab(vocab, topic, topicSlug);
+  if (subset.length === 0 || !topic) return null;
+  return buildDeck(kind, subset, vocab, topicSlug, `${topic.name} · ${kindLabel(kind)}`);
 }
 
 /** A topic's words, in the topic's own study order when it has one. */

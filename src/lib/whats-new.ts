@@ -12,7 +12,7 @@ export const WHATS_NEW_ID = "names-of-allah-sets-2026-12";
 export const WHATS_NEW_RELEASED_AT = "2026-12-11T22:15:00.000Z";
 
 /** Pages where a pop-up would interrupt (a session) or repeat what the page says. */
-const QUIET_PATH_PREFIXES = ["/practice", "/vocabulary/names-of-allah", "/sync", "/admin"];
+const QUIET_PATH_PREFIXES = ["/practice", "/start", "/vocabulary/names-of-allah", "/sync", "/admin"];
 
 interface StorageLike {
   getItem(key: string): string | null;

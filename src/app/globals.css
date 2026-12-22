@@ -751,6 +751,11 @@ body::before {
   body.session-active .site-footer {
     display: none;
   }
+  /* The same while a lesson link loads, so the page doesn't jump when its
+     session starts. Separate: a browser without :has() skips only this. */
+  body:has(.session-shell) :is(.site-topbar, .site-tabbar, .site-footer) {
+    display: none;
+  }
 }
 
 /* Any screen size: the install hint must never cover a session's answers. */
