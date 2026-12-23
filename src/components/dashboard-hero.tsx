@@ -12,7 +12,7 @@ import { getCourseProgress } from "@/lib/course-progress";
 import type { CourseProgress } from "@/lib/course-progress";
 import { arabicLength, pickHomeWord } from "@/lib/home-word";
 import type { HomeWord } from "@/lib/home-word";
-import { buildDailyPathPlan, localDateIso, progressActions, useProgress } from "@/lib/progress";
+import { buildDailyPathPlan, liveStreak, localDateIso, progressActions, useProgress } from "@/lib/progress";
 import type { DailyPathStep } from "@/lib/progress";
 import type { Topic, VocabEntry } from "@/lib/types";
 import { isReturningLearner } from "@/lib/whats-new";
@@ -200,7 +200,7 @@ function DashboardHero({ vocab, topics }: { vocab: VocabEntry[]; topics: Topic[]
             <TodayBar
               seen={seen}
               goal={goal}
-              streak={progress.streak.count}
+              streak={liveStreak(progress)}
               daysOff={progress.streak.freezesAvailable ?? 0}
               onEditGoal={openGoalDialog}
             />

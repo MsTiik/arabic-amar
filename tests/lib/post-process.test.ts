@@ -1,8 +1,10 @@
+import { getSiteContent } from "@/lib/content";
 import { describe, expect, test } from "vitest";
 
 import {
   correctConjugationLabels,
   correctKnownVocabulary,
+  correctNumbersAndTime,
   fillIslamicMonthGlosses,
 } from "../../src/lib/post-process";
 import type { ConjugationEntry, SiteContent, VocabEntry } from "../../src/lib/types";
@@ -69,6 +71,14 @@ describe("fillIslamicMonthGlosses", () => {
 
     expect(result.vocab[0].english).toBe("Existing gloss");
   });
+});
+
+test("a fresh import keeps eyebrow masculine", () => {
+  const source = content([
+    vocab({ id: "eyebrow", lessonId: "lesson-body-parts", arabic: "حَاجِبٌ", english: "Eyebrow", gender: "F" }),
+  ]);
+  expect(correctNumbersAndTime(source).vocab[0]).toMatchObject({ id: "eyebrow", gender: "M" });
+  expect(getSiteContent().vocab.find((v) => v.english === "Eyebrow")?.gender).toBe("M");
 });
 
 describe("correctKnownVocabulary", () => {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import qaReport from "../../../../content/content-qa.json";
 import type { ContentQaIssue, ContentQaReport } from "../../../lib/content-qa";
 
-export const metadata = { title: "Content health" };
+export const metadata = { title: "Content health", robots: { index: false } };
 
 const SEVERITY_CLASS: Record<ContentQaIssue["severity"], string> = {
   error: "border-red-200 bg-red-50 text-red-900",

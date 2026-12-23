@@ -21,6 +21,7 @@ import {
 
 import {
   attemptsToRecord,
+  isRequeuedCopy,
   makeClozeDeck,
   makeConnectingLettersDeck,
   makeFillBlankDeck,
@@ -466,9 +467,10 @@ function PracticeSession({
         onExit={exitActive}
         onAttempt={(_wordId, correct, question) => {
           const dueReview = activeDeck.id === "deck-due";
-          for (const a of attemptsToRecord(question, correct, { dueReview })) {
-            progressActions.recordAttempt(a.wordId, a.correct, a.opts);
-          }
+          const attempts = attemptsToRecord(question, correct, { dueReview });
+          for (const a of attempts) progressActions.recordAttempt(a.wordId, a.correct, a.opts);
+          // Matching, ordering and letter drills aren't about one word, but they are practice.
+          if (attempts.length === 0 && !isRequeuedCopy(question)) progressActions.recordPractice(correct);
         }}
       />
     );
@@ -499,6 +501,17 @@ function PracticeSession({
     setManualDeck({ ...deck, questions: teachFirst(deck.questions, vocab, progress) });
   }
 
+  /** Words already met, at random; new ones only when there aren't enough. */
+  function mixedWords(count: number): VocabEntry[] {
+    const met = sampleRandom(
+      vocab.filter((v) => progress.words[v.id] && v.english && v.pronunciation),
+      count,
+      Date.now(),
+    );
+    const wanted = new Set(newIds.slice(0, count - met.length));
+    return [...met, ...vocab.filter((v) => wanted.has(v.id))];
+  }
+
   const sessionParts = [
     dueIds.length > 0 ? `${dueIds.length} due` : null,
     mistakeIds.length > 0 ? `${mistakeIds.length} to fix` : null,
@@ -511,8 +524,7 @@ function PracticeSession({
         <p className="section-label">Daily training</p>
         <h1 className="mt-1 page-title">Practice</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Pick a deck and play. Every answered card counts toward your daily goal and your
-          per-word mastery.
+          Pick a deck and play. Every card you answer counts toward your daily goal.
         </p>
       </header>
 
@@ -585,28 +597,25 @@ function PracticeSession({
           ) : null}
           <DeckCard
             title="Mixed multiple choice"
-            description="Random 12 words across all lessons (Arabic ↔ English)."
+            description="A random mix of words you've met, with new ones shown to you first."
             icon={Shuffle}
             hue="present"
             onClick={() => {
-              const sample = sampleRandom(vocab, 12, Date.now());
-              setManualDeck(
-                makeMultipleChoiceDeck(sample, vocab, "ar-to-en", {
-                  id: "deck-mixed-mc",
-                  title: "Mixed multiple choice",
-                }),
-              );
+              const deck = makeMultipleChoiceDeck(mixedWords(12), vocab, "ar-to-en", {
+                id: "deck-mixed-mc",
+                title: "Mixed multiple choice",
+              });
+              setManualDeck(shortSession(deck, progress, { teach: vocab }));
             }}
           />
           <DeckCard
             title="Flashcards (mixed)"
-            description="Tap to flip. Self-rate after each card."
+            description="Words you've met, mixed. Tap to flip, then mark yourself."
             icon={Layers}
             hue="past"
             onClick={() => {
-              const sample = sampleRandom(vocab, 15, Date.now());
               setManualDeck(
-                makeFlashcardDeck(sample, {
+                makeFlashcardDeck(mixedWords(15), {
                   id: "deck-mixed-flash",
                   title: "Mixed flashcards",
                 }),
@@ -628,13 +637,11 @@ function PracticeSession({
             icon={Keyboard}
             hue="command"
             onClick={() => {
-              const sample = sampleRandom(vocab, 10, Date.now());
-              setManualDeck(
-                makeFillBlankDeck(sample, {
-                  id: "deck-mixed-fill",
-                  title: "Type the transliteration",
-                }),
-              );
+              const deck = makeFillBlankDeck(mixedWords(10), {
+                id: "deck-mixed-fill",
+                title: "Type the transliteration",
+              });
+              setManualDeck(shortSession(deck, progress, { teach: vocab }));
             }}
           />
           <DeckCard
@@ -713,6 +720,7 @@ function PracticeSession({
                   id: "deck-which-letter",
                   title: "Which letter?",
                   positions: "all",
+                  seed: Date.now() % 233280,
                 }),
               );
             }}
@@ -727,6 +735,7 @@ function PracticeSession({
                 makeConnectingLettersDeck(vocab, {
                   id: "deck-connecting-letters",
                   title: "Connecting letters",
+                  seed: Date.now() % 233280,
                 }),
               );
             }}
@@ -741,6 +750,7 @@ function PracticeSession({
                 makeClozeDeck(rules, vocab, {
                   id: "deck-cloze",
                   title: "Fill the blank",
+                  seed: Date.now() % 233280,
                 }),
               );
             }}

@@ -1094,8 +1094,17 @@ html:not([data-learner="returning"]) .returning-view {
   -webkit-user-select: none;
   user-select: none;
 }
+/* !important: pressed and reduced-motion button styles also set a transform,
+   which would turn the back over and print it on top of the front. */
 .flip-face-back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) !important;
+}
+/* The side facing away can't be seen, focused or read out. It hides halfway
+   through the turn, so nothing depends on the browser hiding a turned face. */
+.flip-inner.is-flipped .flip-face:not(.flip-face-back),
+.flip-inner:not(.is-flipped) .flip-face-back {
+  visibility: hidden;
+  transition: visibility 0s 0.2s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1108,8 +1117,9 @@ html:not([data-learner="returning"]) .returning-view {
   .trophy-pop {
     animation: none;
   }
-  .flip-inner {
-    transition: none;
+  .flip-inner,
+  .flip-inner .flip-face {
+    transition: none !important;
   }
   .btn-chunky,
   .btn-chunky:active:not(:disabled) {

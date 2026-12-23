@@ -7,6 +7,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 
 import { AppDialog } from "@/components/app-dialog";
 import { trackEvent } from "@/lib/analytics";
+import { deviceStorage } from "@/lib/device-storage";
 import {
   getNamesPlan,
   hasStartedNames,
@@ -43,7 +44,7 @@ export function WhatsNewDialog() {
   const open =
     ready &&
     !closed &&
-    shouldShowWhatsNew({ progress, storage: window.localStorage, pathname: pathname ?? "/" });
+    shouldShowWhatsNew({ progress, storage: deviceStorage(), pathname: pathname ?? "/" });
 
   useEffect(() => {
     if (open) primaryRef.current?.focus();
@@ -52,7 +53,7 @@ export function WhatsNewDialog() {
   if (!open) return null;
 
   const close = (action: "try" | "dismiss") => {
-    markWhatsNewSeen(window.localStorage);
+    markWhatsNewSeen(deviceStorage());
     trackEvent("whats_new_closed", { id: WHATS_NEW_ID, action });
     setClosed(true);
   };

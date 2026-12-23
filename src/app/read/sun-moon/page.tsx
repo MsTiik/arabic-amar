@@ -1,10 +1,15 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { FoundationsBadge } from "@/components/foundations-badge";
 import { SunMoonDemo } from "@/components/sun-moon-demo";
 import { SUN_LETTERS, MOON_LETTERS, ALPHABET } from "@/data/foundations";
 
-export const metadata = { title: "Sun & moon letters · Foundations" };
+export const metadata = pageMeta(
+  "/read/sun-moon",
+  "Sun & moon letters · Foundations",
+  "When to say the l in al- and when to leave it out: sun and moon letters explained with examples.",
+);
 
 const lookup = Object.fromEntries(ALPHABET.map((l) => [l.forms.isolated, l]));
 

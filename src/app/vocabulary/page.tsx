@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { NamesOfAllahTeaser } from "@/components/names-of-allah-teaser";
 import { QuranFrequencyDeck } from "@/components/quran-frequency-deck";
 import { VocabBankClient, type BankTopic } from "@/components/vocab-bank-client";
@@ -6,7 +7,11 @@ import { getSiteContent } from "@/lib/content";
 import { NAMES_OF_ALLAH_TOPIC_SLUG } from "@/lib/names-of-allah";
 import { getVocabularyBankContent } from "@/lib/vocabulary-bank";
 
-export const metadata = { title: "Vocabulary bank" };
+export const metadata = pageMeta(
+  "/vocabulary",
+  "Vocabulary bank",
+  "Search every word in the course in Arabic, English or transliteration, or browse them lesson by lesson.",
+);
 
 export default function VocabularyPage() {
   const content = getSiteContent();

@@ -1,9 +1,14 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { FoundationsBadge } from "@/components/foundations-badge";
 import { MAKHRAJ_ZONES } from "@/data/foundations";
 
-export const metadata = { title: "Makhārij · Foundations" };
+export const metadata = pageMeta(
+  "/read/makharij",
+  "Makhārij · Foundations",
+  "Where each Arabic letter is pronounced, from the throat to the lips, to help you tell similar sounds apart.",
+);
 
 export default function MakharijPage() {
   return (

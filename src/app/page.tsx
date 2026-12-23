@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CurriculumLevelCard } from "@/components/curriculum-level-card";
@@ -9,6 +10,8 @@ import { CURRICULUM_LEVELS } from "@/data/curriculum";
 import { getCourseStats } from "@/lib/course-stats";
 import { getSiteContent } from "@/lib/content";
 import { getStudyContent } from "@/lib/study-cards";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   const content = getSiteContent();

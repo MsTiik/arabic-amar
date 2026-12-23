@@ -1,10 +1,15 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { FoundationsBadge } from "@/components/foundations-badge";
 import { TAJWEED_GROUPS } from "@/data/foundations";
 import { AdvancedTajweedToggle, TajweedGroupCard } from "./tajweed-client";
 
-export const metadata = { title: "Tajweed basics · Foundations" };
+export const metadata = pageMeta(
+  "/read/tajweed",
+  "Tajweed basics · Foundations",
+  "A gentle first look at tajweed, the rules for reciting the Qur’ān, with examples to read.",
+);
 
 export default function TajweedPage() {
   const coreGroups = TAJWEED_GROUPS.filter((g) => g.tier === "core");

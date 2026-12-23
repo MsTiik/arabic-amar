@@ -1,8 +1,13 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { FoundationsBadge } from "@/components/foundations-badge";
 
-export const metadata = { title: "Foundations · Qur’ān-reading basics" };
+export const metadata = pageMeta(
+  "/read",
+  "Foundations · Qur’ān-reading basics",
+  "Start here if you can't read Arabic yet: letters, vowel marks, joining letters and the first tajweed rules.",
+);
 
 interface FoundationCard {
   href: string;

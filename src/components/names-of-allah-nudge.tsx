@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 
+import { deviceStorage } from "@/lib/device-storage";
 import {
   getNamesNudge,
   markNamesNudgeShown,
@@ -28,11 +29,11 @@ export function NamesOfAllahNudge() {
     if (typeof window === "undefined") return null;
     const result = getNamesNudge(progress, { pace });
     if (!result) return null;
-    return shouldShowNamesNudge(window.localStorage, localDateIso()) ? result : null;
+    return shouldShowNamesNudge(deviceStorage(), localDateIso()) ? result : null;
   });
 
   useEffect(() => {
-    if (nudge) markNamesNudgeShown(window.localStorage, localDateIso());
+    if (nudge) markNamesNudgeShown(deviceStorage(), localDateIso());
   }, [nudge]);
 
   if (!nudge) return null;

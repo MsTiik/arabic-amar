@@ -1,9 +1,14 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { getRulesForLesson, getSiteContent, grammarLessonSlug } from "@/lib/content";
 import { getLessonIdentity } from "@/lib/lesson-identity";
 
-export const metadata = { title: "Grammar reference" };
+export const metadata = pageMeta(
+  "/grammar",
+  "Grammar reference",
+  "Arabic grammar from the AMAR course in plain English: pronouns, plurals, verb forms, and masculine and feminine, with examples.",
+);
 
 const REFERENCE_PAGES = [
   {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Sparkles, X } from "lucide-react";
 
 import { ArabicText } from "@/components/arabic-text";
@@ -222,11 +222,26 @@ function WordPopup({
   extras: WordExtras | undefined;
   onClose: () => void;
 }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-4 sm:bottom-6 sm:px-6"
+      className="fixed inset-x-0 bottom-[calc(var(--tabbar-height)+0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 sm:px-6 md:bottom-6"
       role="dialog"
-      aria-modal="true"
+      aria-label={`${word.translit}: ${word.english}`}
     >
       <div className="w-full max-w-md surface p-4 shadow-2xl sm:p-5">
         <div className="flex items-start justify-between gap-3">
@@ -246,6 +261,7 @@ function WordPopup({
             </p>
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
             className="icon-btn"

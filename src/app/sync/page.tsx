@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
+
 import { ProgressSyncPanel } from "@/components/progress-sync-panel";
+
+export const metadata: Metadata = {
+  title: "Sync your progress",
+  description: "Sign in with your email to use the same Arabic Amar progress on your phone and computer.",
+  robots: { index: false },
+};
 
 export default function SyncPage() {
   return (

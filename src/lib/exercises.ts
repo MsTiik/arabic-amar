@@ -22,16 +22,25 @@ export function shuffle<T>(arr: T[], seed: number): T[] {
   return a;
 }
 
+/** Each meaning in a gloss: "so / then" is "so" and "then", so it clashes with "then". */
+function meanings(english: string): string[] {
+  return english
+    .toLowerCase()
+    .split(/[/,;]/)
+    .map((part) => part.trim().replace(/^(?:an?|the|to)\s+/, ""))
+    .filter(Boolean);
+}
+
 /**
  * Remembers which words are already on screen. `add` refuses one with the same
- * Arabic or the same meaning: side by side, a learner couldn't tell which of
+ * Arabic or a meaning in common: side by side, a learner couldn't tell which of
  * the two is the "right" one.
  */
 function distinctWords() {
   const seen = new Set<string>();
   return {
     add(v: VocabEntry): boolean {
-      const keys = [`ar:${v.arabic}`, `en:${v.english.trim().toLowerCase()}`].filter((key) => key !== "en:");
+      const keys = [`ar:${v.arabic}`, ...meanings(v.english).map((meaning) => `en:${meaning}`)];
       if (keys.some((key) => seen.has(key))) return false;
       keys.forEach((key) => seen.add(key));
       return true;
@@ -230,7 +239,12 @@ function formQuestion(
   const forms = v.cardForms ?? [];
   const formIndex = (idx + seed) % forms.length;
   const form = forms[formIndex];
-  const base = { id: `${v.id}__mc_${direction}_${idx}`, kind, wordId: v.id };
+  const base = {
+    id: `${v.id}__mc_${direction}_${idx}`,
+    kind,
+    wordId: v.id,
+    answerWord: { arabic: form.arabic, pronunciation: form.pronunciation, english: form.english },
+  };
 
   // Arabic-to-English quizzes (the default) alternate: one time "which form
   // is this?" with the verb's own forms as choices, the next its meaning.
@@ -246,10 +260,16 @@ function formQuestion(
     // Prefer the same form of other verbs, so "he writes" sits beside "he reads", not "library".
     for (const other of [...candidates.filter(sameForm), ...candidates.filter((other) => !sameForm(other))]) {
       if (distractors.length === 3) break;
-      const text = other.cardForms?.find((f) => f.label === form.label)?.english ?? other.english;
+      const otherForm = other.cardForms?.find((f) => f.label === form.label);
+      const text = otherForm?.english ?? other.english;
       if (!text || seen.has(text)) continue;
       seen.add(text);
-      distractors.push({ id: `opt-${other.id}`, text, isArabic: false });
+      distractors.push({
+        id: `opt-${other.id}`,
+        text,
+        isArabic: false,
+        counterpart: otherForm?.arabic ?? other.arabic,
+      });
     }
     const correct: ExerciseOption = { id: `opt-${v.id}`, text: form.english, isArabic: false };
     return {
@@ -267,6 +287,7 @@ function formQuestion(
     id: `opt-${v.id}-form-${i}`,
     text: f.arabic,
     isArabic: true,
+    counterpart: f.english,
     ...(withTranslit ? { translit: f.pronunciation } : {}),
   }));
   const padding = pickDistractors(withPronunciation(pool), v, Math.max(0, 4 - own.length), idx + 1).map(
@@ -274,6 +295,7 @@ function formQuestion(
       id: `opt-${other.id}`,
       text: other.arabic,
       isArabic: true,
+      counterpart: other.english,
       ...(withTranslit && other.pronunciation ? { translit: other.pronunciation } : {}),
     }),
   );
@@ -348,6 +370,7 @@ export function makeMultipleChoiceDeck(
         id: `opt-${e.id}`,
         text: r.text,
         isArabic: r.isArabic,
+        counterpart: r.isArabic ? e.english : e.arabic,
         ...(r.translit ? { translit: r.translit } : {}),
       };
     });
@@ -361,6 +384,7 @@ export function makeMultipleChoiceDeck(
       promptHint,
       options,
       correctAnswerId: correctId,
+      answerWord: { arabic: v.arabic, pronunciation: v.pronunciation, english: v.english },
     };
   });
   return { ...opts, questions };
@@ -423,7 +447,8 @@ export function makeOrderingDeck(
   }
   // Pick groups of 5–7 in order, ask user to put them in correct sequence.
   const chunks: VocabEntry[][] = [];
-  const chunkSize = Math.min(6, sortable.length);
+  // A week stays whole: groups of six would never ask about Saturday.
+  const chunkSize = opts.orderBy === "weekdayIndex" ? sortable.length : Math.min(6, sortable.length);
   for (let i = 0; i + chunkSize <= sortable.length; i += chunkSize) {
     chunks.push(sortable.slice(i, i + chunkSize));
   }
@@ -456,37 +481,46 @@ function orderingPrompt(orderBy: "numericValue" | "weekdayIndex" | "monthIndex")
   return "Put the months in calendar order.";
 }
 
-export function normalizeAnswers(input: string): string[] {
-  if (!input) return [];
-  // Strip macrons/diacritics, lowercase, normalize whitespace; accept several sane variants.
-  const stripped = input
+/** Letters only: accents, ʿ and ʾ (also typed as 3, 2 or an apostrophe),
+ *  hyphens, spaces and doubled long vowels don't decide whether it's right. */
+function foldTranslit(input: string): string {
+  return input
     .normalize("NFKD")
-    .replace(/[\u0300-\u036F]/g, "")
-    .replace(/ʿ|ʾ|ʼ|'|`/g, "")
-    .replace(/[ḥḤ]/gi, "h")
-    .replace(/[ṣṢ]/gi, "s")
-    .replace(/[ḍḌ]/gi, "d")
-    .replace(/[ṭṬ]/gi, "t")
-    .replace(/[ẓẒ]/gi, "z")
     .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-  const original = input.toLowerCase().trim();
-  const noVowelLength = stripped.replace(/[āĀ]/g, "a").replace(/[īĪ]/g, "i").replace(/[ūŪ]/g, "u");
-  const out = new Set([original, stripped, noVowelLength]);
-  // Also allow versions where trailing case-marker (un, in, an) is dropped, since users often skip it.
-  for (const v of [...out]) {
-    out.add(v.replace(/(un|in|an)$/, "").trim());
+    .replace(/7/g, "h")
+    .replace(/[^a-z]/g, "")
+    .replace(/a+/g, "a")
+    .replace(/ii+|ee+/g, "i")
+    .replace(/uu+|oo+/g, "u");
+}
+
+/** Without its case ending (-un, -in, -an), which learners often leave off.
+ *  Not a long vowel (lisān) and not a whole short word (min). */
+function withoutCaseEnding(word: string): string | null {
+  const stem = /^(.+)[uia]n$/i.exec(word.normalize("NFC"))?.[1];
+  return stem && foldTranslit(stem).length > 1 && /[aeiou]/.test(foldTranslit(stem)) ? stem : null;
+}
+
+/** The ways of typing a transliteration that count as right; the first is the
+ *  spelling to show. "kitāb / kutub" accepts either word or both, and
+ *  "ṣifr(un)" works with or without the ending in brackets. */
+export function normalizeAnswers(input: string): string[] {
+  if (!input.trim()) return [];
+  const spellings = [input, ...(input.includes("/") ? input.split("/") : [])].flatMap((text) => [
+    text,
+    text.replace(/\(.*?\)/g, ""),
+  ]);
+  const out = new Set([input.toLowerCase().trim()]);
+  for (const spelling of spellings.map((text) => text.trim())) {
+    out.add(foldTranslit(spelling));
+    const stem = withoutCaseEnding(spelling);
+    if (stem) out.add(foldTranslit(stem));
   }
   return [...out].filter(Boolean);
 }
 
 export function checkFillBlankAnswer(input: string, accepted: string[]): boolean {
-  const normalized = normalizeAnswers(input);
-  for (const variant of normalized) {
-    if (accepted.includes(variant)) return true;
-  }
-  return false;
+  return normalizeAnswers(input).some((variant) => accepted.includes(variant));
 }
 
 export function checkOrderingAnswer(submitted: string[], correct: string[]): boolean {
@@ -595,12 +629,14 @@ export function makeWhichLetterDeck(opts: {
   count?: number;
   /** Bias toward isolated forms (easier) or all positions (harder). */
   positions?: "isolated" | "all";
+  /** Changes which letters are asked; the same seed gives the same deck. */
+  seed?: number;
 }): ExerciseDeck {
   const count = opts.count ?? 12;
   const allEntries = buildLetterIndex().filter((e) =>
     opts.positions === "isolated" ? e.position === "isolated" : true,
   );
-  const sampled = shuffle(allEntries, 23).slice(0, count);
+  const sampled = shuffle(allEntries, opts.seed ?? 23).slice(0, count);
   // Distractor pool: every distinct letter name.
   const allNames = Array.from(new Set(ALPHABET.map((l) => l.name)));
   const questions: ExerciseQuestion[] = sampled.map((entry, idx) => {
@@ -661,7 +697,7 @@ function disconnectArabicWord(input: string): string {
  */
 export function makeConnectingLettersDeck(
   vocab: VocabEntry[],
-  opts: { id: string; title: string; count?: number },
+  opts: { id: string; title: string; count?: number; /** Changes which words are asked. */ seed?: number },
 ): ExerciseDeck {
   const usable = vocab.filter((v) => {
     const stripped = stripArabicDiacritics(v.arabic).replace(/\s/g, "");
@@ -677,7 +713,7 @@ export function makeConnectingLettersDeck(
   }
 
   const count = opts.count ?? 12;
-  const sampled = shuffle(usable, 79).slice(0, count);
+  const sampled = shuffle(usable, opts.seed ?? 79).slice(0, count);
   const questions: ExerciseQuestion[] = sampled.map((v, idx) => {
     const targetLen = stripArabicDiacritics(v.arabic).replace(/\s/g, "").length;
     // Prefer same-length distractors so the question can't be solved by
@@ -726,7 +762,7 @@ export function makeConnectingLettersDeck(
 export function makeClozeDeck(
   rules: GrammarRule[],
   vocab: VocabEntry[],
-  opts: { id: string; title: string },
+  opts: { id: string; title: string; /** Changes which phrases are asked. */ seed?: number },
 ): ExerciseDeck {
   // Build a vocab-arabic → pronunciation index for per-word translit on the
   // visible part of the cloze prompt. Both the raw form and a diacritic-folded
@@ -773,7 +809,7 @@ export function makeClozeDeck(
     if (w && !w.includes(" ")) distractorWords.add(w);
   }
 
-  const sampled = shuffle(pool, 53).slice(0, 12);
+  const sampled = shuffle(pool, opts.seed ?? 53).slice(0, 12);
   const questions: ExerciseQuestion[] = sampled.flatMap((ex, idx) => {
     const englishTrimmed = (ex.english ?? "").trim();
     if (!englishTrimmed) return []; // belt-and-suspenders against the filter above

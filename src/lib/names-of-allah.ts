@@ -1,7 +1,7 @@
 import { NAMES_OF_ALLAH, type NameOfAllah } from "@/data/names-of-allah";
 import { foldForSearch } from "@/lib/diacritics";
 import { makeMultipleChoiceDeck, shuffle } from "@/lib/exercises";
-import { LEARNING_REPS_TO_GRADUATE, learningRepsOf, localDateIso } from "@/lib/srs";
+import { isDueToday, LEARNING_REPS_TO_GRADUATE, learningRepsOf, localDateIso } from "@/lib/srs";
 import type { ExerciseDeck, ExerciseQuestion, UserProgress, VocabEntry } from "@/lib/types";
 
 export const NAMES_OF_ALLAH_TOPIC_SLUG = "names-of-allah";
@@ -197,13 +197,12 @@ export function getNameSetProgress(progress: UserProgress): NameSetProgress[] {
 
 /** Word ids of started names whose review is due, most overdue first. */
 export function getDueNameIds(progress: UserProgress, now: Date = new Date()): string[] {
-  const nowMs = now.getTime();
   const due: { id: string; dueMs: number }[] = [];
   for (const id of NAMES_OF_ALLAH_WORD_IDS) {
     const record = progress.words[id];
     if (!record) continue;
     const dueMs = Date.parse(record.nextDue);
-    if (Number.isNaN(dueMs) || dueMs <= nowMs) {
+    if (isDueToday(record.nextDue, now)) {
       due.push({ id, dueMs: Number.isNaN(dueMs) ? -Infinity : dueMs });
     }
   }

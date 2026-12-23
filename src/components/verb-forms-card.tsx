@@ -103,7 +103,7 @@ export function VerbFormsCard({ rule, className }: Props) {
             {rule.examples.map((ex, i) => (
               <li key={i}>
                 {ex.parts?.length ? (
-                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                  <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3 lg:grid-cols-4">
                     {ex.parts.map((part, partIndex) => {
                       const tenseKey = getTenseKey(part.label ?? "");
                       const style =
@@ -134,7 +134,7 @@ export function VerbFormsCard({ rule, className }: Props) {
                             </ArabicText>
                           ) : null}
                           {part.english ? (
-                            <p className="mt-1 text-sm text-foreground-soft">
+                            <p className="mt-1 text-sm text-foreground">
                               {part.english}
                             </p>
                           ) : null}

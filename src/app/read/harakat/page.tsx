@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { ArabicText } from "@/components/arabic-text";
@@ -11,7 +12,11 @@ import {
   type HarakahEntry,
 } from "@/data/foundations";
 
-export const metadata = { title: "Harakāt · Foundations" };
+export const metadata = pageMeta(
+  "/read/harakat",
+  "Harakāt · Foundations",
+  "The small marks that show Arabic vowels: fatḥah, kasrah, ḍammah, sukūn, shaddah and tanwīn, with examples.",
+);
 
 export default function HarakatPage() {
   return (

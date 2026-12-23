@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -18,9 +19,11 @@ export async function generateMetadata({
   const { number } = await params;
   const surah = getSurah(Number(number));
   if (!surah) return { title: "Surah not found" };
-  return {
-    title: `${surah.name} (${surah.meaning}) · Word by word`,
-  };
+  return pageMeta(
+    `/read/surahs/${surah.number}`,
+    `${surah.name} (${surah.meaning}) · Word by word`,
+    `Read Surah ${surah.name} word by word: tap any word for its meaning, root and grammar, and listen to each verse.`,
+  );
 }
 
 export default async function SurahPage({

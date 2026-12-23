@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -9,7 +10,11 @@ import { GrammarPractice, VerbChart } from "@/components/gender-grammar-client";
 import { MarkedArabic } from "@/components/marked-arabic";
 import { chartForms, MASCULINE_AND_FEMININE as SHEET } from "@/data/level-two-grammar";
 
-export const metadata = { title: "Masculine and feminine" };
+export const metadata = pageMeta(
+  "/grammar/masculine-and-feminine",
+  "Masculine and feminine",
+  "How to tell masculine and feminine words apart in Arabic, with examples, exceptions and practice.",
+);
 
 const SECTIONS = [
   { id: "feminine-nouns", label: "Feminine nouns" },

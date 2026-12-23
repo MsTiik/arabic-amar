@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { MERGED_CARD_IDS } from "./merged-cards";
 import type { Mastery, Topic, UserProgress, VocabEntry, WordProgress } from "./types";
-import { GRADUATING_INTERVAL_DAYS, LEARNING_REPS_TO_GRADUATE, localDateIso, srsOf } from "./srs";
+import { GRADUATING_INTERVAL_DAYS, isDueToday, LEARNING_REPS_TO_GRADUATE, localDateIso, srsOf } from "./srs";
 
 // Pure helpers live in ./srs (server-safe); re-exported so existing
 // importers of the progress store keep working.
@@ -100,6 +100,44 @@ function isUsableProgress(value: unknown): value is UserProgress {
   );
 }
 
+const countOr = (value: unknown, fallback: number): number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback;
+const dateOr = (value: unknown, fallback: string): string =>
+  typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : fallback;
+
+/** Repair damaged parts of a readable record in place, so one bad word can't
+ *  crash every page. Undamaged values are left exactly as they are. */
+function repair(p: UserProgress): void {
+  p.startedAt = dateOr(p.startedAt, new Date().toISOString());
+  p.streak.count = countOr(p.streak.count, 0);
+  p.streak.lastDay = dateOr(p.streak.lastDay, "");
+  p.daily.goalCards = countOr(p.daily.goalCards, 0) || DEFAULT_DAILY_GOAL;
+  p.daily.today.cardsSeen = countOr(p.daily.today.cardsSeen, 0);
+  p.daily.today.correct = countOr(p.daily.today.correct, 0);
+  for (const [id, word] of Object.entries(p.words)) {
+    if (!word || typeof word !== "object") {
+      delete p.words[id];
+      continue;
+    }
+    word.attempts = countOr(word.attempts, 1);
+    word.correct = countOr(word.correct, 0);
+    word.streak = countOr(word.streak, 0);
+    word.mastery = Math.min(3, Math.floor(countOr(word.mastery, 0))) as Mastery;
+    word.lastSeen = dateOr(word.lastSeen, new Date(0).toISOString());
+    word.nextDue = dateOr(word.nextDue, new Date(0).toISOString());
+  }
+  for (const [slug, topic] of Object.entries(p.topics)) {
+    if (!topic || typeof topic !== "object") delete p.topics[slug];
+  }
+}
+
+/** A new day starts the daily count again. */
+function startOfDay(p: UserProgress): UserProgress {
+  const date = todayIso();
+  if (p.daily.today.date === date) return p;
+  return { ...p, daily: { ...p.daily, today: { date, cardsSeen: 0, correct: 0 } } };
+}
+
 function loadFromStorage(): UserProgress {
   if (typeof window === "undefined") return defaultProgress();
   let raw: string | null;
@@ -116,10 +154,7 @@ function loadFromStorage(): UserProgress {
       backUpUnreadable(raw);
       return defaultProgress();
     }
-    // Roll over the per-day counter when a new day begins
-    if (parsed.daily.today.date !== todayIso()) {
-      parsed.daily.today = { date: todayIso(), cardsSeen: 0, correct: 0 };
-    }
+    repair(parsed);
     // Migrate older v1 records that pre-date the streak-freeze fields.
     if (parsed.streak.freezesAvailable === undefined) {
       parsed.streak.freezesAvailable = MAX_FREEZES;
@@ -128,7 +163,7 @@ function loadFromStorage(): UserProgress {
       parsed.streak.lastFreezeRegenAt = todayIso();
     }
     carryOverMergedCards(parsed.words);
-    return parsed;
+    return startOfDay(parsed);
   } catch {
     backUpUnreadable(raw);
     return defaultProgress();
@@ -174,6 +209,11 @@ type Listener = () => void;
 const listeners = new Set<Listener>();
 const statusListeners = new Set<Listener>();
 let cached: UserProgress | null = null;
+
+/** The latest progress, for code outside React's render. */
+export function currentProgress(): UserProgress {
+  return getSnapshot();
+}
 
 function getSnapshot(): UserProgress {
   if (cached) return cached;
@@ -248,8 +288,21 @@ export function useProgressStorageSync(): void {
       cached = loadFromStorage();
       for (const l of listeners) l();
     };
+    // A page left open overnight still shows yesterday's count.
+    const checkDay = () => {
+      const next = startOfDay(getSnapshot());
+      if (next === cached) return;
+      cached = next;
+      for (const l of listeners) l();
+    };
+    const timer = window.setInterval(checkDay, 60_000);
     window.addEventListener("storage", handler);
-    return () => window.removeEventListener("storage", handler);
+    document.addEventListener("visibilitychange", checkDay);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("storage", handler);
+      document.removeEventListener("visibilitychange", checkDay);
+    };
   }, []);
 }
 
@@ -332,6 +385,81 @@ export function scheduleWord(word: WordProgress, correct: boolean, now: Date = n
   word.lastCorrectDay = today;
 }
 
+type Streak = UserProgress["streak"];
+
+/** One streak from two devices. Days practised on either count, but a streak
+ *  that was already broken when the later one began stays broken. */
+function mergeStreak(a: Streak, b: Streak): Streak {
+  if (!a.lastDay) return b.lastDay ? b : a;
+  if (!b.lastDay) return a;
+  if (a.lastDay === b.lastDay) {
+    const [longer, other] = a.count >= b.count ? [a, b] : [b, a];
+    return {
+      ...longer,
+      freezesAvailable: Math.min(longer.freezesAvailable ?? MAX_FREEZES, other.freezesAvailable ?? MAX_FREEZES),
+    };
+  }
+  const [earlier, later] = a.lastDay < b.lastDay ? [a, b] : [b, a];
+  const usedDayOff = (later.lastFreezeConsumedAt ?? "") > earlier.lastDay;
+  // Practice days the later device must have for the two to join up.
+  const daysBetweenThem = daysBetween(earlier.lastDay, later.lastDay) - (usedDayOff ? 1 : 0);
+  if (later.count < daysBetweenThem) return later;
+  return { ...later, count: Math.max(later.count, earlier.count + daysBetweenThem) };
+}
+
+/** What is left of a record once everything up to a reset is dropped. */
+function sinceReset(p: UserProgress, resetAt: string): UserProgress {
+  if (p.resetAt === resetAt) return p;
+  const resetTime = new Date(resetAt).getTime();
+  const resetDay = localDateIso(new Date(resetAt));
+  const isAfter = (iso: string | undefined) => new Date(iso ?? 0).getTime() > resetTime;
+  const fresh = defaultProgress();
+  const words = Object.fromEntries(Object.entries(p.words).filter(([, word]) => isAfter(word.lastSeen)));
+  const kept: UserProgress = {
+    ...fresh,
+    resetAt,
+    startedAt: resetAt,
+    words,
+    topics: Object.fromEntries(Object.entries(p.topics).filter(([, topic]) => isAfter(topic.lastVisited))),
+  };
+  if (Object.keys(words).length > 0) {
+    const days = daysBetween(resetDay, p.streak.lastDay) + 1;
+    kept.streak = { ...p.streak, count: Math.max(1, Math.min(p.streak.count, days)) };
+    if (p.daily.today.date > resetDay) kept.daily.today = p.daily.today;
+  }
+  if (isAfter(p.daily.goalSetAt)) {
+    kept.daily.goalCards = p.daily.goalCards;
+    kept.daily.goalSetAt = p.daily.goalSetAt;
+  }
+  if (isAfter(p.newWordSourceSetAt)) {
+    kept.newWordSource = p.newWordSource;
+    kept.newWordSourceSetAt = p.newWordSourceSetAt;
+  }
+  return kept;
+}
+
+/** The goal chosen last. Older records don't say when; a goal that isn't the
+ *  default was chosen by someone, so it beats one that is. */
+function mergeGoal(a: UserProgress["daily"], b: UserProgress["daily"]) {
+  const useB =
+    a.goalSetAt || b.goalSetAt
+      ? (b.goalSetAt ?? "") > (a.goalSetAt ?? "")
+      : a.goalCards === DEFAULT_DAILY_GOAL;
+  const { goalCards, goalSetAt } = useB ? b : a;
+  return { goalCards, ...(goalSetAt ? { goalSetAt } : {}) };
+}
+
+/** Where new words come from: the last choice made on either device. */
+function mergeNewWordSource(a: UserProgress, b: UserProgress) {
+  const [newer, older] =
+    (b.newWordSourceSetAt ?? "") > (a.newWordSourceSetAt ?? "") ? [b, a] : [a, b];
+  const source = newer.newWordSourceSetAt ? newer.newWordSource : (newer.newWordSource ?? older.newWordSource);
+  return {
+    ...(source ? { newWordSource: source } : {}),
+    ...(newer.newWordSourceSetAt ? { newWordSourceSetAt: newer.newWordSourceSetAt } : {}),
+  };
+}
+
 function dateMax(a: string | undefined, b: string | undefined): string | undefined {
   if (!a) return b;
   if (!b) return a;
@@ -368,25 +496,25 @@ function carryOverMergedCards(words: UserProgress["words"]): void {
   }
 }
 
-export function mergeProgress(local: UserProgress, remote: UserProgress): UserProgress {
+export function mergeProgress(localRecord: UserProgress, remoteRecord: UserProgress): UserProgress {
+  const resetAt = dateMax(localRecord.resetAt, remoteRecord.resetAt);
+  const local = resetAt ? sinceReset(localRecord, resetAt) : localRecord;
+  const remote = resetAt ? sinceReset(remoteRecord, resetAt) : remoteRecord;
   const startedAt =
     new Date(local.startedAt).getTime() <= new Date(remote.startedAt).getTime()
       ? local.startedAt
       : remote.startedAt;
-  const daily =
-    local.daily.today.date === remote.daily.today.date
-      ? {
-          goalCards: local.daily.goalCards,
-          today: {
-            date: local.daily.today.date,
-            cardsSeen: Math.max(local.daily.today.cardsSeen, remote.daily.today.cardsSeen),
-            correct: Math.max(local.daily.today.correct, remote.daily.today.correct),
-            dueSeen: Math.max(local.daily.today.dueSeen ?? 0, remote.daily.today.dueSeen ?? 0),
-          },
-        }
-      : new Date(local.daily.today.date).getTime() >= new Date(remote.daily.today.date).getTime()
-        ? local.daily
-        : remote.daily;
+  const sameDay = local.daily.today.date === remote.daily.today.date;
+  const today = sameDay
+    ? {
+        date: local.daily.today.date,
+        cardsSeen: Math.max(local.daily.today.cardsSeen, remote.daily.today.cardsSeen),
+        correct: Math.max(local.daily.today.correct, remote.daily.today.correct),
+        dueSeen: Math.max(local.daily.today.dueSeen ?? 0, remote.daily.today.dueSeen ?? 0),
+      }
+    : local.daily.today.date > remote.daily.today.date
+      ? local.daily.today
+      : remote.daily.today;
   const words: UserProgress["words"] = { ...local.words };
   for (const [id, word] of Object.entries(remote.words)) {
     words[id] = words[id] ? combineWordProgress(words[id], word) : word;
@@ -405,28 +533,12 @@ export function mergeProgress(local: UserProgress, remote: UserProgress): UserPr
   return {
     version: 1,
     startedAt,
-    streak: {
-      count: Math.max(local.streak.count, remote.streak.count),
-      lastDay: dateMax(local.streak.lastDay, remote.streak.lastDay) ?? "",
-      freezesAvailable: Math.max(
-        local.streak.freezesAvailable ?? 0,
-        remote.streak.freezesAvailable ?? 0,
-      ),
-      lastFreezeRegenAt: dateMax(
-        local.streak.lastFreezeRegenAt,
-        remote.streak.lastFreezeRegenAt,
-      ),
-      lastFreezeConsumedAt: dateMax(
-        local.streak.lastFreezeConsumedAt,
-        remote.streak.lastFreezeConsumedAt,
-      ),
-    },
-    daily,
+    streak: mergeStreak(local.streak, remote.streak),
+    daily: { ...mergeGoal(local.daily, remote.daily), today },
     words,
     topics,
-    ...((local.newWordSource ?? remote.newWordSource)
-      ? { newWordSource: local.newWordSource ?? remote.newWordSource }
-      : {}),
+    ...mergeNewWordSource(local, remote),
+    ...(resetAt ? { resetAt } : {}),
   };
 }
 
@@ -497,8 +609,24 @@ export function recordStreakOn(p: UserProgress, today: string): void {
   }
 }
 
-function recordStreak(p: UserProgress): void {
-  recordStreakOn(p, todayIso());
+/** The streak to show: 0 once it can no longer be carried on, rather than the
+ *  old number until the next answer resets it. */
+export function liveStreak(p: UserProgress, today: string = todayIso()): number {
+  if (!p.streak.lastDay || p.streak.lastDay >= today) return p.streak.count;
+  const ifPractisedToday: UserProgress = { ...p, streak: { ...p.streak } };
+  recordStreakOn(ifPractisedToday, today);
+  return ifPractisedToday.streak.count > p.streak.count ? p.streak.count : 0;
+}
+
+/** Count one answered card toward today's goal and the streak. */
+function countToday(p: UserProgress, correct: boolean, dueReview = false): void {
+  const today = todayIso();
+  if (p.daily.today.date !== today) {
+    p.daily.today = { date: today, cardsSeen: 0, correct: 0, dueSeen: 0 };
+  }
+  p.daily.today.cardsSeen += 1;
+  if (correct) p.daily.today.correct += 1;
+  if (dueReview) p.daily.today.dueSeen = (p.daily.today.dueSeen ?? 0) + 1;
 }
 
 export const progressActions = {
@@ -514,16 +642,7 @@ export const progressActions = {
   ): void {
     update((p) => {
       const today = todayIso();
-      if (p.daily.today.date !== today) {
-        p.daily.today = { date: today, cardsSeen: 0, correct: 0, dueSeen: 0 };
-      }
-      if (opts?.countInDaily !== false) {
-        p.daily.today.cardsSeen += 1;
-        if (correct) p.daily.today.correct += 1;
-        if (opts?.dueReview) {
-          p.daily.today.dueSeen = (p.daily.today.dueSeen ?? 0) + 1;
-        }
-      }
+      if (opts?.countInDaily !== false) countToday(p, correct, opts?.dueReview);
 
       // firstSeenDay is stamped only when the record is first created;
       // legacy records without it count as "not introduced today".
@@ -541,7 +660,17 @@ export const progressActions = {
       p.words[wordId] = word;
 
       // Streak counter only ticks once per day, when at least one attempt is made.
-      recordStreak(p);
+      recordStreakOn(p, today);
+    });
+    requestPersistentStorage();
+  },
+
+  /** An answer that isn't about one word (matching, ordering, letters): it
+   *  counts as practice today but changes no word's mastery. */
+  recordPractice(correct: boolean): void {
+    update((p) => {
+      countToday(p, correct);
+      recordStreakOn(p, todayIso());
     });
     requestPersistentStorage();
   },
@@ -550,12 +679,14 @@ export const progressActions = {
     update((p) => {
       if (source === DEFAULT_NEW_WORD_SOURCE) delete p.newWordSource;
       else p.newWordSource = source;
+      p.newWordSourceSetAt = new Date().toISOString();
     });
   },
 
   setDailyGoal(goal: number): void {
     update((p) => {
       p.daily.goalCards = Math.max(1, Math.min(200, Math.round(goal)));
+      p.daily.goalSetAt = new Date().toISOString();
     });
   },
 
@@ -566,7 +697,7 @@ export const progressActions = {
   },
 
   reset(): void {
-    update(() => defaultProgress());
+    update(() => ({ ...defaultProgress(), resetAt: new Date().toISOString() }));
   },
 };
 
@@ -604,17 +735,15 @@ export function topicProgressFraction(
   return Math.min(1, score / wordIds.length);
 }
 
-/** Word IDs whose saved `nextDue` date is at or before now. */
+/** Word IDs whose saved `nextDue` date is today or earlier. */
 export function getDueWords(
   progress: UserProgress,
   allWordIds: string[],
 ): string[] {
-  const now = Date.now();
+  const now = new Date();
   return allWordIds.filter((id) => {
     const w = progress.words[id];
-    if (!w) return true; // never seen → always due
-    if (new Date(w.nextDue).getTime() <= now) return true;
-    return false;
+    return !w || isDueToday(w.nextDue, now); // never seen → always due
   });
 }
 

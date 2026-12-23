@@ -1,3 +1,4 @@
+import { isDueToday } from "./srs";
 import { isNewWordQuestion, teachFirst } from "./teach-first";
 import type { ExerciseDeck, UserProgress, VocabEntry } from "./types";
 
@@ -28,7 +29,7 @@ export function shortSession(
     const word = wordId ? progress.words[wordId] : undefined;
     if (!word) return [1, 0];
     const due = new Date(word.nextDue).getTime();
-    return due <= now.getTime() ? [0, due] : [2, due];
+    return isDueToday(word.nextDue, now) ? [0, due] : [2, due];
   };
   const cost = (question: ExerciseDeck["questions"][number]) =>
     teach && isNewWordQuestion(question, progress) ? 2 : 1;

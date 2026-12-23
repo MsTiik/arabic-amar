@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import type { UserProgress } from "@/lib/types";
 
@@ -50,14 +50,6 @@ export function getSupabaseClient(): SupabaseClient | null {
   return client;
 }
 
-export async function getCurrentUser(): Promise<User | null> {
-  const supabase = getSupabaseClient();
-  if (!supabase) return null;
-  const { data, error } = await supabase.auth.getUser();
-  if (error) return null;
-  return data.user;
-}
-
 export async function signInWithEmail(email: string): Promise<void> {
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error("Progress sync is not configured.");
@@ -89,6 +81,19 @@ export async function signOutOfSync(): Promise<void> {
   if (error) throw error;
 }
 
+/** When the cloud copy last changed; far smaller to fetch than the copy itself. */
+export async function loadCloudUpdatedAt(userId: string): Promise<string | null> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("user_progress")
+    .select("updated_at")
+    .eq("user_id", userId)
+    .maybeSingle<Pick<CloudProgressRow, "updated_at">>();
+  if (error) throw error;
+  return data?.updated_at ?? null;
+}
+
 export async function loadCloudProgress(userId: string): Promise<UserProgress | null> {
   const supabase = getSupabaseClient();
   if (!supabase) return null;
@@ -101,13 +106,19 @@ export async function loadCloudProgress(userId: string): Promise<UserProgress | 
   return data?.progress ?? null;
 }
 
-export async function saveCloudProgress(userId: string, progress: UserProgress): Promise<void> {
+/** Save this device's copy; returns the time stored with it. */
+export async function saveCloudProgress(userId: string, progress: UserProgress): Promise<string | null> {
   const supabase = getSupabaseClient();
-  if (!supabase) return;
-  const { error } = await supabase.from("user_progress").upsert({
-    user_id: userId,
-    progress,
-    updated_at: new Date().toISOString(),
-  });
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("user_progress")
+    .upsert({
+      user_id: userId,
+      progress,
+      updated_at: new Date().toISOString(),
+    })
+    .select("updated_at")
+    .single<Pick<CloudProgressRow, "updated_at">>();
   if (error) throw error;
+  return data.updated_at;
 }
