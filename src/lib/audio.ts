@@ -1,3 +1,4 @@
+import clearRecordings from "../../content/audio-listening.json";
 import audioLocal from "../../content/audio-local.json";
 import audioManifest from "../../content/audio-manifest.json";
 import audioReview from "../../content/audio-review.json";
@@ -103,6 +104,17 @@ export function getAudioForWord(arabic: string): AudioEntry | undefined {
   // cacheable) over streaming from Wikimedia Commons at play time.
   const localUrl = local.entries[key];
   return localUrl ? { ...entry, url: localUrl } : entry;
+}
+
+const clear = new Set<string>(clearRecordings);
+
+/**
+ * Is there a recording clear enough to be the only clue? Listening questions
+ * show nothing else, so they use just the recordings that a person has checked
+ * or that speech recognition heard as the right word.
+ */
+export function isClearRecording(arabic: string): boolean {
+  return clear.has(audioManifestKey(arabic)) && getAudioForWord(arabic) !== undefined;
 }
 
 export function hasAudioForWord(arabic: string): boolean {

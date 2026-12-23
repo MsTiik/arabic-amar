@@ -15,6 +15,8 @@ import {
   getVocabForTopic,
   groupVocabByCategory,
 } from "@/lib/content";
+import { listeningWords } from "@/lib/exercises";
+import { MIN_LISTENING_WORDS } from "@/lib/listening";
 import type { VocabEntry } from "@/lib/types";
 
 export function generateStaticParams() {
@@ -139,6 +141,13 @@ export default async function TopicPage({
                     title="Multiple choice"
                     description="Mixed Arabic↔English↔transliteration questions."
                   />
+                  {listeningWords(vocab).length >= MIN_LISTENING_WORDS ? (
+                    <PracticeLink
+                      href={`/practice?topic=${slug}&kind=listen`}
+                      title="Listen and choose"
+                      description="Hear a word, then pick what it means."
+                    />
+                  ) : null}
                   <PracticeLink
                     href={`/practice?topic=${slug}&kind=fill`}
                     title="Type the transliteration"

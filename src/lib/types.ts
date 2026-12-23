@@ -287,6 +287,7 @@ export type ExerciseKind =
   | "multiple-choice-en-to-ar"
   | "multiple-choice-ar-to-en"
   | "multiple-choice-translit-to-ar"
+  | "listening"
   | "fill-blank-translit"
   | "gender-quiz"
   | "ordering"

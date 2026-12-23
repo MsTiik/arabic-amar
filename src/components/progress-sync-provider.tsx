@@ -24,6 +24,7 @@ import {
   verifyEmailCode,
   type SyncStatus,
 } from "@/lib/supabase-progress";
+import { claimDevice, leaveDevice, ownsDevice } from "@/lib/device-owner";
 import { identifyLearner, resetLearner, trackEvent } from "@/lib/analytics";
 import {
   currentProgress,
@@ -33,6 +34,7 @@ import {
   useProgressStorageStatus,
   useProgressStorageSync,
 } from "@/lib/progress";
+import { clearSession } from "@/lib/saved-session";
 import { useThemeSync } from "@/lib/theme";
 import type { UserProgress } from "@/lib/types";
 
@@ -77,18 +79,23 @@ export function ProgressSyncProvider({ children }: { children: ReactNode }) {
   const syncNow = useCallback((): Promise<void> => {
     if (!configured || !userId) return Promise.resolve();
     const run = async () => {
+      // Someone else may have signed in here since this was asked for, or while
+      // it waits for the network: their progress must not be mixed with this.
+      if (!ownsDevice(userId)) return;
       try {
         const known = syncedRef.current?.userId === userId ? syncedRef.current : null;
         const updatedAt = await loadCloudUpdatedAt(userId);
         if (updatedAt && updatedAt !== known?.updatedAt) {
           setStatus("syncing");
           const cloud = await loadCloudProgress(userId);
+          if (!ownsDevice(userId)) return;
           if (cloud) {
             const merged = mergeProgress(currentProgress(), cloud);
             syncedRef.current = { userId, updatedAt: null, progress: merged };
             replaceProgress(merged);
           }
         }
+        if (!ownsDevice(userId)) return;
         const progress = currentProgress();
         if (!updatedAt || updatedAt !== known?.updatedAt || progress !== known?.progress) {
           const savedAt = await saveCloudProgress(userId, progress);
@@ -118,6 +125,10 @@ export function ProgressSyncProvider({ children }: { children: ReactNode }) {
         trackEvent("sync_signed_in", { method: "link" });
       }
       const next = session?.user ?? null;
+      if (next && claimDevice(next.id)) {
+        syncedRef.current = null;
+        clearSession();
+      }
       setUser((current) => (current?.id === next?.id ? current : next));
       if (!next) setStatus("signed-out");
     });
@@ -188,7 +199,12 @@ export function ProgressSyncProvider({ children }: { children: ReactNode }) {
       },
       signOut: async () => {
         try {
+          // Send the last answers first, but don't wait long on a poor connection.
+          await Promise.race([syncNow(), new Promise((done) => setTimeout(done, 3000))]);
           await signOutOfSync();
+          leaveDevice();
+          syncedRef.current = null;
+          clearSession();
           trackEvent("sync_signed_out", {});
           resetLearner();
           setUser(null);

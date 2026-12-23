@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "re
 import {
   AlertTriangle,
   CalendarClock,
+  Ear,
   Keyboard,
   Layers,
   Link2,
@@ -22,11 +23,13 @@ import {
 import {
   attemptsToRecord,
   isRequeuedCopy,
+  listeningWords,
   makeClozeDeck,
   makeConnectingLettersDeck,
   makeFillBlankDeck,
   makeFlashcardDeck,
   makeGenderQuizDeck,
+  makeListeningDeck,
   makeMatchPairsDeck,
   makeMultipleChoiceDeck,
   makeOrderingDeck,
@@ -65,13 +68,15 @@ import {
   parseNamesSessionMode,
   type NamesSessionMode,
 } from "@/lib/names-of-allah";
+import { useAutoplayPreference } from "@/lib/autoplay";
 import { useNamesPace } from "@/lib/names-pace";
+import { MIN_LISTENING_WORDS } from "@/lib/listening";
 import { getLessonIdentity } from "@/lib/lesson-identity";
 import { countReadyTomorrow, nextStepLabel, planNextStep } from "@/lib/next-step";
 import { loadSession } from "@/lib/saved-session";
 import { SESSION_CARD_LIMIT, shortSession } from "@/lib/session-size";
 import { teachFirst } from "@/lib/teach-first";
-import { pickTodaysWords } from "@/lib/todays-session";
+import { pickTodaysWords, withListening } from "@/lib/todays-session";
 
 interface Props {
   vocab: VocabEntry[];
@@ -194,7 +199,7 @@ function PracticeInner({ vocab, topics, lessons, rules }: Props) {
   const deckParam = search.get("deck"); // "due" | "weak" | "mistakes" | "new"
   const topicSlug = search.get("topic") ?? "";
   const rawKindParam = search.get("kind");
-  const kindParam = search.get("kind") ?? "mc"; // "flashcard" | "mc" | "fill" | "gender" | "ordering"
+  const kindParam = search.get("kind") ?? "mc"; // "flashcard" | "mc" | "listen" | "fill" | "gender" | "ordering"
   const namesSetIndex = deckParam === "names-of-allah" ? parseNamesSetParam(search.get("set")) : undefined;
   const namesMode =
     deckParam === "names-of-allah" ? parseNamesSessionMode(search.get("mode")) : undefined;
@@ -254,12 +259,15 @@ function PracticeSession({
 
   const progress = useProgress();
   const namesPace = useNamesPace();
+  const pronunciation = useAutoplayPreference();
   const allWordIds = useMemo(() => vocab.map((v) => v.id), [vocab]);
   const masteryWordIds = useMemo(() => vocab.filter((v) => !v.isExtra).map((v) => v.id), [vocab]);
   const levelTwoDecks = useMemo(
     () => topics.filter((topic) => topic.slug.startsWith("level-2-")).sort((a, b) => a.order - b.order),
     [topics],
   );
+  const byEar = useMemo(() => listeningWords(vocab), [vocab]);
+  const byEarIds = useMemo(() => new Set(byEar.map((v) => v.id)), [byEar]);
   const urlDeckKey = urlDeckKeyOf(deckParam, topicSlug, kindParam, namesSetIndex, namesMode, fullTopic);
 
   // Bumped to restart the runner on a new deck from its own end screen.
@@ -494,22 +502,25 @@ function PracticeSession({
       newIds,
       extra: sampleRandom(vocab, vocab.length, Date.now()),
     });
-    const deck = makeMultipleChoiceDeck(words, vocab, "ar-to-en", {
+    const quiz = makeMultipleChoiceDeck(words, vocab, "ar-to-en", {
       id: "deck-todays-session",
       title: "Today's session",
     });
+    // Someone who has switched pronunciation off wants a quiet session.
+    const deck = pronunciation === "on" ? withListening(quiz, vocab, progress) : quiz;
     setManualDeck({ ...deck, questions: teachFirst(deck.questions, vocab, progress) });
   }
 
   /** Words already met, at random; new ones only when there aren't enough. */
-  function mixedWords(count: number): VocabEntry[] {
+  function mixedWords(count: number, from: VocabEntry[] = vocab): VocabEntry[] {
     const met = sampleRandom(
-      vocab.filter((v) => progress.words[v.id] && v.english && v.pronunciation),
+      from.filter((v) => progress.words[v.id] && v.english && v.pronunciation),
       count,
       Date.now(),
     );
-    const wanted = new Set(newIds.slice(0, count - met.length));
-    return [...met, ...vocab.filter((v) => wanted.has(v.id))];
+    const available = new Set(from.map((v) => v.id));
+    const wanted = new Set(newIds.filter((id) => available.has(id)).slice(0, count - met.length));
+    return [...met, ...from.filter((v) => wanted.has(v.id))];
   }
 
   const sessionParts = [
@@ -604,6 +615,20 @@ function PracticeSession({
               const deck = makeMultipleChoiceDeck(mixedWords(12), vocab, "ar-to-en", {
                 id: "deck-mixed-mc",
                 title: "Mixed multiple choice",
+              });
+              setManualDeck(shortSession(deck, progress, { teach: vocab }));
+            }}
+          />
+          <DeckCard
+            title="Listen and choose"
+            description="Hear a word, then pick what it means."
+            icon={Ear}
+            hue="command"
+            onClick={() => {
+              const words = mixedWords(12, byEar);
+              const deck = makeListeningDeck(words.length > 0 ? words : byEar, vocab, {
+                id: "deck-listening",
+                title: "Listen and choose",
               });
               setManualDeck(shortSession(deck, progress, { teach: vocab }));
             }}
@@ -798,13 +823,18 @@ function PracticeSession({
                         {subset.length} cards
                       </span>
                     </div>
-                    <div className="mt-2 flex gap-3 text-sm font-bold text-primary">
+                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm font-bold text-primary">
                       <Link href={`/practice?topic=${deck.slug}&kind=flashcard`} className="rounded focus-ring hover:underline">
                         Flashcards →
                       </Link>
                       <Link href={`/practice?topic=${deck.slug}&kind=mc`} className="rounded focus-ring hover:underline">
                         Quiz →
                       </Link>
+                      {subset.filter((v) => byEarIds.has(v.id)).length >= MIN_LISTENING_WORDS ? (
+                        <Link href={`/practice?topic=${deck.slug}&kind=listen`} className="rounded focus-ring hover:underline">
+                          Listen →
+                        </Link>
+                      ) : null}
                       {subset.length > SESSION_CARD_LIMIT ? (
                         <Link href={practiseAllHref(deck.slug, "flashcard")} className="rounded focus-ring hover:underline">
                           All {subset.length} →
@@ -1052,6 +1082,8 @@ function kindLabel(kind: string): string {
       return "Gender quiz";
     case "ordering":
       return "Ordering";
+    case "listen":
+      return "Listening";
     default:
       return "Multiple choice";
   }
@@ -1072,6 +1104,8 @@ function buildDeck(
       return makeFillBlankDeck(subset, { id, title, topicSlug });
     case "gender":
       return makeGenderQuizDeck(subset, { id, title, topicSlug });
+    case "listen":
+      return makeListeningDeck(subset, pool, { id, title, topicSlug });
     case "ordering": {
       const orderBy: "numericValue" | "weekdayIndex" | "monthIndex" =
         topicSlug === "numbers"

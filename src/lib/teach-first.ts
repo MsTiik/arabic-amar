@@ -12,7 +12,8 @@ const GROUP_SIZE = 3;
  * cards list every form, since a quiz may ask about any of them.
  */
 function introCard(word: VocabEntry, asked: ExerciseQuestion): ExerciseQuestion {
-  const spoken = word.arabic.split(" / ")[0];
+  // Before a listening question, the very recording it will ask about.
+  const spoken = (asked.kind === "listening" && asked.audioArabic) || word.arabic.split(" / ")[0];
   const forms = word.cardForms ?? [];
   const details = [
     word.pronunciation && forms.length < 2 ? `Say it: ${word.pronunciation}` : "",

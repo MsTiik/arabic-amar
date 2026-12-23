@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { NAMES_DEFAULT_PACE, readNamesPace, writeNamesPace } from "@/lib/names-of-allah";
+import { NAMES_DEFAULT_PACE, NAMES_PACE_STORAGE_KEY, readNamesPace, writeNamesPace } from "@/lib/names-of-allah";
 
 // The learner's "new names per day" choice, kept on this device. Server
 // render and hydration see the default; the stored choice after that.
@@ -34,8 +34,16 @@ function getServerSnapshot(): number {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
+  // Another tab may have changed it, or switched to another person.
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== NAMES_PACE_STORAGE_KEY) return;
+    cached = null;
+    listener();
+  };
+  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
   };
 }
 

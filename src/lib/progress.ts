@@ -37,7 +37,7 @@ function daysBetween(a: string, b: string): number {
   return Math.round(ms / (1000 * 60 * 60 * 24));
 }
 
-function defaultProgress(): UserProgress {
+export function defaultProgress(): UserProgress {
   const now = new Date().toISOString();
   const today = todayIso();
   return {
@@ -540,6 +540,20 @@ export function mergeProgress(localRecord: UserProgress, remoteRecord: UserProgr
     ...mergeNewWordSource(local, remote),
     ...(resetAt ? { resetAt } : {}),
   };
+}
+
+/** Pick up what is stored now, if another tab changed it since this one last looked. */
+export function reloadProgress(): void {
+  // Storage refused the last save, so what is in memory is the newer copy.
+  if (storageStatus === "save-failed") return;
+  try {
+    const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (!raw || (cached && raw === JSON.stringify(cached))) return;
+  } catch {
+    return;
+  }
+  cached = loadFromStorage();
+  for (const l of listeners) l();
 }
 
 export function replaceProgress(next: UserProgress): void {

@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ArrowLeft, Check, Flame, RotateCcw, Trophy, X } from "lucide-react";
+import { ArrowLeft, Check, Flame, Loader2, RotateCcw, Trophy, Volume2, X } from "lucide-react";
 
 import { ArabicText } from "@/components/arabic-text";
 import { AutoplayToggle } from "@/components/autoplay-toggle";
@@ -25,9 +25,10 @@ import {
   prefetchWordAudio,
   releasePrefetchedAudio,
 } from "@/lib/audio-prefetch";
-import { autoplayWord, stopAutoplay } from "@/lib/autoplay";
+import { getAudioForWord } from "@/lib/audio";
+import { autoplayWord, stopAutoplay, useAutoplayPreference } from "@/lib/autoplay";
 import { getSiteContent } from "@/lib/content";
-import { unlockWordPlayer } from "@/lib/word-player";
+import { playWordUrl, stopWord, unlockWordPlayer, useWordPlayerStatus } from "@/lib/word-player";
 import { summarizeMastery, useProgress } from "@/lib/progress";
 import { clearSession, saveSession, type SessionState } from "@/lib/saved-session";
 import {
@@ -832,6 +833,7 @@ function QuestionView({
     case "multiple-choice-en-to-ar":
     case "multiple-choice-ar-to-en":
     case "multiple-choice-translit-to-ar":
+    case "listening":
       return <MultipleChoiceView question={question} onAnswer={onAnswer} />;
     case "ordering":
       return <OrderingView question={question} onAnswer={onAnswer} />;
@@ -1099,6 +1101,92 @@ function FlashcardView({
   );
 }
 
+const LISTEN_OWNER = "listen";
+/** A breath between the card arriving and the word, so its start isn't missed. */
+const LISTEN_DELAY_MS = 350;
+
+/**
+ * The word to listen to: a big play button and nothing to read. Someone who
+ * can't listen right now can show the word and answer it as usual.
+ */
+function ListenPrompt({ question, answered }: { question: ExerciseQuestion; answered: boolean }) {
+  const url = getAudioForWord(question.audioArabic ?? "")?.url;
+  const status = useWordPlayerStatus(LISTEN_OWNER);
+  const autoplay = useAutoplayPreference();
+  const [autoplayOnArrival] = useState(autoplay === "on");
+  const [tapped, setTapped] = useState(false);
+  const [shown, setShown] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    // Space or Enter plays it again without reaching for the mouse.
+    buttonRef.current?.focus({ preventScroll: true });
+    if (url && autoplayOnArrival) playWordUrl(url, LISTEN_OWNER, { delayMs: LISTEN_DELAY_MS });
+    return () => stopWord(LISTEN_OWNER);
+  }, [autoplayOnArrival, url]);
+  useEffect(() => {
+    if (answered) stopWord(LISTEN_OWNER);
+  }, [answered]);
+
+  // Browsers refuse to start sound before the first tap; that isn't a fault.
+  const failed = status === "error" && tapped;
+  const word = question.answerWord;
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label="Play the word"
+        onClick={() => {
+          if (!url) return;
+          setTapped(true);
+          trackEvent("audio_played", { source: "word", mode: "recording" });
+          playWordUrl(url, LISTEN_OWNER);
+        }}
+        className={cn(
+          "btn-chunky btn-chunky-primary mx-auto mt-3 flex h-24 w-24 items-center justify-center rounded-full bg-primary text-primary-foreground focus-ring",
+          status === "playing" && "listen-playing",
+        )}
+      >
+        {status === "loading" && tapped ? (
+          <Loader2 className="h-10 w-10 animate-spin" aria-hidden />
+        ) : (
+          <Volume2 className="h-10 w-10" aria-hidden />
+        )}
+      </button>
+      {failed ? (
+        <p role="status" className="mt-3 text-sm text-danger">
+          The recording won&apos;t play. Check your connection, or show the word.
+        </p>
+      ) : null}
+      {shown && word ? (
+        <div className="mt-3">
+          <ArabicText variant="display" className={cn("leading-relaxed", arabicDisplaySize(word.arabic))}>
+            {word.arabic}
+          </ArabicText>
+          {word.pronunciation ? (
+            <p lang="ar-Latn" className="text-sm italic text-muted-foreground">
+              {word.pronunciation}
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        // Hidden, not removed, once answered: the answers must not jump up.
+        <button
+          type="button"
+          onClick={() => setShown(true)}
+          className={cn(
+            "tap-target mt-4 rounded text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-ring",
+            answered && "invisible",
+          )}
+        >
+          Can&apos;t listen now? Show the word
+        </button>
+      )}
+    </>
+  );
+}
+
 function MultipleChoiceView({
   question,
   onAnswer,
@@ -1125,6 +1213,9 @@ function MultipleChoiceView({
   return (
     <div className="surface p-4 sm:p-8">
       <div className="text-center">
+        {question.kind === "listening" ? (
+          <ListenPrompt question={question} answered={selected !== null} />
+        ) : null}
         {question.promptArabic ? (
           <>
             <ArabicText
@@ -1210,6 +1301,7 @@ function MultipleChoiceView({
           correct={correct}
           word={
             question.promptArabic ??
+            question.audioArabic ??
             (correctOption?.isArabic ? correctOption.text : undefined)
           }
           detail={

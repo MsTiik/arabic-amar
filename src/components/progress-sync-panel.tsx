@@ -118,6 +118,9 @@ export function ProgressSyncPanel() {
               Sign out
             </button>
           </div>
+          <p className="mt-3 text-xs leading-5 text-muted-foreground">
+            Signing out puts your progress away on this device. Sign in again to get it back.
+          </p>
         </div>
       ) : (
         <form onSubmit={submit} className="mt-6 tile p-4">
@@ -154,8 +157,9 @@ export function ProgressSyncPanel() {
           ) : null}
           {sync.error ? <p className="mt-3 text-sm text-danger">{sync.error}</p> : null}
           <p className="mt-3 text-xs leading-5 text-muted-foreground">
-            This uses passwordless email sign-in. Your practice progress is
-            merged with the cloud copy after sign-in, then saved after each update.
+            No password needed. Anything you practised here before signing in joins
+            your account. If someone else was signed in on this device, their
+            progress is put away and stays theirs.
           </p>
         </form>
       )}
