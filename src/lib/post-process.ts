@@ -161,6 +161,45 @@ export function correctNumbersAndTime(content: SiteContent): SiteContent {
   };
 }
 
+/**
+ * Body Parts lists shoulder, arm and thigh under هٰذَا, though its own word list
+ * has them as feminine. So do the classical sources: at-Tustarī's al-Mudhakkar
+ * wa-l-muʾannath names all three as feminine (ذراع is sometimes masculine, but
+ * feminine is the stronger usage). Each sentence moves to the هٰذِهِ table, in
+ * front of the word that follows it down the body.
+ */
+const FEMININE_BODY_PARTS: ReadonlyArray<readonly [word: string, before: string]> = [
+  ["كَتِفٌ", "يَدٌ"],
+  ["ذِرَاعٌ", "يَدٌ"],
+  ["فَخِذٌ", "رِجْلٌ"],
+];
+
+export function correctBodyPartDemonstratives(content: SiteContent): SiteContent {
+  const table = (gender: string) => content.rules.find((r) => r.id === `lesson-body-parts__rule-table__${gender}`);
+  const masculine = table("masculine");
+  const feminine = table("feminine");
+  if (!masculine || !feminine) return content;
+
+  const isAbout = (word: string) => (example: { arabic: string }) =>
+    foldForSearch(example.arabic).split(" ").at(-1) === foldForSearch(word);
+  let kept = masculine.examples;
+  const examples = [...feminine.examples];
+  for (const [word, before] of FEMININE_BODY_PARTS) {
+    const sentence = kept.find(isAbout(word));
+    if (!sentence) continue;
+    kept = kept.filter((example) => example !== sentence);
+    if (examples.some(isAbout(word))) continue;
+    const at = examples.findIndex(isAbout(before));
+    examples.splice(at < 0 ? examples.length : at, 0, { ...sentence, arabic: `هٰذِهِ ${word}` });
+  }
+  return {
+    ...content,
+    rules: content.rules.map((rule) =>
+      rule === masculine ? { ...rule, examples: kept } : rule === feminine ? { ...rule, examples } : rule,
+    ),
+  };
+}
+
 /** Verb-forms table column labels (from the parser) → card form labels, the
  *  same labels Level 2 verb cards use so quizzes can mix them. */
 const VERB_TABLE_FORM_LABELS: ReadonlyArray<readonly [tableLabel: string, cardLabel: string]> = [

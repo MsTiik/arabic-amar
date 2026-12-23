@@ -90,7 +90,7 @@ export default function RootLayout({
       <body className="min-h-full bg-background text-foreground flex flex-col">
         <ProgressSyncProvider>
           <Topbar />
-          <main className="site-main flex-1 flex flex-col">{children}</main>
+          <main id="content" tabIndex={-1} className="site-main flex-1 flex flex-col scroll-mt-16 outline-none">{children}</main>
           <footer className="site-footer border-t border-hairline px-4 py-8 text-center text-xs text-muted-foreground">
             <div className="mx-auto mb-5 flex max-w-6xl flex-col items-center gap-3 sm:flex-row sm:justify-between">
               <Link

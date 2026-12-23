@@ -879,20 +879,40 @@ html:not([data-learner="returning"]) .returning-view {
   }
 }
 
-/* Phone settings menu in the topbar. */
-.phone-menu {
+/* Desktop nav links: a line on the bar's bottom edge marks where you are. */
+.nav-line::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.75rem -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--primary);
+  transform: scaleX(0);
+  transition: transform 0.2s ease-out;
+}
+.nav-line[aria-current]::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-line::after {
+    transition: none;
+  }
+}
+
+/* The menu that opens from the topbar. */
+.topbar-menu {
   z-index: 40;
   transform-origin: top right;
-  animation: phone-menu-in 0.16s ease-out;
+  animation: topbar-menu-in 0.16s ease-out;
 }
-@keyframes phone-menu-in {
+@keyframes topbar-menu-in {
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .phone-menu {
+  .topbar-menu {
     animation: none;
   }
 }

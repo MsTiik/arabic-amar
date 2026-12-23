@@ -5,20 +5,22 @@ import { usePathname } from "next/navigation";
 import { BookA, BookOpenText, Dumbbell, GraduationCap, Home } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import { navSectionOf, type NavSection } from "@/lib/nav";
 
 // Grammar is reached from Lessons and the topbar's menu, so its pages (and the
 // course levels) light up the Lessons tab.
-const TABS = [
-  { href: "/", label: "Home", icon: Home, sections: [] },
-  { href: "/topics", label: "Lessons", icon: GraduationCap, sections: ["/topics", "/levels", "/grammar"] },
-  { href: "/read", label: "Foundations", icon: BookOpenText, sections: ["/read"] },
-  { href: "/vocabulary", label: "Vocab", icon: BookA, sections: ["/vocabulary"] },
-  { href: "/practice", label: "Practice", icon: Dumbbell, sections: ["/practice"] },
+const TABS: { href: string; label: string; icon: typeof Home; sections: NavSection[] }[] = [
+  { href: "/", label: "Home", icon: Home, sections: ["home"] },
+  { href: "/topics", label: "Lessons", icon: GraduationCap, sections: ["lessons", "grammar"] },
+  { href: "/read", label: "Foundations", icon: BookOpenText, sections: ["foundations"] },
+  { href: "/vocabulary", label: "Vocab", icon: BookA, sections: ["vocabulary"] },
+  { href: "/practice", label: "Practice", icon: Dumbbell, sections: ["practice"] },
 ];
 
 /** Thumb-friendly bottom navigation for the main sections, phones only. */
 export function TabBar() {
-  const pathname = usePathname();
+  const section = navSectionOf(usePathname());
+  const activeIndex = TABS.findIndex((tab) => section !== null && tab.sections.includes(section));
 
   return (
     <nav
@@ -29,10 +31,20 @@ export function TabBar() {
     >
       {/* Height comes from --tabbar-height (globals.css), which the page
           also uses to keep its last lines clear of this bar. */}
-      <div className="grid h-[var(--tabbar-height)] grid-cols-5">
-        {TABS.map((tab) => {
-          const active =
-            tab.href === "/" ? pathname === "/" : tab.sections.some((section) => pathname.startsWith(section));
+      <div className="relative grid h-[var(--tabbar-height)] grid-cols-5">
+        {/* One line that slides to the tab you're on. */}
+        <span
+          aria-hidden
+          className={cn(
+            "absolute left-0 top-0 flex w-1/5 justify-center transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none",
+            activeIndex < 0 && "opacity-0",
+          )}
+          style={{ translate: `${Math.max(0, activeIndex) * 100}% 0` }}
+        >
+          <span className="h-[3px] w-8 rounded-b-full bg-primary" />
+        </span>
+        {TABS.map((tab, index) => {
+          const active = index === activeIndex;
           const Icon = tab.icon;
           return (
             <Link
@@ -40,20 +52,15 @@ export function TabBar() {
               href={tab.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group relative flex flex-col items-center justify-center gap-0.5 text-xs font-medium max-[359px]:tracking-tight transition-colors focus-ring",
-                active ? "text-foreground" : "text-muted-foreground",
+                "group flex flex-col items-center justify-center gap-1 text-xs transition-colors max-[359px]:tracking-tight focus-ring",
+                active ? "font-semibold text-primary" : "font-medium text-muted-foreground",
               )}
             >
-              <span
-                className={cn(
-                  "flex h-7 w-12 items-center justify-center rounded-[9px] transition-[background-color,transform] duration-150 group-active:scale-90",
-                  active
-                    ? "bg-card text-primary shadow-[0_0_0_1px_var(--hairline),var(--shadow-sm)]"
-                    : "text-muted-foreground group-active:bg-muted",
-                )}
-              >
-                <Icon className="h-5 w-5" aria-hidden />
-              </span>
+              <Icon
+                className="h-[1.375rem] w-[1.375rem] transition-transform duration-150 group-active:scale-90"
+                strokeWidth={active ? 2.25 : 1.75}
+                aria-hidden
+              />
               <span>{tab.label}</span>
             </Link>
           );
