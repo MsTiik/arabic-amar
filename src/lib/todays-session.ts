@@ -1,9 +1,23 @@
 import { isNewWord } from "./teach-first";
 import { SESSION_CARD_LIMIT } from "./session-size";
-import type { UserProgress, VocabEntry } from "./types";
+import { makeListeningDeck } from "./exercises";
+import type { ExerciseDeck, UserProgress, VocabEntry } from "./types";
 
 const DUE_LIMIT = 8;
 const MISTAKE_LIMIT = 4;
+const LISTENING_LIMIT = 2;
+
+/** Ask a couple of the session's words by ear instead; only ones already met. */
+export function withListening(deck: ExerciseDeck, vocab: VocabEntry[], progress: UserProgress): ExerciseDeck {
+  const asked = new Set(deck.questions.map((question) => question.wordId));
+  const met = vocab.filter((word) => asked.has(word.id) && !isNewWord(word.id, progress));
+  const byEar = new Map(
+    makeListeningDeck(met, vocab, { id: deck.id, title: deck.title })
+      .questions.slice(0, LISTENING_LIMIT)
+      .map((question) => [question.wordId, question]),
+  );
+  return { ...deck, questions: deck.questions.map((question) => byEar.get(question.wordId) ?? question) };
+}
 
 /**
  * The words for "Today's session": due reviews, then recent mistakes, then new

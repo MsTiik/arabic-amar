@@ -14,6 +14,7 @@
     "audio:build": "tsx scripts/build-audio-manifest.ts",
     "prebuild": "tsx scripts/build-content.ts && tsx scripts/build-audio-manifest.ts",
     "previews:build": "tsx scripts/render-pack-previews.ts",
+    "audio:listening": "tsx scripts/build-listening-list.ts",
     "audio:mirror": "tsx scripts/mirror-audio.ts",
     "audio:review-page": "tsx scripts/build-audio-review-page.ts",
     "audio:apply-review": "tsx scripts/apply-audio-review.ts"

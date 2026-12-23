@@ -1147,3 +1147,9 @@ html:not([data-learner="returning"]) .returning-view {
     transition: none;
   }
 }
+
+/* Listening questions: a soft ring while the word is being said. */
+.listen-playing {
+  outline: 6px solid color-mix(in oklab, var(--primary) 25%, transparent);
+  outline-offset: 4px;
+}

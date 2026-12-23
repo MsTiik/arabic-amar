@@ -106,8 +106,8 @@ export default function AboutPage() {
 
       <h2 className="mt-10 section-title">Privacy</h2>
       <p className="mt-2 text-sm text-foreground-soft">
-        Your progress (streak, daily goal, mastery) is stored locally in your browser. Nothing
-        is uploaded — clear your site data to wipe progress.
+        Your progress (streak, daily goal, mastery) is stored in your browser. It leaves your device only if you sign in to
+        sync it. Clear your site data to wipe what is stored here.
       </p>
     </div>
   );

@@ -1,5 +1,7 @@
 import { ALPHABET } from "@/data/foundations";
+import { getAudioForWord, isClearRecording } from "./audio";
 import type {
+  CardForm,
   ExerciseDeck,
   ExerciseKind,
   ExerciseOption,
@@ -386,6 +388,89 @@ export function makeMultipleChoiceDeck(
       correctAnswerId: correctId,
       answerWord: { arabic: v.arabic, pronunciation: v.pronunciation, english: v.english },
     };
+  });
+  return { ...opts, questions };
+}
+
+/** What a word can be asked as by ear, and the words that sound the same. */
+function listeningIndex(pool: VocabEntry[]) {
+  const recordingOf = (arabic: string) => getAudioForWord(arabic)?.url;
+  const bySound = new Map<string, VocabEntry[]>();
+  for (const word of withEnglish(pool)) {
+    const url = recordingOf(word.arabic);
+    if (url) bySound.set(url, [...(bySound.get(url) ?? []), word]);
+  }
+  const sameSound = (word: VocabEntry, form: CardForm) =>
+    (bySound.get(recordingOf(form.arabic) ?? "") ?? []).filter((other) => other.id !== word.id);
+  const heardForms = (word: VocabEntry): CardForm[] => {
+    const forms: CardForm[] =
+      (word.cardForms?.length ?? 0) > 1
+        ? word.cardForms!
+        : [{ label: "", arabic: word.arabic, pronunciation: word.pronunciation ?? "", english: word.english }];
+    return forms.filter((form) => {
+      if (!isClearRecording(form.arabic)) return false;
+      // أَنْتَ and أَنْتِ share one recording, so nobody could tell which was meant.
+      const own = new Set(meanings(form.english));
+      return sameSound(word, form).every(
+        (other) => other.arabic === form.arabic || meanings(other.english).some((meaning) => own.has(meaning)),
+      );
+    });
+  };
+  return { sameSound, heardForms };
+}
+
+/** The words that can be asked by ear. */
+export function listeningWords(vocab: VocabEntry[], pool: VocabEntry[] = vocab): VocabEntry[] {
+  const { heardForms } = listeningIndex(pool);
+  return withEnglish(vocab).filter((word) => heardForms(word).length > 0);
+}
+
+/**
+ * Hear a word, choose its meaning. Only words whose recording is clear enough
+ * to stand alone are asked; a verb is asked in a form that has one.
+ */
+export function makeListeningDeck(
+  vocab: VocabEntry[],
+  pool: VocabEntry[],
+  opts: { id: string; title: string; topicSlug?: string; lessonId?: string },
+  formSeed: number = dayNumber(),
+): ExerciseDeck {
+  const sourcePool = withEnglish(pool);
+  const { sameSound, heardForms } = listeningIndex(pool);
+  const questions: ExerciseQuestion[] = [];
+  withEnglish(vocab).forEach((v, idx) => {
+    const heard = heardForms(v);
+    if (heard.length === 0) return;
+    const form = heard[(idx + formSeed) % heard.length];
+    const soundsAlike = sameSound(v, form);
+    const others = sourcePool.filter((other) => !soundsAlike.includes(other));
+    const sameForm = (other: VocabEntry) => other.cardForms?.find((f) => f.label === form.label);
+    const candidates = pickDistractors(others, { ...v, english: form.english }, form.label ? others.length : 6, idx + 1);
+    // A verb form sits beside the same form of other verbs, not beside nouns.
+    const ordered = form.label
+      ? [...candidates.filter(sameForm), ...candidates.filter((other) => !sameForm(other))]
+      : candidates;
+    const correct: ExerciseOption = { id: `opt-${v.id}`, text: form.english, isArabic: false };
+    const shown = new Set([form.english]);
+    const wrong: ExerciseOption[] = [];
+    for (const other of ordered) {
+      if (wrong.length === 3) break;
+      const otherForm = form.label ? sameForm(other) : undefined;
+      const text = otherForm?.english ?? other.english;
+      if (shown.has(text)) continue;
+      shown.add(text);
+      wrong.push({ id: `opt-${other.id}`, text, isArabic: false, counterpart: otherForm?.arabic ?? other.arabic });
+    }
+    questions.push({
+      id: `${v.id}__listen_${idx}`,
+      kind: "listening",
+      wordId: v.id,
+      prompt: "What does this word mean?",
+      audioArabic: form.arabic,
+      options: shuffle([correct, ...wrong], idx + 7),
+      correctAnswerId: correct.id,
+      answerWord: { arabic: form.arabic, pronunciation: form.pronunciation, english: form.english },
+    });
   });
   return { ...opts, questions };
 }

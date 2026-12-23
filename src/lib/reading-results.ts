@@ -89,7 +89,16 @@ function save(next: ReadingResults): void {
   for (const listener of listeners) listener();
 }
 
+/** The marks on this device, for code outside React's render. */
+export function currentReadingResults(): ReadingResults {
+  return getSnapshot();
+}
+
 export const readingResultsActions = {
+  /** Swap in another person's marks. */
+  replaceAll(next: ReadingResults): void {
+    save(next);
+  },
   mark(slug: string, questionId: string, mark: ReadingAnswerMark | null): void {
     const current = getSnapshot();
     const marks = { ...current[slug] };

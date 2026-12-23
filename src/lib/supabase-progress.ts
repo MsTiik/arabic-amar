@@ -74,10 +74,11 @@ export async function verifyEmailCode(email: string, code: string): Promise<void
   if (error) throw error;
 }
 
+/** Signs out on this device only: the person's own phone stays signed in. */
 export async function signOutOfSync(): Promise<void> {
   const supabase = getSupabaseClient();
   if (!supabase) return;
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) throw error;
 }
 
