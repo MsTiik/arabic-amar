@@ -14,6 +14,7 @@ import { parseDocxBuffer } from "../src/lib/parser";
 import {
   applyLevelOneHouseStyle,
   applySpellingFixes,
+  correctBodyPartDemonstratives,
   correctConjugationLabels,
   correctKnownVocabulary,
   correctNumbersAndTime,
@@ -56,7 +57,7 @@ async function main(): Promise<void> {
     ),
   );
   // House style last, so it also covers words added by the steps above.
-  const content = applyLevelOneHouseStyle(transformed.content);
+  const content = applyLevelOneHouseStyle(correctBodyPartDemonstratives(transformed.content));
   for (const warning of transformed.warnings) {
     warnings.push({
       code: "content-transform-warning",

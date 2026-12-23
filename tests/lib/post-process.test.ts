@@ -2,6 +2,7 @@ import { getSiteContent } from "@/lib/content";
 import { describe, expect, test } from "vitest";
 
 import {
+  correctBodyPartDemonstratives,
   correctConjugationLabels,
   correctKnownVocabulary,
   correctNumbersAndTime,
@@ -79,6 +80,22 @@ test("a fresh import keeps eyebrow masculine", () => {
   ]);
   expect(correctNumbersAndTime(source).vocab[0]).toMatchObject({ id: "eyebrow", gender: "M" });
   expect(getSiteContent().vocab.find((v) => v.english === "Eyebrow")?.gender).toBe("M");
+});
+
+test("“this is” agrees with every body part's gender", () => {
+  const site = getSiteContent();
+  const genders = new Map(
+    site.vocab.filter((v) => v.lessonId === "lesson-body-parts").map((v) => [v.arabic, v.gender]),
+  );
+  const sentences = site.rules
+    .filter((r) => r.id.startsWith("lesson-body-parts__rule-table__"))
+    .flatMap((r) => r.examples.map((e) => e.arabic.split(" ")))
+    .filter((words) => words.length === 2);
+  expect(sentences.length).toBeGreaterThan(20);
+  for (const [demonstrative, word] of sentences) {
+    expect(demonstrative, word).toBe(genders.get(word) === "F" ? "هٰذِهِ" : "هٰذَا");
+  }
+  expect(correctBodyPartDemonstratives(site).rules).toEqual(site.rules);
 });
 
 describe("correctKnownVocabulary", () => {

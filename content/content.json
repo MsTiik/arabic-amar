@@ -7731,14 +7731,6 @@
           "english": "this is a chin"
         },
         {
-          "arabic": "هٰذَا كَتِفٌ",
-          "english": "this is a shoulder"
-        },
-        {
-          "arabic": "هٰذَا ذِرَاعٌ",
-          "english": "this is an arm"
-        },
-        {
           "arabic": "هٰذَا صَدْرٌ",
           "english": "this is a chest"
         },
@@ -7749,10 +7741,6 @@
         {
           "arabic": "هٰذَا بَطْنٌ",
           "english": "this is a stomach"
-        },
-        {
-          "arabic": "هٰذَا فَخِذٌ",
-          "english": "this is a thigh"
         }
       ],
       "topicSlugs": [
@@ -7782,8 +7770,20 @@
           "english": "these are teeth"
         },
         {
+          "arabic": "هٰذِهِ كَتِفٌ",
+          "english": "this is a shoulder"
+        },
+        {
+          "arabic": "هٰذِهِ ذِرَاعٌ",
+          "english": "this is an arm"
+        },
+        {
           "arabic": "هٰذِهِ يَدٌ",
           "english": "this is a hand"
+        },
+        {
+          "arabic": "هٰذِهِ فَخِذٌ",
+          "english": "this is a thigh"
         },
         {
           "arabic": "هٰذِهِ رِجْلٌ",

@@ -11,31 +11,26 @@ import {
   Moon,
   RefreshCw,
   ScrollText,
-  Snowflake,
   Sun,
-  Target,
   Volume2,
   VolumeX,
 } from "lucide-react";
 
 import { liveStreak, useProgress } from "@/lib/progress";
 import { useProgressSync } from "@/components/progress-sync-provider";
-import { FeedbackToggle } from "@/components/feedback-toggle";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { feedbackActions, useFeedbackPreference } from "@/lib/feedback";
+import { navSectionOf, type NavSection } from "@/lib/nav";
 import { themeActions, useThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/cn";
 
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/topics", label: "Lessons" },
-  { href: "/read", label: "Foundations" },
-  { href: "/vocabulary", label: "Vocabulary" },
-  { href: "/grammar", label: "Grammar" },
-  { href: "/practice", label: "Practice" },
+const NAV: { href: string; label: string; section: NavSection }[] = [
+  { href: "/", label: "Home", section: "home" },
+  { href: "/topics", label: "Lessons", section: "lessons" },
+  { href: "/read", label: "Foundations", section: "foundations" },
+  { href: "/vocabulary", label: "Vocabulary", section: "vocabulary" },
+  { href: "/grammar", label: "Grammar", section: "grammar" },
+  { href: "/practice", label: "Practice", section: "practice" },
 ];
-
-const ABOUT = { href: "/about", label: "About" };
 
 /**
  * Hides the topbar while scrolling down and reveals it on scroll up, so
@@ -69,63 +64,54 @@ function useHideOnScroll() {
 
 export function Topbar() {
   const hidden = useHideOnScroll();
-  const progress = useProgress();
-  const sync = useProgressSync();
   const pathname = usePathname();
-  const goal = progress.daily.goalCards;
-  const seen = progress.daily.today.cardsSeen;
-  const goalRatio = Math.min(1, seen / Math.max(1, goal));
-  const streak = liveStreak(progress);
-  const streakActive = streak > 0;
-  const freezesAvailable = progress.streak.freezesAvailable ?? 0;
+  const section = navSectionOf(pathname);
 
   return (
     <header
       className={cn(
-        "site-topbar sticky top-0 z-30 border-b border-hairline bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 supports-[backdrop-filter]:bg-background/65 md:translate-y-0",
-        hidden && "-translate-y-full",
+        "site-topbar sticky top-0 z-30 border-b border-hairline bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 md:translate-y-0",
+        // Stays while the keyboard is in it (a tapped button doesn't count).
+        hidden && "not-has-[:focus-visible]:-translate-y-full",
       )}
     >
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-2.5 md:flex-wrap md:gap-x-4 md:py-3 xl:flex-nowrap">
+      <a
+        href="#content"
+        className="btn btn-primary btn-sm sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10"
+      >
+        Skip to the page
+      </a>
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-3 px-4 lg:gap-6">
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-2.5 whitespace-nowrap text-[17px] font-semibold tracking-[-0.02em] focus-ring rounded-lg md:shrink-0"
+          className="flex min-w-0 items-center gap-2.5 whitespace-nowrap rounded-lg text-[17px] font-semibold tracking-[-0.02em] focus-ring md:shrink-0"
           aria-label="Arabic AMAR home"
         >
           <span
-            className="brand-panel flex h-8 w-8 items-center justify-center rounded-[9px] font-arabic-display text-lg leading-none text-accent-gold shadow-[var(--shadow-sm),inset_0_1px_0_oklch(1_0_0/12%)]"
+            className="brand-panel flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] font-arabic-display text-lg leading-none text-accent-gold"
             aria-hidden
           >
             ع
           </span>
-          {/* On the narrowest phones (or with Display Zoom) the mark alone
-              carries the brand, so the stats and menu never get pushed off
-              screen. */}
-          <span className="truncate max-[359px]:sr-only">
+          {/* The mark alone carries the brand where there's no room: the
+              narrowest phones, and tablets, where the links share the row. */}
+          <span className="truncate max-[359px]:sr-only md:max-lg:sr-only">
             Arabic <span className="text-primary">AMAR</span>
           </span>
         </Link>
 
-        <nav
-          aria-label="Primary"
-          // Tablets and sideways phones: a row of its own, as one row is too narrow.
-          className="hidden items-center md:max-xl:order-last md:max-xl:w-full md:max-xl:justify-between xl:ml-2 gap-0.5 rounded-xl bg-muted/60 p-1 ring-1 ring-inset ring-hairline md:flex"
-        >
+        <nav aria-label="Primary" className="hidden h-full items-stretch md:flex">
           {NAV.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
+            const active = item.section === section;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[13px] font-medium transition-colors focus-ring",
-                  active
-                    ? "bg-card text-foreground shadow-[0_0_0_1px_var(--hairline),var(--shadow-sm)]"
-                    : "text-muted-foreground hover:text-foreground",
+                  // Links fill the bar's height, so there's no thin strip to aim for.
+                  "nav-line relative flex items-center whitespace-nowrap px-2.5 text-sm font-medium transition-colors focus-ring lg:px-3",
+                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {item.label}
@@ -134,170 +120,67 @@ export function Topbar() {
           })}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-0.5 rounded-xl bg-muted/60 p-1 ring-1 ring-inset ring-hairline sm:gap-1.5">
-            <div
-              className={cn(
-                "chip !bg-transparent !px-2 !shadow-none hover:!bg-card/70 sm:!px-2.5",
-                streakActive ? "text-foreground" : "text-muted-foreground",
-              )}
-              title={
-                streakActive
-                  ? `You're on a ${streak}-day streak!`
-                  : "Practice today to start a streak."
-              }
-            >
-              <Flame
-                className={cn(
-                  "h-3.5 w-3.5",
-                  streakActive ? "text-accent-gold" : "text-muted-foreground",
-                )}
-                aria-hidden
-              />
-              <span>{streak}</span>
-              <span className="hidden sm:inline">streak</span>
-            </div>
-            <FreezeChip count={freezesAvailable} />
-            {sync.configured ? (
-              <SyncChip status={sync.status} signedIn={Boolean(sync.user)} />
-            ) : null}
-            <DailyGoalChip seen={seen} goal={goal} ratio={goalRatio} />
-            <FeedbackToggle className="!bg-transparent !shadow-none hover:!bg-card/70 max-md:!hidden" />
-            <ThemeToggle className="!bg-transparent !shadow-none hover:!bg-card/70 max-md:!hidden" />
-            <PhoneMenu
-              hidden={hidden}
-              pathname={pathname}
-              freezes={freezesAvailable}
-              sync={
-                sync.configured
-                  ? { signedIn: Boolean(sync.user), status: sync.status }
-                  : null
-              }
-            />
-          </div>
-          <AboutNavLink pathname={pathname} />
-        </div>
+        <TodayMenu hidden={hidden} pathname={pathname} />
       </div>
     </header>
   );
 }
 
-function SyncChip({ signedIn, status }: { signedIn: boolean; status: string }) {
-  const label = signedIn ? (status === "syncing" ? "syncing" : "synced") : "guest";
+/** Today's goal as a ring that fills up, with a tick once it's reached. */
+function GoalRing({ ratio }: { ratio: number }) {
+  const done = ratio >= 1;
   return (
-    <Link
-      href="/sync"
-      className={cn(
-        "chip hidden !bg-transparent !shadow-none hover:!bg-card/70 focus-ring sm:inline-flex",
-        signedIn ? "" : "text-muted-foreground",
-      )}
-      title={signedIn ? "Progress sync is enabled." : "Sign in to sync progress across devices."}
-    >
-      <span
+    <svg viewBox="0 0 20 20" className="h-5 w-5 -rotate-90" aria-hidden>
+      <circle cx="10" cy="10" r="8" fill="none" strokeWidth="2.5" className="stroke-track" />
+      <circle
+        cx="10"
+        cy="10"
+        r="8"
+        fill="none"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        pathLength={100}
+        strokeDasharray={`${ratio * 100} 100`}
         className={cn(
-          "h-2 w-2 rounded-full",
-          signedIn ? "bg-success" : "bg-muted-foreground",
+          "transition-[stroke-dasharray] duration-500 motion-reduce:transition-none",
+          done ? "stroke-success" : "stroke-primary",
+          ratio === 0 && "opacity-0",
         )}
       />
-      <span>{label}</span>
-    </Link>
-  );
-}
-
-function AboutNavLink({ pathname }: { pathname: string }) {
-  const active = pathname.startsWith(ABOUT.href);
-  return (
-    <Link
-      href={ABOUT.href}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "hidden whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[13px] font-medium transition-colors focus-ring md:inline-flex",
-        active
-          ? "bg-card text-foreground shadow-[0_0_0_1px_var(--hairline),var(--shadow-sm)]"
-          : "text-muted-foreground hover:text-foreground",
-      )}
-      title="About Arabic AMAR"
-    >
-      {ABOUT.label}
-    </Link>
-  );
-}
-
-function FreezeChip({ count }: { count: number }) {
-  if (count <= 0) return null;
-  return (
-    <div
-      className="chip hidden !bg-accent-gold-soft !shadow-none text-foreground hover:!bg-accent-gold-soft sm:inline-flex"
-      title={`${count} streak freeze${count === 1 ? "" : "s"} available — automatically saves your streak if you miss a day. Refills every 7 days.`}
-    >
-      <Snowflake className="h-3.5 w-3.5 text-primary" aria-hidden />
-      <span className="tabular-nums">{count}</span>
-    </div>
-  );
-}
-
-function DailyGoalChip({
-  seen,
-  goal,
-  ratio,
-}: {
-  seen: number;
-  goal: number;
-  ratio: number;
-}) {
-  const done = seen >= goal;
-  return (
-    <div
-      className={cn(
-        "chip !bg-transparent !px-2 !shadow-none text-foreground hover:!bg-card/70 sm:!px-2.5",
-        done && "!bg-success-soft hover:!bg-success-soft",
-      )}
-      title={`${seen} of ${goal} cards practiced today`}
-    >
-      <Target
-        className={cn(
-          "h-3.5 w-3.5",
-          done ? "text-success" : "text-muted-foreground",
-        )}
-        aria-hidden
-      />
-      <div className="hidden h-1.5 w-12 overflow-hidden rounded-full bg-muted sm:block">
-        <div
-          className={cn(
-            "h-full rounded-full",
-            done ? "bg-success" : "bg-primary",
-          )}
-          style={{ width: `${Math.round(ratio * 100)}%` }}
+      {done ? (
+        <path
+          d="M6.8 10.2l2.2 2.2 4.2-4.6"
+          fill="none"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="origin-center rotate-90 stroke-success"
         />
-      </div>
-      <span className="tabular-nums">
-        {seen}/{goal}
-      </span>
-    </div>
+      ) : null}
+    </svg>
   );
 }
 
 /**
- * Phones only. The sound and theme switches, sync and About live here instead
- * of in the bar: they're changed rarely, and on a 320–390px screen the bar
- * only has room for what you glance at every day (streak and today's goal).
+ * The one control on the right: streak and today's goal at a glance, and
+ * everything that's changed rarely (sound, theme, sync, About) when opened.
  */
-function PhoneMenu({
-  hidden,
-  pathname,
-  freezes,
-  sync,
-}: {
-  hidden: boolean;
-  pathname: string;
-  freezes: number;
-  sync: { signedIn: boolean; status: string } | null;
-}) {
+function TodayMenu({ hidden, pathname }: { hidden: boolean; pathname: string }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const sounds = useFeedbackPreference();
   const themePref = useThemePreference();
+  const progress = useProgress();
+  const sync = useProgressSync();
+
+  const goal = progress.daily.goalCards;
+  const seen = progress.daily.today.cardsSeen;
+  const left = Math.max(0, goal - seen);
+  const streak = liveStreak(progress);
+  const daysOff = progress.streak.freezesAvailable ?? 0;
+  const streakText = streak > 0 ? `${streak} ${streak === 1 ? "day" : "days"} in a row` : "No streak yet";
 
   // Close when navigating or when the bar slides away on scroll. Adjusting
   // state while rendering (rather than in an effect) avoids a flash of the
@@ -310,16 +193,20 @@ function PhoneMenu({
 
   useEffect(() => {
     if (!open) return;
-    function onPointerDown(event: PointerEvent) {
+    function closeIfOutside(event: Event) {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
     }
-    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("pointerdown", closeIfOutside);
+    document.addEventListener("focusin", closeIfOutside);
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("pointerdown", closeIfOutside);
+      document.removeEventListener("focusin", closeIfOutside);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
@@ -334,29 +221,58 @@ function PhoneMenu({
   const soundsOn = sounds === "on";
 
   return (
-    <div ref={rootRef} className="md:hidden">
+    <div ref={rootRef} className="relative ml-auto shrink-0">
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label="Settings and more"
+        aria-label={`${streakText}, ${seen} of ${goal} cards today. Progress and settings`}
         className={cn(
-          "icon-btn focus-ring !shadow-none",
-          open ? "!bg-card text-foreground" : "!bg-transparent",
+          "-mr-2 flex h-11 items-center gap-3 rounded-xl px-2 text-sm font-semibold tabular-nums transition-colors focus-ring",
+          open ? "bg-muted" : "hover:bg-muted/70 active:bg-muted",
         )}
       >
-        <Ellipsis className="h-4 w-4" aria-hidden />
+        <span className={cn("flex items-center gap-1", streak === 0 && "text-muted-foreground")}>
+          <Flame className={cn("h-[1.125rem] w-[1.125rem]", streak > 0 && "text-accent-gold")} aria-hidden />
+          {streak}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <GoalRing ratio={Math.min(1, seen / Math.max(1, goal))} />
+          <span>
+            {seen}
+            <span className="font-medium text-muted-foreground">/{goal}</span>
+          </span>
+        </span>
+        <Ellipsis className="h-4 w-4 text-muted-foreground" aria-hidden />
       </button>
 
       {open ? (
         <div
           id={panelId}
-          className="phone-menu surface absolute right-3 top-[calc(100%+0.375rem)] w-[min(18rem,calc(100vw-1.5rem))] p-1.5 text-sm"
+          className="topbar-menu surface absolute -right-2 top-[calc(100%+0.375rem)] max-h-[calc(100dvh-5rem)] w-[min(19rem,calc(100vw-1rem))] overflow-y-auto p-1.5 text-sm"
         >
-          {/* Grammar has no tab of its own on phones: five is all that fits. */}
-          <MenuLink href="/grammar" icon={ScrollText} label="Grammar" />
+          <div className="px-3 pb-3 pt-2.5">
+            <p className="text-base font-semibold">
+              {left > 0 ? `${left} ${left === 1 ? "card" : "cards"} to go today` : "Today's goal is done"}
+            </p>
+            <p className="mt-0.5 text-muted-foreground">
+              {streakText}
+              {streak > 0 && daysOff > 0 ? `. You can miss ${daysOff === 1 ? "a day" : `${daysOff} days`} and keep it.` : "."}
+            </p>
+            {/* Not on the practice page, where it would lead nowhere. */}
+            {pathname === "/practice" ? null : (
+              <Link href="/practice" className="btn btn-primary btn-sm mt-3 w-full">
+                {left > 0 ? "Practise now" : "Practise more"}
+              </Link>
+            )}
+          </div>
           <div className="my-1 h-px bg-hairline" role="separator" />
+          {/* Grammar has no tab of its own on phones: five is all that fits. */}
+          <div className="md:hidden">
+            <MenuLink href="/grammar" icon={ScrollText} label="Grammar" />
+          </div>
           <MenuSwitch
             icon={soundsOn ? Volume2 : VolumeX}
             label="Answer sounds"
@@ -369,30 +285,15 @@ function PhoneMenu({
             on={dark}
             onToggle={() => themeActions.toggle()}
           />
-          {freezes > 0 ? (
-            <div className="flex min-h-11 items-center gap-3 px-3 text-muted-foreground">
-              <Snowflake className="h-4 w-4 text-primary" aria-hidden />
-              <span>
-                {freezes} streak freeze{freezes === 1 ? "" : "s"} ready
-              </span>
-            </div>
-          ) : null}
           <div className="my-1 h-px bg-hairline" role="separator" />
-          {sync ? (
+          {sync.configured ? (
             <MenuLink href="/sync" icon={RefreshCw} label="Sync progress">
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span
-                  className={cn(
-                    "h-2 w-2 rounded-full",
-                    sync.signedIn ? "bg-success" : "bg-muted-foreground",
-                  )}
+                  className={cn("h-2 w-2 rounded-full", sync.user ? "bg-success" : "bg-muted-foreground")}
                   aria-hidden
                 />
-                {sync.signedIn
-                  ? sync.status === "syncing"
-                    ? "Syncing"
-                    : "On"
-                  : "Off"}
+                {sync.user ? (sync.status === "syncing" ? "Syncing" : "On") : "Off"}
               </span>
             </MenuLink>
           ) : null}
@@ -420,7 +321,7 @@ function MenuSwitch({
       role="switch"
       aria-checked={on}
       onClick={onToggle}
-      className="flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left font-medium active:bg-muted focus-ring"
+      className="flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left font-medium transition-colors hover:bg-muted/60 active:bg-muted focus-ring"
     >
       <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
       <span className="flex-1">{label}</span>
@@ -456,7 +357,7 @@ function MenuLink({
   return (
     <Link
       href={href}
-      className="flex min-h-11 items-center gap-3 rounded-[10px] px-3 font-medium active:bg-muted focus-ring"
+      className="flex min-h-11 items-center gap-3 rounded-[10px] px-3 font-medium transition-colors hover:bg-muted/60 active:bg-muted focus-ring"
     >
       <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
       <span className="flex-1">{label}</span>
