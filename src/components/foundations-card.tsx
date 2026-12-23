@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 
@@ -10,41 +10,27 @@ export function FoundationsCard({ className }: { className?: string }) {
     <Link
       href="/read"
       className={cn(
-        "brand-panel group relative flex min-h-48 flex-col overflow-hidden rounded-[14px] p-5 shadow-[var(--shadow-md),inset_0_1px_0_oklch(1_0_0/8%)] hover-lift focus-ring",
+        "surface group flex flex-col p-5 hover-lift focus-ring",
         className,
       )}
     >
-      <span
-        className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border border-accent-gold/20 bg-accent-gold/10 transition-transform duration-300 group-hover:scale-110"
-        aria-hidden
-      />
-
-      <div className="relative z-10 flex items-start justify-between gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-accent-gold/15 text-accent-gold ring-1 ring-inset ring-accent-gold/25">
+      <div className="flex items-center gap-3.5">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-aqua-soft text-primary">
           <span className="font-arabic-display text-2xl leading-none" aria-hidden>
             ب
           </span>
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-gold/15 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-accent-gold ring-1 ring-inset ring-accent-gold/20">
-          <Sparkles className="h-3 w-3" aria-hidden />
-          Qurʼān reading
-        </span>
+        <div className="min-w-0 leading-tight">
+          <h3 className="text-lg font-bold tracking-[-0.015em]">Foundations</h3>
+          <p className="mt-0.5 text-sm text-muted-foreground">Learn to read</p>
+        </div>
       </div>
-
-      <div className="relative z-10 mt-4">
-        <h3 className="font-display text-[1.4rem] leading-tight">Foundations</h3>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          Build your reading skills, then explore Al-Fātiḥah and short surahs
-          word by word.
-        </p>
-      </div>
-
-      <span className="relative z-10 mt-auto inline-flex items-center gap-1.5 pt-4 text-xs font-semibold text-primary">
+      <p className="mt-3.5 text-[0.9375rem] leading-relaxed text-foreground-soft">
+        Build your reading skills, then explore Al-Fātiḥah and short surahs word by word.
+      </p>
+      <span className="mt-auto flex items-center justify-between gap-3 pt-4 text-sm font-semibold text-primary">
         Start reading
-        <ArrowRight
-          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
-          aria-hidden
-        />
+        <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </span>
     </Link>
   );

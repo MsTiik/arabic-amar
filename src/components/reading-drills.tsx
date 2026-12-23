@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Check, Eye, EyeOff, RotateCcw, X } from "lucide-react";
 
 import { ArabicText } from "@/components/arabic-text";
@@ -21,6 +21,8 @@ type Tab = { id: string; label: string };
 
 /** A reading's questions plus its further drills, one tab per exercise. */
 export function ReadingDrills({ reading }: { reading: LevelTwoReading }) {
+  // A page can hold several readings, each with a "questions" tab.
+  const uid = useId();
   const drills = reading.drills ?? [];
   const tabs: Tab[] = [
     { id: "questions", label: "Questions" },
@@ -36,11 +38,11 @@ export function ReadingDrills({ reading }: { reading: LevelTwoReading }) {
           {tabs.map((tab, index) => (
             <button
               key={tab.id}
-              id={`${tab.id}-tab`}
+              id={`${uid}-${tab.id}-tab`}
               type="button"
               role="tab"
               aria-selected={active === tab.id}
-              aria-controls={`${tab.id}-panel`}
+              aria-controls={`${uid}-${tab.id}-panel`}
               className="segmented-item"
               onClick={() => setActive(tab.id)}
             >
@@ -50,7 +52,7 @@ export function ReadingDrills({ reading }: { reading: LevelTwoReading }) {
         </div>
       ) : null}
 
-      <div id={`${active}-panel`} role="tabpanel" aria-labelledby={`${active}-tab`}>
+      <div id={`${uid}-${active}-panel`} role="tabpanel" aria-labelledby={`${uid}-${active}-tab`}>
         {drill ? (
           <>
             <DrillInstruction heading={drill.heading} instruction={drill.instruction} />

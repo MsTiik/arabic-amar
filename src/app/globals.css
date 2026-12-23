@@ -24,6 +24,8 @@
   --muted: oklch(0.93 0.014 82);
   --muted-foreground: oklch(0.5 0.024 235);
   --border: oklch(0.9 0.012 82);
+  /* The unfilled part of a progress bar. */
+  --track: oklch(0.89 0.016 82);
   --primary: oklch(0.4 0.075 218);
   --primary-foreground: oklch(0.98 0.01 85);
   --primary-soft: oklch(0.945 0.025 218);
@@ -121,6 +123,7 @@
   --muted: oklch(0.34 0.04 235);
   --muted-foreground: oklch(0.76 0.02 90);
   --border: oklch(0.4 0.04 235);
+  --track: oklch(0.42 0.04 235);
   --primary: oklch(0.76 0.09 210);
   --primary-foreground: oklch(0.22 0.035 245);
   --primary-soft: oklch(0.34 0.05 215);
@@ -184,6 +187,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-track: var(--track);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
@@ -337,31 +341,28 @@ body::before {
     padding: 0 1.25rem;
   }
 
-  /* Primary: subtle top-lit gradient, inner highlight and a short hard
-   * bottom edge that collapses on press — keeps the playful "chunky" feel. */
+  /* The homepage's one main button. */
+  .btn-hero {
+    width: 100%;
+    height: 3.25rem;
+    border-radius: 14px;
+    font-size: 1.0625rem;
+  }
+
+  /* Primary: flat colour with a short hard bottom edge that collapses on
+   * press, which keeps the playful "chunky" feel without a glow. */
   .btn-primary {
-    background: linear-gradient(
-      180deg,
-      oklch(from var(--primary) calc(l + 0.045) c h),
-      var(--primary)
-    );
+    background: var(--primary);
     color: var(--primary-foreground);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 22%),
-      0 0 0 1px oklch(from var(--primary) calc(l - 0.07) c h),
-      0 3px 0 0 oklch(from var(--primary) calc(l - 0.14) c h),
-      0 10px 22px -8px oklch(from var(--primary) l c h / 55%);
+    box-shadow: 0 3px 0 0 oklch(from var(--primary) calc(l - 0.12) c h);
   }
   @media (hover: hover) {
     .btn-primary:hover {
-      filter: brightness(1.06);
+      filter: brightness(1.08);
     }
   }
   .btn-primary:active {
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 22%),
-      0 0 0 1px oklch(from var(--primary) calc(l - 0.07) c h),
-      0 1px 0 0 oklch(from var(--primary) calc(l - 0.14) c h);
+    box-shadow: 0 1px 0 0 oklch(from var(--primary) calc(l - 0.12) c h);
   }
 
   .btn-secondary {
@@ -701,12 +702,12 @@ body::before {
   background:
     radial-gradient(
       ellipse 40% 60% at 80% 20%,
-      oklch(from var(--accent-aqua) l c h / 14%),
+      oklch(from var(--accent-aqua) l c h / 8%),
       transparent 70%
     ),
     radial-gradient(
       ellipse 35% 55% at 10% 10%,
-      oklch(from var(--accent-gold) l c h / 12%),
+      oklch(from var(--accent-gold) l c h / 7%),
       transparent 70%
     );
   filter: blur(24px);
@@ -1073,60 +1074,6 @@ html:not([data-learner="returning"]) .returning-view {
 }
 .trophy-pop {
   animation: trophy-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-/* Dashboard hero: streak flame, goal ring, path nodes */
-@keyframes flame-flicker {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-  30% {
-    transform: scale(1.08) rotate(-2deg);
-  }
-  60% {
-    transform: scale(0.96) rotate(2deg);
-  }
-}
-.flame-lit {
-  animation: flame-flicker 1.6s ease-in-out infinite;
-  transform-origin: 50% 85%;
-}
-
-@keyframes goal-ring-reached {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.08);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-.goal-ring-reached {
-  animation: goal-ring-reached 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-@keyframes path-node-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-primary) 45%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 7px color-mix(in oklch, var(--color-primary) 0%, transparent);
-  }
-}
-.path-node-current {
-  animation: path-node-pulse 2s ease-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flame-lit,
-  .goal-ring-reached,
-  .path-node-current {
-    animation: none;
-  }
 }
 
 /* Flashcard 3D flip */

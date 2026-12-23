@@ -70,6 +70,7 @@ import { countReadyTomorrow, nextStepLabel, planNextStep } from "@/lib/next-step
 import { loadSession } from "@/lib/saved-session";
 import { SESSION_CARD_LIMIT, shortSession } from "@/lib/session-size";
 import { teachFirst } from "@/lib/teach-first";
+import { pickTodaysWords } from "@/lib/todays-session";
 
 interface Props {
   vocab: VocabEntry[];
@@ -348,8 +349,9 @@ function PracticeSession({
     // If we exited a deck that came from URL params, clear them so a refresh
     // doesn't drop the user back into the deck and the address bar reflects
     // the picker view they're now looking at.
+    // Not router.replace: Next ignores it here, because only the query changes.
     if (hasUrlParams) {
-      router.replace("/practice");
+      window.history.replaceState(null, "", "/practice");
     }
   }
 
@@ -482,42 +484,25 @@ function PracticeSession({
   const newIds = getNewWordIds(progress, vocab);
 
   function startTodaysSession() {
-    const picked: VocabEntry[] = [];
-    const seen = new Set<string>();
-    const add = (ids: string[], limit: number) => {
-      const wanted = new Set(ids);
-      for (const v of vocab) {
-        if (picked.length >= 12) return;
-        if (limit <= 0) return;
-        if (!wanted.has(v.id) || seen.has(v.id)) continue;
-        picked.push(v);
-        seen.add(v.id);
-        limit--;
-      }
-    };
-    add(dueIds, 8);
-    add(mistakeIds, 4);
-    add(newIds, 12 - picked.length);
-    if (picked.length < 12) {
-      for (const v of sampleRandom(vocab, 12, Date.now())) {
-        if (picked.length >= 12) break;
-        if (seen.has(v.id)) continue;
-        picked.push(v);
-        seen.add(v.id);
-      }
-    }
-    setManualDeck(
-      makeMultipleChoiceDeck(picked, vocab, "ar-to-en", {
-        id: "deck-todays-session",
-        title: "Today's session",
-      }),
-    );
+    const words = pickTodaysWords({
+      vocab,
+      progress,
+      dueIds,
+      mistakeIds,
+      newIds,
+      extra: sampleRandom(vocab, vocab.length, Date.now()),
+    });
+    const deck = makeMultipleChoiceDeck(words, vocab, "ar-to-en", {
+      id: "deck-todays-session",
+      title: "Today's session",
+    });
+    setManualDeck({ ...deck, questions: teachFirst(deck.questions, vocab, progress) });
   }
 
   const sessionParts = [
     dueIds.length > 0 ? `${dueIds.length} due` : null,
     mistakeIds.length > 0 ? `${mistakeIds.length} to fix` : null,
-    newIds.length > 0 ? `new words` : null,
+    newIds.length > 0 ? `new words, shown to you first` : null,
   ].filter(Boolean);
 
   return (
@@ -537,8 +522,8 @@ function PracticeSession({
             <h2 className="section-title">Today&apos;s session</h2>
             <p className="mt-1 text-sm text-foreground-soft">
               {sessionParts.length > 0
-                ? `A 12-card mix picked for you: ${sessionParts.join(" · ")}.`
-                : "A 12-card mix picked from across your lessons."}
+                ? `A short mix picked for you: ${sessionParts.join(" · ")}.`
+                : "A short mix picked from across your lessons."}
             </p>
           </div>
           <button
