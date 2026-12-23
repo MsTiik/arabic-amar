@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
@@ -36,7 +37,9 @@ export function AppDialog({
 
   if (!open) return null;
 
-  return (
+  // Rendered on <body>: inside a page section with its own stacking context
+  // (the homepage), the phone tab bar would cover the dialog's buttons.
+  return createPortal(
     <div
       // Phones: a bottom sheet, within thumb reach and clear of the home
       // indicator. Larger screens: a centred card.
@@ -80,6 +83,7 @@ export function AppDialog({
         </div>
         <div className="mt-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

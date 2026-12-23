@@ -2,33 +2,18 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import {
-  BookOpen,
-  Check,
-  ChevronRight,
-  Cloud,
-  Flame,
-  GraduationCap,
-  Sparkles,
-  Snowflake,
-  Target,
-  Trophy,
-} from "lucide-react";
+import { ChevronRight, Flame } from "lucide-react";
 
 import { AppDialog } from "@/components/app-dialog";
-import { ProgressRing } from "@/components/progress-ring";
-import { useProgressSync } from "@/components/progress-sync-provider";
-import type { DailyPathPlan, DailyPathStep } from "@/lib/progress";
-import type { CourseProgress } from "@/lib/course-progress";
-import {
-  buildDailyPathPlan,
-  localDateIso,
-  progressActions,
-  summarizeMastery,
-  useProgress,
-} from "@/lib/progress";
-import { getCourseProgress } from "@/lib/course-progress";
+import { ArabicText } from "@/components/arabic-text";
+import { SpeakerButton } from "@/components/speaker-button";
 import { cn } from "@/lib/cn";
+import { getCourseProgress } from "@/lib/course-progress";
+import type { CourseProgress } from "@/lib/course-progress";
+import { arabicLength, pickHomeWord } from "@/lib/home-word";
+import type { HomeWord } from "@/lib/home-word";
+import { buildDailyPathPlan, localDateIso, progressActions, useProgress } from "@/lib/progress";
+import type { DailyPathStep } from "@/lib/progress";
 import type { Topic, VocabEntry } from "@/lib/types";
 import { isReturningLearner } from "@/lib/whats-new";
 
@@ -38,45 +23,127 @@ const noopSubscribe = () => () => {};
  * Top of the homepage: a short welcome on a first visit, the dashboard after
  * that. Until saved progress is readable both are in the page, and
  * globals.css shows only the one for this visitor (see learner-status.ts).
+ * The dashboard stays blank until then, so nobody sees another word or a
+ * count of zero flash past.
  */
 export function HomeHero(props: { vocab: VocabEntry[]; topics: Topic[] }) {
   const progress = useProgress();
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
   if (ready) {
-    return isReturningLearner(progress) ? <DashboardHero {...props} /> : <FirstVisitHero />;
+    return isReturningLearner(progress) ? (
+      <DashboardHero {...props} />
+    ) : (
+      <FirstVisitHero vocab={props.vocab} />
+    );
   }
   return (
     <>
       <div className="first-visit-view">
-        <FirstVisitHero />
+        <FirstVisitHero vocab={props.vocab} />
       </div>
-      <div className="returning-view">
+      <div className="returning-view invisible">
         <DashboardHero {...props} />
       </div>
     </>
   );
 }
 
-function FirstVisitHero() {
+const HEADING = "text-balance text-[1.75rem] font-bold leading-[1.15] tracking-[-0.025em] sm:text-[2.25rem]";
+
+function FirstVisitHero({ vocab }: { vocab: VocabEntry[] }) {
+  const progress = useProgress();
+  const picked = useMemo(() => pickHomeWord(progress, vocab), [progress, vocab]);
   return (
-    <section className="py-4 sm:py-8">
-      <h1 className="font-display max-w-2xl text-[2rem] leading-[1.1] text-foreground sm:text-[2.6rem]">
-        Learn Quranic Arabic, a few words at a time
-      </h1>
-      <p className="mt-3 max-w-xl text-base leading-relaxed text-foreground-soft">
-        Short practice sessions with the words and grammar from the AMAR Arabic Programme. Free, no
-        sign-up needed.
-      </p>
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <Link href="/practice?deck=new" className="btn btn-primary focus-ring">
-          <Sparkles className="h-4 w-4" aria-hidden />
-          Start with 10 words
-        </Link>
-        <Link href="/read" className="btn btn-secondary focus-ring">
+    <section className="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-14 lg:py-8">
+      <div>
+        <h1 className={cn(HEADING, "lg:text-[2.75rem]")}>
+          Learn Quranic Arabic, a few words at a time
+        </h1>
+        <p className="mt-3 max-w-xl leading-relaxed text-foreground-soft lg:text-lg">
+          Short practice sessions with the words and grammar from the AMAR Arabic Programme. Free, no
+          sign-up needed.
+        </p>
+      </div>
+      <div>
+        <WordCard picked={picked}>
+          <Link href="/practice?deck=new" className="btn btn-primary btn-hero focus-ring">
+            Start with 10 words
+          </Link>
+        </WordCard>
+        <Link
+          href="/read"
+          className="mx-auto mt-2 flex min-h-11 w-fit items-center rounded px-3 font-semibold text-primary underline-offset-4 hover:underline focus-ring"
+        >
           I can&apos;t read Arabic yet
         </Link>
       </div>
     </section>
+  );
+}
+
+/** One Arabic word, large, with the main button under it. */
+function WordCard({ picked, children }: { picked: HomeWord | null; children: React.ReactNode }) {
+  return (
+    <div className="surface relative rounded-[20px] px-4 pb-4 pt-3 text-center sm:px-6 sm:pb-6">
+      {picked ? <WordFace key={picked.word.id} {...picked} /> : null}
+      {children}
+    </div>
+  );
+}
+
+function WordFace({ word, arabic, isNew }: HomeWord) {
+  const [revealed, setRevealed] = useState(isNew);
+  const length = arabicLength(arabic);
+  const face = (
+    <>
+      <ArabicText
+        variant="display"
+        as="span"
+        className={cn(
+          "flex min-h-36 items-center justify-center px-9 pt-5 sm:min-h-44",
+          length <= 6
+            ? "text-[5.5rem] !leading-[1.5] sm:text-[6.5rem]"
+            : length <= 11
+              ? "text-[3.5rem] !leading-[1.75] sm:text-[4.5rem]"
+              : "text-[2.25rem] !leading-[1.8] sm:text-[2.75rem]",
+        )}
+      >
+        {arabic}
+      </ArabicText>
+      <span className="flex min-h-20 flex-col items-center justify-center pb-4 leading-snug" aria-live="polite">
+        {revealed ? (
+          <>
+            <span className="text-lg font-semibold text-foreground">{word.english}</span>
+            {word.pronunciation ? (
+              <span className="text-sm text-muted-foreground">{word.pronunciation}</span>
+            ) : null}
+          </>
+        ) : (
+          <span className="text-[0.9375rem] text-muted-foreground">Tap to see the meaning</span>
+        )}
+      </span>
+    </>
+  );
+  return (
+    <>
+      {isNew ? (
+        <div>{face}</div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setRevealed((shown) => !shown)}
+          aria-expanded={revealed}
+          className="block w-full cursor-pointer rounded-xl focus-ring"
+        >
+          {face}
+        </button>
+      )}
+      <SpeakerButton
+        arabic={arabic}
+        label={revealed ? word.english : undefined}
+        className="!absolute right-3 top-3"
+      />
+    </>
   );
 }
 
@@ -85,19 +152,15 @@ function DashboardHero({ vocab, topics }: { vocab: VocabEntry[]; topics: Topic[]
   const [goalDialogOpen, setGoalDialogOpen] = useState(false);
   const [goalInput, setGoalInput] = useState("");
   const progress = useProgress();
-  const sync = useProgressSync();
-  const allWordIds = useMemo(() => vocab.map((v) => v.id), [vocab]);
-  const summary = summarizeMastery(progress, allWordIds);
   const course = getCourseProgress(progress, vocab, topics);
   const dailyPath = buildDailyPathPlan(progress, vocab, topics);
+  const picked = useMemo(() => pickHomeWord(progress, vocab), [progress, vocab]);
   const goal = progress.daily.goalCards;
   const seen = progress.daily.today.cardsSeen;
-  const correctToday = progress.daily.today.correct;
-  const accuracy = seen > 0 ? Math.round((correctToday / seen) * 100) : null;
   const goalReached = seen >= goal;
-  const freezesAvailable = progress.streak.freezesAvailable ?? 0;
-  const todayIso = localDateIso();
-  const freezeJustConsumed = progress.streak.lastFreezeConsumedAt === todayIso;
+  const ready = dailyPath.steps.filter((step) => step.status === "ready");
+  const primary = ready.at(0);
+  const freezeJustConsumed = progress.streak.lastFreezeConsumedAt === localDateIso();
 
   function openGoalDialog() {
     setGoalInput(String(goal));
@@ -115,130 +178,47 @@ function DashboardHero({ vocab, topics }: { vocab: VocabEntry[]; topics: Topic[]
   return (
     <>
       <section>
-        {freezeJustConsumed ? (
-          <div className="surface mb-4 flex items-center gap-2.5 px-4 py-2.5 text-sm">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
-              <Snowflake className="h-3.5 w-3.5" aria-hidden />
-            </span>
-            <span className="text-foreground">
-              <span className="font-semibold">Streak saved.</span> A freeze
-              covered yesterday — your {progress.streak.count}-day streak is
-              still alive.
-            </span>
-          </div>
-        ) : null}
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div>
-            <p className="eyebrow">Welcome back</p>
-            <h1 className="font-display mt-1 text-[2rem] leading-[1.05] text-foreground sm:text-[2.6rem]">
-              Today&apos;s practice
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-foreground-soft sm:text-[15px]">
-              Hit your daily goal, keep your streak alive, and chip away at any words you&apos;ve
-              been getting wrong. Your progress is saved in this browser
-              {sync.configured ? " and can sync when you sign in." : " — no account needed."}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2.5">
-              <Link href={primaryPathHref(dailyPath)} className="btn btn-primary focus-ring">
-                <Sparkles className="h-4 w-4" />
-                {seen === 0 ? "Start today's path" : "Continue today's path"}
-              </Link>
-              {dailyPath.weakCount > 0 ? (
-                <Link href="/practice?deck=weak" className="btn btn-danger-soft focus-ring">
-                  Fix weak words ({dailyPath.weakCount})
-                </Link>
-              ) : null}
-              <Link href="/vocabulary" className="btn btn-secondary focus-ring">
-                Vocabulary bank
-              </Link>
-              {sync.configured ? (
-                <Link href="/sync" className="btn btn-secondary focus-ring">
-                  <Cloud className="h-4 w-4" />
-                  {sync.user ? "Sync settings" : "Sign in to sync"}
-                </Link>
-              ) : null}
-            </div>
-            <CourseProgressCard course={course} />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="col-span-2 grid grid-cols-2 items-center gap-4 rounded-[14px] bg-background-soft p-3 ring-1 ring-inset ring-hairline shadow-[var(--shadow-sm),inset_0_1px_0_oklch(1_0_0/40%)]">
-              <div className="flex min-w-0 flex-col items-center">
-                <GoalRing seen={seen} goal={goal} reached={goalReached} />
-                <div className="mt-1 flex flex-col items-center text-center text-xs leading-snug text-muted-foreground">
-                  <span>
-                    Daily goal:{" "}
-                    <span className="font-semibold text-foreground tabular-nums">
-                      {goal} cards
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    className="tap-target py-1 font-semibold text-primary underline-offset-4 hover:underline focus-ring"
-                    onClick={openGoalDialog}
-                  >
-                    Edit goal
-                  </button>
-                </div>
-              </div>
-              <div className="flex min-w-0 flex-col items-center justify-center">
-                <StreakFlame
-                  count={progress.streak.count}
-                  freezes={freezesAvailable}
-                />
-              </div>
-            </div>
-            <Stat
-              icon={<GraduationCap className="h-3.5 w-3.5" />}
-              label={summary.mastered > 0 ? "Mastered" : "Words started"}
-              value={summary.mastered > 0 ? `${summary.mastered}/${summary.total}` : String(summary.started)}
-              tone="success"
-              className="flex min-w-0 flex-col justify-center rounded-[14px] bg-success-soft p-3 ring-1 ring-inset ring-success/20 shadow-[var(--shadow-sm),inset_0_1px_0_oklch(1_0_0/40%)]"
-            />
-            <Stat
-              icon={<BookOpen className="h-3.5 w-3.5" />}
-              label="Accuracy"
-              value={accuracy === null ? "—" : `${accuracy}%`}
-              tone="muted"
-              className="flex min-w-0 flex-col justify-center rounded-[14px] bg-background-soft p-3 ring-1 ring-inset ring-hairline shadow-[var(--shadow-sm),inset_0_1px_0_oklch(1_0_0/40%)]"
-            />
-          </div>
-        </div>
-
-        <div className="brand-panel mt-5 overflow-hidden rounded-[18px] p-4 shadow-[var(--shadow-md),inset_0_1px_0_oklch(1_0_0/8%)] sm:p-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="eyebrow !text-primary">Today&apos;s path</p>
-              <h2 className="font-display mt-1 text-xl leading-tight sm:text-[1.4rem]">
-                Start with review, then add a little new Arabic.
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Follow these steps in order so due reviews, weak words, new
-                vocabulary, and the next lesson stay connected.
-              </p>
-            </div>
-            <Link
-              href={primaryPathHref(dailyPath)}
-              className="cta-glow inline-flex items-center justify-center gap-2 rounded-[12px] bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:brightness-105 active:translate-y-0.5 focus-ring"
-            >
-              {seen === 0 ? "Start today's path" : "Continue today's path"}
-              <ChevronRight className="h-4 w-4" />
+        <h1 className={HEADING}>
+          {goalReached
+            ? "Goal reached. Well done!"
+            : picked?.isNew
+              ? "Here's a new word for you"
+              : "Do you remember this word?"}
+        </h1>
+        <div className="mt-4 grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-14">
+          <WordCard picked={picked}>
+            <Link href={primary?.href ?? "/practice"} className="btn btn-primary btn-hero focus-ring">
+              {goalReached
+                ? "Practise a little more"
+                : seen === 0
+                  ? "Start today's practice"
+                  : "Continue today's practice"}
             </Link>
-          </div>
+          </WordCard>
 
-          <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-4">
-            {dailyPath.steps.map((step, index) => (
-              <DailyPathStepCard
-                key={step.id}
-                step={step}
-                index={index}
-                isFirstReady={step.id === firstReadyId(dailyPath)}
-                isLast={index === dailyPath.steps.length - 1}
-              />
-            ))}
+          <div>
+            <TodayBar
+              seen={seen}
+              goal={goal}
+              streak={progress.streak.count}
+              daysOff={progress.streak.freezesAvailable ?? 0}
+              onEditGoal={openGoalDialog}
+            />
+            {freezeJustConsumed ? (
+              <p className="mt-3 text-sm text-foreground-soft">
+                You missed yesterday, so we used a saved day off. Your streak is safe.
+              </p>
+            ) : null}
+            <ul className="mt-5 divide-y divide-hairline-strong border-y border-hairline-strong">
+              {ready.slice(1).map((step) => (
+                <StepRow key={step.id} step={step} />
+              ))}
+              <li className="py-3.5">
+                <CourseTotal course={course} />
+              </li>
+            </ul>
           </div>
         </div>
-
       </section>
 
       <AppDialog
@@ -329,268 +309,134 @@ export function ResetProgressButton() {
   );
 }
 
-function GoalRing({
+/** Today's cards as a row of blocks, one per card, with the streak beside it. */
+function TodayBar({
   seen,
   goal,
-  reached,
+  streak,
+  daysOff,
+  onEditGoal,
 }: {
   seen: number;
   goal: number;
-  reached: boolean;
+  streak: number;
+  daysOff: number;
+  onEditGoal: () => void;
 }) {
+  const done = Math.min(seen, goal);
+  // More blocks than this would be too thin to tell apart on a phone.
+  const blocks = goal <= 30 ? goal : 0;
   return (
-    <div className="flex flex-col items-center gap-2">
-      <ProgressRing
-        value={goal > 0 ? seen / goal : 0}
-        size={92}
-        thickness={7.7}
-        trackClassName="stroke-muted"
-        fillClassName={reached ? "stroke-success" : "stroke-primary"}
-        label={
-          reached ? (
-            <Check
-              className="h-6 w-6 text-success lg:h-8 lg:w-8"
-              strokeWidth={2.2}
-              aria-label="Goal reached"
-            />
-          ) : (
-            <span className="font-display text-base tabular-nums lg:text-xl">
-              {seen}
-              <span className="font-medium text-muted-foreground">/{goal}</span>
-            </span>
-          )
-        }
-        className={cn(
-          "max-lg:[&>svg]:h-16 max-lg:[&>svg]:w-16",
-          reached && "goal-ring-reached",
-        )}
-      />
-      <span className="eyebrow flex items-center gap-1 !text-xs">
-        <Target className="h-3 w-3" aria-hidden />
-        Daily goal
-      </span>
-    </div>
-  );
-}
-
-function StreakFlame({ count, freezes }: { count: number; freezes: number }) {
-  const lit = count > 0;
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="flex h-16 flex-col lg:h-[92px] items-center justify-center gap-1">
-        <Flame
-          className={cn(
-            "h-7 w-7 lg:h-10 lg:w-10",
-            lit
-              ? "flame-lit fill-accent-gold text-accent-gold"
-              : "text-border",
-          )}
-          aria-hidden
-        />
-        <span
-          className={cn(
-            "font-display text-lg leading-none tabular-nums lg:text-2xl",
-            lit ? "text-foreground" : "text-muted-foreground",
-          )}
-        >
-          {count}d
+    <div>
+      <div className="flex items-center justify-between gap-3 font-semibold">
+        <span className="tabular-nums">
+          {seen > goal ? `${seen} cards today` : `${seen} of ${goal} cards today`}
         </span>
-      </div>
-      <span className="eyebrow flex items-center gap-1 !text-xs">
-        Streak
-        {freezes > 0 ? (
-          <span className="flex items-center gap-0.5 text-primary">
-            <Snowflake className="h-3 w-3" aria-hidden />
-            {freezes}
+        {streak > 0 ? (
+          <span className="flex items-center gap-1.5 tabular-nums text-accent-amber">
+            <Flame className="h-4 w-4 fill-current" aria-hidden />
+            {streak} {streak === 1 ? "day" : "days in a row"}
           </span>
         ) : null}
-      </span>
-    </div>
-  );
-}
-
-function Stat({
-  icon,
-  label,
-  value,
-  tone,
-  sublabel,
-  sublabelIcon,
-  className,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  tone: "primary" | "success" | "gold" | "muted";
-  sublabel?: string;
-  sublabelIcon?: React.ReactNode;
-  className?: string;
-}) {
-  const toneClasses: Record<typeof tone, string> = {
-    primary: "bg-primary-soft text-primary",
-    success: "bg-success/10 text-success",
-    gold: "bg-accent-gold-soft text-accent-amber",
-    muted: "bg-muted text-muted-foreground",
-  };
-  return (
-    <div className={cn("px-4 py-3", className)}>
-      <div className="eyebrow flex items-center gap-2 !text-xs">
-        <span className={cn("flex h-5 w-5 items-center justify-center rounded-md", toneClasses[tone])}>
-          {icon}
-        </span>
-        {label}
       </div>
-      <div className="font-display mt-1 text-2xl leading-none tabular-nums text-foreground">{value}</div>
-      {sublabel ? (
-        <div className="mt-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
-          {sublabelIcon}
-          {sublabel}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function primaryPathHref(plan: DailyPathPlan): string {
-  return plan.steps.find((step) => step.status === "ready")?.href ?? "/practice";
-}
-
-function firstReadyId(plan: DailyPathPlan): DailyPathStep["id"] | undefined {
-  return plan.steps.find((step) => step.status === "ready")?.id;
-}
-
-function DailyPathStepCard({
-  step,
-  index,
-  isFirstReady,
-  isLast,
-}: {
-  step: DailyPathStep;
-  index: number;
-  isFirstReady: boolean;
-  isLast: boolean;
-}) {
-  const ready = step.status === "ready";
-  const content = (
-    <>
-      <div className="flex items-center gap-3">
-        <span
-          className={cn(
-            "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums",
-            !ready && "bg-success text-brand-navy",
-            ready && isFirstReady && "path-node-current bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/30%)]",
-            ready && !isFirstReady && "bg-background text-foreground-soft ring-1 ring-inset ring-hairline-strong",
-          )}
-        >
-          {ready ? index + 1 : <Check className="h-4 w-4" />}
-        </span>
-        {!isLast ? (
-          <span
-            className={cn(
-              "h-1 flex-1 rounded-full",
-              ready ? "bg-border" : "bg-success/50",
-            )}
-            aria-hidden
-          />
-        ) : (
-          <span className="flex-1" aria-hidden />
-        )}
-        <span className="rounded-md bg-background/60 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-foreground-soft ring-1 ring-inset ring-hairline">
-          {step.count}
-        </span>
-      </div>
-      <h3 className="mt-3 text-sm font-semibold tracking-[-0.005em] text-foreground">{step.title}</h3>
-      <p className="mt-1 flex-1 text-xs leading-5 text-muted-foreground">
-        {step.description}
-      </p>
-      <span
-        className={cn(
-          "mt-2 inline-flex items-center gap-1 text-xs font-semibold",
-          ready ? "text-primary" : "text-muted-foreground",
-        )}
+      <div
+        className="mt-2.5 flex h-3 gap-[3px]"
+        role="progressbar"
+        aria-label="Today's goal"
+        aria-valuemin={0}
+        aria-valuemax={goal}
+        aria-valuenow={done}
       >
-        {ready ? "Open step" : "Complete"}
-        {ready ? (
-          <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+        {blocks > 0 ? (
+          Array.from({ length: blocks }, (_, index) => (
+            <span
+              key={index}
+              className={cn("flex-1 rounded-[3px]", index < done ? "bg-accent-gold" : "bg-track")}
+            />
+          ))
+        ) : (
+          <span className="flex-1 overflow-hidden rounded-[4px] bg-track">
+            <span className="block h-full bg-accent-gold" style={{ width: `${(done / goal) * 100}%` }} />
+          </span>
+        )}
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-3 text-sm text-muted-foreground">
+        <button
+          type="button"
+          onClick={onEditGoal}
+          className="tap-target rounded py-1 underline-offset-4 hover:underline focus-ring"
+        >
+          Change goal
+        </button>
+        {streak > 0 && daysOff > 0 ? (
+          <span title="Miss a day and your streak carries on.">
+            {daysOff} {daysOff === 1 ? "day" : "days"} off saved
+          </span>
         ) : null}
-      </span>
-    </>
+      </div>
+    </div>
   );
+}
 
-  if (!ready) {
+function stepLabel(step: DailyPathStep): { title: string; detail: string } {
+  const words = step.count === 1 ? "word" : "words";
+  switch (step.id) {
+    case "due":
+      return { title: `Review ${step.count} ${words}`, detail: "Ready to practise again today" };
+    case "weak":
+      return { title: `Fix ${step.count} ${words}`, detail: "You missed these recently" };
+    case "new":
+      return { title: "Learn new words", detail: `${step.count} still to meet` };
+    case "lesson":
+      return { title: step.title, detail: step.description };
+  }
+}
+
+function StepRow({ step }: { step: DailyPathStep }) {
+  const { title, detail } = stepLabel(step);
+  return (
+    <li>
+      <Link
+        href={step.href}
+        className="group flex items-center justify-between gap-3 rounded-lg py-3 focus-ring"
+      >
+        <span className="min-w-0 leading-snug">
+          <span className="block font-semibold group-hover:text-primary">{title}</span>
+          <span className="block text-sm text-muted-foreground">{detail}</span>
+        </span>
+        <ChevronRight
+          className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      </Link>
+    </li>
+  );
+}
+
+function CourseTotal({ course }: { course: CourseProgress }) {
+  // Mastering a word takes days, so until the first one this counts words
+  // started: a good first session should never read as "0 of 794".
+  if (course.masteredWords === 0) {
     return (
-      <div className="flex min-h-32 flex-col rounded-xl bg-background/50 p-3.5 text-muted-foreground ring-1 ring-inset ring-hairline">
-        {content}
+      <div className="flex justify-between gap-3">
+        <span className="font-semibold">Words started</span>
+        <span className="tabular-nums text-foreground-soft">{course.startedWords}</span>
       </div>
     );
   }
-
   return (
-    <Link
-      href={step.href}
-      className="group flex min-h-32 flex-col rounded-xl bg-card p-3.5 shadow-[inset_0_1px_0_oklch(1_0_0/7%)] ring-1 ring-inset ring-hairline-strong transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-card focus-ring"
-    >
-      {content}
-    </Link>
-  );
-}
-
-function CourseProgressCard({ course }: { course: CourseProgress }) {
-  const pct = Math.round(course.masteredFraction * 100);
-  const next = course.nextLesson;
-  // Mastering a word takes days, so until the first one the card counts words
-  // started: a good first session should never read as "0 / 794".
-  const anyMastered = course.masteredWords > 0;
-  return (
-    <div
-      className="surface mt-5 max-w-xl px-4 py-3"
-      title="Mastered means answered correctly often enough to reach the top mastery rating. A lesson counts as covered once every word in it has been introduced in practice."
-    >
-      <div className="flex items-center justify-between gap-3">
-        <div className="leading-tight">
-          <div className="eyebrow !text-xs">
-            Course progress
-          </div>
-          <div className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
-            {anyMastered
-              ? `${course.masteredWords} / ${course.totalWords} words mastered`
-              : `${course.startedWords} ${course.startedWords === 1 ? "word" : "words"} started`}
-          </div>
-        </div>
-        {course.lessonsCovered > 0 ? (
-          <span className="chip !h-6 shrink-0 tabular-nums text-foreground-soft">
-            <Trophy className="h-3.5 w-3.5 text-accent-gold" aria-hidden />
-            {course.lessonsCovered} {course.lessonsCovered === 1 ? "lesson" : "lessons"} covered
-          </span>
-        ) : null}
+    <div>
+      <div className="flex justify-between gap-3">
+        <span className="font-semibold">Words mastered</span>
+        <span className="tabular-nums text-foreground-soft">
+          {course.masteredWords} of {course.totalWords}
+        </span>
       </div>
-      {anyMastered ? (
+      <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-track" aria-hidden>
         <div
-          className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={pct}
-          aria-label={`${course.masteredWords} of ${course.totalWords} words mastered`}
-        >
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-primary to-accent-aqua transition-[width] duration-500"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      ) : null}
-      <div className="mt-2 text-xs text-foreground-soft">
-        {next ? (
-          <>
-            Next:{" "}
-            <Link href={next.href} className="font-semibold text-foreground underline-offset-2 hover:underline focus-ring rounded">
-              {next.name}
-            </Link>{" "}
-            — {next.newCount} new word{next.newCount === 1 ? "" : "s"} left
-          </>
-        ) : (
-          "Every lesson's vocabulary has been introduced — keep reviewing to master the rest."
-        )}
+          className="h-full min-w-2 rounded-full bg-primary"
+          style={{ width: `${course.masteredFraction * 100}%` }}
+        />
       </div>
     </div>
   );

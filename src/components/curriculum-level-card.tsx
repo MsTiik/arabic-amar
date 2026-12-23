@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import { ArabicText } from "@/components/arabic-text";
-import { ProgressRing } from "@/components/progress-ring";
 import type { CurriculumLevel } from "@/data/curriculum";
 import { cn } from "@/lib/cn";
 import { summarizeMastery, topicProgressFraction, useProgress } from "@/lib/progress";
@@ -35,71 +34,61 @@ export function CurriculumLevelCard({ level, wordIds, className }: Props) {
     <Link
       href={`/levels/${level.slug}`}
       className={cn(
-        "surface group relative flex min-h-48 flex-col overflow-hidden p-5 hover-lift focus-ring",
+        "surface group flex flex-col p-5 hover-lift focus-ring",
         className,
       )}
     >
-      <span
-        className={cn(
-          "pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full transition-transform duration-300 group-hover:scale-110",
-          level.slug === "level-1" ? "bg-primary/10" : "bg-accent-gold/10",
-        )}
-        aria-hidden
-      />
-
-      <div className="relative z-10 flex items-start justify-between gap-3">
+      <div className="flex items-center gap-3.5">
         <span
           className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ring-1 ring-inset",
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
             level.slug === "level-1"
-              ? "bg-primary-soft text-primary ring-primary/20"
-              : "bg-accent-gold/15 text-accent-amber ring-accent-gold/25",
+              ? "bg-primary-soft text-primary"
+              : "bg-accent-gold-soft text-accent-amber dark:text-accent-gold",
           )}
         >
           <span className="font-arabic-display text-2xl leading-none" aria-hidden>
             {LEVEL_NUMERAL[level.slug] ?? "١"}
           </span>
         </span>
-        {inProgress ? (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-gold/15 px-2 py-1 text-xs font-semibold uppercase tracking-wider text-accent-amber ring-1 ring-inset ring-accent-gold/20">
-            <Sparkles className="h-3 w-3" aria-hidden />
-            Growing course
-          </span>
-        ) : (
-          <ProgressRing value={fraction} size={44} thickness={5} trackClassName="stroke-muted" className="text-xs" />
-        )}
-      </div>
-
-      <div className="relative z-10 mt-4">
-        <p className="eyebrow">
-          {level.stage}
-        </p>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <h3 className="font-display text-[1.4rem] leading-tight">{level.title}</h3>
-          <ArabicText className="text-xl text-foreground-soft">
-            {level.titleArabic}
-          </ArabicText>
+        <div className="min-w-0 flex-1 leading-tight">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <h3 className="text-lg font-bold tracking-[-0.015em]">{level.title}</h3>
+            <ArabicText className="text-lg !leading-none text-foreground-soft">{level.titleArabic}</ArabicText>
+          </div>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {inProgress ? "New topics being added" : level.stage}
+          </p>
         </div>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          {level.description}
-        </p>
       </div>
-
-      <div className="relative z-10 mt-auto flex items-end justify-between gap-3 pt-4">
-        <span className="text-xs text-muted-foreground">
-          {level.units?.length ?? level.topicSlugs.length} {level.units ? "topics" : "lessons"}
-          {summary.mastered > 0
-            ? ` · ${summary.mastered}/${summary.total} ${wordsLabel} mastered`
-            : summary.started > 0
-              ? ` · ${summary.started} of ${summary.total} ${wordsLabel} started`
-              : summary.total > 0
-                ? ` · ${summary.total} ${wordsLabel}`
-                : ""}
-        </span>
-        <ArrowRight
-          className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-1"
-          aria-hidden
-        />
+      <p className="mt-3.5 text-[0.9375rem] leading-relaxed text-foreground-soft">
+        {level.description}
+      </p>
+      <div className="mt-auto pt-4">
+        {fraction > 0 ? (
+          <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-track" aria-hidden>
+            <div
+              className="h-full min-w-1.5 rounded-full bg-primary"
+              style={{ width: `${fraction * 100}%` }}
+            />
+          </div>
+        ) : null}
+        <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+          <span>
+            {level.units?.length ?? level.topicSlugs.length} {level.units ? "topics" : "lessons"}
+            {summary.mastered > 0
+              ? `, ${summary.mastered} of ${summary.total} ${wordsLabel} mastered`
+              : summary.started > 0
+                ? `, ${summary.started} of ${summary.total} ${wordsLabel} started`
+                : summary.total > 0
+                  ? `, ${summary.total} ${wordsLabel}`
+                  : ""}
+          </span>
+          <ChevronRight
+            className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        </div>
       </div>
     </Link>
   );

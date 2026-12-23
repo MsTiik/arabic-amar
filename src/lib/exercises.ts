@@ -22,6 +22,23 @@ export function shuffle<T>(arr: T[], seed: number): T[] {
   return a;
 }
 
+/**
+ * Remembers which words are already on screen. `add` refuses one with the same
+ * Arabic or the same meaning: side by side, a learner couldn't tell which of
+ * the two is the "right" one.
+ */
+function distinctWords() {
+  const seen = new Set<string>();
+  return {
+    add(v: VocabEntry): boolean {
+      const keys = [`ar:${v.arabic}`, `en:${v.english.trim().toLowerCase()}`].filter((key) => key !== "en:");
+      if (keys.some((key) => seen.has(key))) return false;
+      keys.forEach((key) => seen.add(key));
+      return true;
+    },
+  };
+}
+
 function pickDistractors(
   pool: VocabEntry[],
   exclude: VocabEntry,
@@ -33,7 +50,14 @@ function pickDistractors(
   const sameCat = candidates.filter((v) => v.category === exclude.category);
   const others = candidates.filter((v) => v.category !== exclude.category);
   const ordered = shuffle(sameCat, seed).concat(shuffle(others, seed + 1));
-  return ordered.slice(0, count);
+  const shown = distinctWords();
+  shown.add(exclude);
+  const picked: VocabEntry[] = [];
+  for (const candidate of ordered) {
+    if (picked.length >= count) break;
+    if (shown.add(candidate)) picked.push(candidate);
+  }
+  return picked;
 }
 
 /**
@@ -491,10 +515,18 @@ export function makeMatchPairsDeck(
   if (usable.length < 2) {
     return { ...opts, questions: [] };
   }
-  const shuffled = shuffle(usable, 17);
+  let waiting = shuffle(usable, 17);
   const questions: ExerciseQuestion[] = [];
-  for (let i = 0; i < shuffled.length; i += pairsPerRound) {
-    const chunk = shuffled.slice(i, i + pairsPerRound);
+  while (waiting.length > 0) {
+    // A word that looks like one already in the round waits for a later round.
+    const shown = distinctWords();
+    const chunk: VocabEntry[] = [];
+    const later: VocabEntry[] = [];
+    for (const v of waiting) {
+      const fits = chunk.length < pairsPerRound && shown.add(v);
+      (fits ? chunk : later).push(v);
+    }
+    waiting = later;
     if (chunk.length < 2) break; // can't make a meaningful round with 1 pair
     const pairs: MatchPair[] = chunk.map((v) => ({
       id: `pair-${v.id}`,
@@ -504,7 +536,7 @@ export function makeMatchPairsDeck(
       rightText: v.english,
     }));
     questions.push({
-      id: `${opts.id}__match_${i}`,
+      id: `${opts.id}__match_${questions.length}`,
       kind: "match-pairs",
       prompt: "Match each Arabic word with its English meaning.",
       pairs,
@@ -650,7 +682,8 @@ export function makeConnectingLettersDeck(
     const targetLen = stripArabicDiacritics(v.arabic).replace(/\s/g, "").length;
     // Prefer same-length distractors so the question can't be solved by
     // counting letters; fall back to nearby lengths if we don't have enough.
-    const candidates = usable.filter((c) => c.id !== v.id);
+    const letters = stripArabicDiacritics(v.arabic);
+    const candidates = usable.filter((c) => stripArabicDiacritics(c.arabic) !== letters);
     const sameLen = candidates.filter(
       (c) =>
         stripArabicDiacritics(c.arabic).replace(/\s/g, "").length === targetLen,

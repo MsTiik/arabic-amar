@@ -8,10 +8,13 @@ import {
   makeClozeDeck,
   makeConnectingLettersDeck,
   makeMatchPairsDeck,
+  makeMultipleChoiceDeck,
   makeWhichLetterDeck,
   normalizeAnswers,
   requeueMissed,
 } from "../../src/lib/exercises";
+import { getSiteContent } from "../../src/lib/content";
+import { getStudyContent } from "../../src/lib/study-cards";
 import type {
   ExerciseDeck,
   ExerciseQuestion,
@@ -397,5 +400,44 @@ describe("attemptsToRecord", () => {
     expect(
       attemptsToRecord(q("a__again", { wordIds: ["w1", "w2"] }), true, { dueReview: false }),
     ).toEqual([]);
+  });
+});
+
+describe("no two choices that look the same", () => {
+  const { vocab, topics } = getStudyContent(getSiteContent());
+  const repeats = (texts: string[]) => {
+    const seen = texts.map((text) => text.trim().toLowerCase());
+    return seen.filter((text, i) => seen.indexOf(text) !== i);
+  };
+
+  test.each(["ar-to-en", "en-to-ar", "translit-to-ar"] as const)("quiz options, %s", (direction) => {
+    for (const seed of [0, 1, 2, 3]) {
+      const deck = makeMultipleChoiceDeck(vocab, vocab, direction, { id: "d", title: "D" }, seed);
+      for (const question of deck.questions) {
+        expect(repeats(question.options!.map((option) => option.text)), question.id).toEqual([]);
+        expect(question.options!.map((option) => option.id)).toContain(question.correctAnswerId);
+      }
+    }
+  });
+
+  test("match pairs: words with the same meaning never share a round", () => {
+    const sets = [vocab, ...topics.map((topic) => vocab.filter((word) => word.topicSlugs.includes(topic.slug)))];
+    for (const words of sets.filter((set) => set.length > 1)) {
+      const rounds = makeMatchPairsDeck(words, { id: "d", title: "D" }).questions.map((q) => q.pairs!);
+      for (const pairs of rounds) {
+        expect(repeats(pairs.map((pair) => pair.leftText))).toEqual([]);
+        expect(repeats(pairs.map((pair) => pair.rightText))).toEqual([]);
+      }
+    }
+  });
+
+  test("a word that clashes moves to the next round", () => {
+    const words = [
+      ...Array.from({ length: 6 }, (_, i) => vocabFixture(`w${i}`, `meaning ${i}`)),
+      vocabFixture("other-w0", "meaning 0"),
+      vocabFixture("w7", "meaning 7"),
+    ];
+    const rounds = makeMatchPairsDeck(words, { id: "d", title: "D" }).questions;
+    expect(rounds.flatMap((round) => round.pairs!)).toHaveLength(8);
   });
 });

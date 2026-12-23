@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
 import { CurriculumLevelCard } from "@/components/curriculum-level-card";
 import { HomeHero, ResetProgressButton } from "@/components/dashboard-hero";
@@ -17,42 +16,24 @@ export default function Home() {
   const study = getStudyContent(content);
 
   return (
-    <div className="ambient-hero mx-auto w-full max-w-6xl px-4 py-5 sm:py-7">
+    <div className="ambient-hero mx-auto w-full max-w-6xl px-4 py-6 sm:py-10">
       <HomeHero vocab={study.vocab} topics={study.topics} />
 
-      <section className="mt-12">
-        <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-          <div>
-            <p className="eyebrow">Courses</p>
-            <h2 className="font-display mt-1 text-[1.75rem] leading-tight">Choose your course</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Start with reading foundations, then follow Level 1 or continue into Level 2.
-            </p>
-            <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              <Link href="/vocabulary" className="rounded hover:text-foreground focus-ring">
-                <span className="font-semibold text-foreground-soft tabular-nums">{stats.words}</span> words
-              </Link>
-              <span aria-hidden>·</span>
-              <Link href="/grammar" className="rounded hover:text-foreground focus-ring">
-                <span className="font-semibold text-foreground-soft tabular-nums">{content.rules.length}</span> grammar rules
-              </Link>
-              <span aria-hidden>·</span>
-              <Link href="/topics" className="rounded hover:text-foreground focus-ring">
-                <span className="font-semibold text-foreground-soft tabular-nums">{stats.levelOneLessons}</span> Level 1 lessons
-              </Link>
-              <span aria-hidden>·</span>
-              <Link href="/levels/level-2" className="rounded hover:text-foreground focus-ring">
-                <span className="font-semibold text-foreground-soft tabular-nums">{stats.levelTwoTopics}</span> Level 2 topics
-              </Link>
-            </p>
+      <section className="mt-14">
+        <header className="mb-5">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="section-title">Choose your course</h2>
+            <Link
+              href="/topics"
+              className="tap-target shrink-0 rounded py-1 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-ring"
+            >
+              See all lessons
+            </Link>
           </div>
-          <Link
-            href="/topics"
-            className="btn btn-secondary btn-sm shrink-0 self-start sm:self-auto focus-ring"
-          >
-            View all
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
+          <p className="mt-1.5 max-w-xl leading-relaxed text-muted-foreground">
+            New to reading Arabic? Begin with Foundations. If you can already read, go straight to
+            Level 1.
+          </p>
         </header>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <FoundationsCard />
@@ -66,7 +47,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="mt-10">
+      <div className="mt-8">
         <NamesOfAllahTeaser />
       </div>
 

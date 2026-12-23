@@ -34,7 +34,12 @@ function introCard(word: VocabEntry, asked: ExerciseQuestion): ExerciseQuestion 
 
 /** Is this question about a word the learner has never answered? */
 export function isNewWordQuestion(question: ExerciseQuestion, progress: UserProgress): boolean {
-  return question.wordId !== undefined && !progress.words[question.wordId];
+  return question.wordId !== undefined && isNewWord(question.wordId, progress);
+}
+
+/** Has the learner never answered this word? */
+export function isNewWord(wordId: string, progress: UserProgress): boolean {
+  return !progress.words[wordId];
 }
 
 /**
