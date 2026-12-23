@@ -267,10 +267,10 @@ export function InteractiveArabicReading({
           {selected.token.arabic}
         </ArabicText>
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-bold uppercase tracking-wider text-foreground">
             {selectedStyle.label}
           </p>
-          <p lang="ar-Latn" className="mt-1 text-sm italic text-foreground-soft">
+          <p lang="ar-Latn" className="mt-1 text-sm italic text-foreground">
             {selected.token.transliteration}
           </p>
           <p className="mt-1 text-base font-semibold">{selected.token.english}</p>
@@ -290,11 +290,11 @@ export function InteractiveArabicReading({
             <div className={cn("feedback-enter rounded-[14px] border p-4 shadow-2xl", selectedStyle.panel)}>
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-xs font-bold uppercase tracking-wider text-foreground">
                     {selectedStyle.label}
                   </p>
                   <p className="mt-1 text-lg font-semibold leading-snug">{selected.token.english}</p>
-                  <p lang="ar-Latn" className="mt-0.5 text-sm italic text-foreground-soft">
+                  <p lang="ar-Latn" className="mt-0.5 text-sm italic text-foreground">
                     {selected.token.transliteration}
                   </p>
                 </div>

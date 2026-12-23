@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -18,7 +19,7 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const level = getCurriculumLevel(slug);
-  return level ? { title: level.title } : {};
+  return level ? pageMeta(`/levels/${slug}`, level.title, level.description) : {};
 }
 
 export default async function CurriculumLevelPage({

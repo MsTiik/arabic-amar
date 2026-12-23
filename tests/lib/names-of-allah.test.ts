@@ -492,7 +492,8 @@ describe("Names of Allah session deck", () => {
       now: lateNight,
     });
     set0.slice(1).forEach((id) =>
-      rec(p, id, { reps: 3, lastCorrectDay: localDateIso(lateNight), now: lateNight }),
+      // Due well after the test's day, so only the still-learning name is left.
+      rec(p, id, { reps: 3, lastCorrectDay: localDateIso(lateNight), now: lateNight, dueOffsetDays: 5 }),
     );
     expect(buildNamesOfAllahSessionDeck(p, { mode: "keep", now: lateNight })).toBeNull();
     const next = buildNamesOfAllahSessionDeck(p, { mode: "keep", now: earlyMorning });

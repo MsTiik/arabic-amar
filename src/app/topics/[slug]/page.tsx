@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -28,7 +29,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const topic = getTopicBySlug(slug);
   if (!topic) return {};
-  return { title: topic.name };
+  const words = getSiteContent().vocab.filter((v) => !v.isExtra && v.topicSlugs.includes(slug)).length;
+  return pageMeta(
+    `/topics/${slug}`,
+    topic.name,
+    `${topic.name} in Arabic: ${words > 0 ? `${words} words` : "words and phrases"} with vowel marks, transliteration and meaning, plus short practice sessions.`,
+  );
 }
 
 export default async function TopicPage({

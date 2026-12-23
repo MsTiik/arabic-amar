@@ -13,10 +13,10 @@ import {
 import type { User } from "@supabase/supabase-js";
 
 import {
-  getCurrentUser,
   getSupabaseClient,
   isCloudSyncConfigured,
   loadCloudProgress,
+  loadCloudUpdatedAt,
   saveCloudProgress,
   signInWithEmail,
   signOutOfSync,
@@ -26,6 +26,7 @@ import {
 } from "@/lib/supabase-progress";
 import { identifyLearner, resetLearner, trackEvent } from "@/lib/analytics";
 import {
+  currentProgress,
   mergeProgress,
   replaceProgress,
   useProgress,
@@ -33,6 +34,7 @@ import {
   useProgressStorageSync,
 } from "@/lib/progress";
 import { useThemeSync } from "@/lib/theme";
+import type { UserProgress } from "@/lib/types";
 
 interface ProgressSyncContextValue {
   configured: boolean;
@@ -66,96 +68,89 @@ export function ProgressSyncProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<SyncStatus>(configured ? "signed-out" : "disabled");
   const [error, setError] = useState("");
-  const bootstrappedRef = useRef(false);
-  const skipNextSaveRef = useRef(false);
-  const saveTimerRef = useRef<number | null>(null);
-  const latestProgressRef = useRef(progress);
-
-  useEffect(() => {
-    latestProgressRef.current = progress;
-  }, [progress]);
-
-  const syncNow = useCallback(async () => {
-    if (!configured || !user) return;
-    setStatus("syncing");
-    setError("");
-    try {
-      const cloudProgress = await loadCloudProgress(user.id);
-      const currentProgress = latestProgressRef.current;
-      const nextProgress = cloudProgress
-        ? mergeProgress(currentProgress, cloudProgress)
-        : currentProgress;
-      if (cloudProgress) {
-        skipNextSaveRef.current = true;
-        replaceProgress(nextProgress);
-      }
-      await saveCloudProgress(user.id, nextProgress);
-      setStatus("synced");
-    } catch (err) {
-      setStatus("error");
-      setError(err instanceof Error ? err.message : "Progress sync failed.");
-    }
-  }, [configured, user]);
-
-  useEffect(() => {
-    if (!configured) return;
-    const supabase = getSupabaseClient();
-    if (!supabase) return;
-    let mounted = true;
-    getCurrentUser().then((currentUser) => {
-      if (!mounted) return;
-      setUser(currentUser);
-      setStatus(currentUser ? "syncing" : "signed-out");
-    });
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user && takeSignInLinkArrival()) {
-        trackEvent("sync_signed_in", { method: "link" });
-      }
-      setUser(session?.user ?? null);
-      setStatus(session?.user ? "syncing" : "signed-out");
-      setError("");
-      bootstrappedRef.current = false;
-    });
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, [configured]);
-
   const userId = user?.id;
-  useEffect(() => {
-    if (userId) identifyLearner(userId);
-  }, [userId]);
+  /** What the cloud held after our last sync: its time stamp and our copy of it. */
+  const syncedRef = useRef<{ userId: string; updatedAt: string | null; progress: UserProgress } | null>(null);
+  const runningRef = useRef<Promise<void>>(Promise.resolve());
 
-  useEffect(() => {
-    if (!configured || !user || bootstrappedRef.current) return;
-    bootstrappedRef.current = true;
-    syncNow();
-  }, [configured, syncNow, user]);
-
-  useEffect(() => {
-    if (!configured || !user || !bootstrappedRef.current) return;
-    if (skipNextSaveRef.current) {
-      skipNextSaveRef.current = false;
-      return;
-    }
-    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = window.setTimeout(async () => {
+  /** Fetch what another device saved (only if something did), merge, save. */
+  const syncNow = useCallback((): Promise<void> => {
+    if (!configured || !userId) return Promise.resolve();
+    const run = async () => {
       try {
-        await saveCloudProgress(user.id, progress);
+        const known = syncedRef.current?.userId === userId ? syncedRef.current : null;
+        const updatedAt = await loadCloudUpdatedAt(userId);
+        if (updatedAt && updatedAt !== known?.updatedAt) {
+          setStatus("syncing");
+          const cloud = await loadCloudProgress(userId);
+          if (cloud) {
+            const merged = mergeProgress(currentProgress(), cloud);
+            syncedRef.current = { userId, updatedAt: null, progress: merged };
+            replaceProgress(merged);
+          }
+        }
+        const progress = currentProgress();
+        if (!updatedAt || updatedAt !== known?.updatedAt || progress !== known?.progress) {
+          const savedAt = await saveCloudProgress(userId, progress);
+          syncedRef.current = { userId, updatedAt: savedAt, progress };
+        }
         setStatus("synced");
         setError("");
       } catch (err) {
         setStatus("error");
         setError(err instanceof Error ? err.message : "Progress sync failed.");
       }
-    }, 700);
-    return () => {
-      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     };
-  }, [configured, progress, user]);
+    // One at a time, so a slow save can't land after a newer one.
+    runningRef.current = runningRef.current.then(run);
+    return runningRef.current;
+  }, [configured, userId]);
+
+  // The saved sign-in is reported as the first auth event, even offline.
+  useEffect(() => {
+    if (!configured) return;
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user && takeSignInLinkArrival()) {
+        trackEvent("sync_signed_in", { method: "link" });
+      }
+      const next = session?.user ?? null;
+      setUser((current) => (current?.id === next?.id ? current : next));
+      if (!next) setStatus("signed-out");
+    });
+    return () => subscription.unsubscribe();
+  }, [configured]);
+
+  useEffect(() => {
+    if (userId) identifyLearner(userId);
+  }, [userId]);
+
+  // On sign-in, and whenever this device comes back: another may have moved on.
+  useEffect(() => {
+    if (!userId) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStatus("syncing");
+    void syncNow();
+    const onReturn = () => {
+      if (document.visibilityState === "visible") void syncNow();
+    };
+    window.addEventListener("online", onReturn);
+    document.addEventListener("visibilitychange", onReturn);
+    return () => {
+      window.removeEventListener("online", onReturn);
+      document.removeEventListener("visibilitychange", onReturn);
+    };
+  }, [syncNow, userId]);
+
+  // Save soon after each change.
+  useEffect(() => {
+    if (!userId || syncedRef.current?.progress === progress) return;
+    const timer = window.setTimeout(() => void syncNow(), 700);
+    return () => window.clearTimeout(timer);
+  }, [progress, syncNow, userId]);
 
   const value = useMemo<ProgressSyncContextValue>(
     () => ({

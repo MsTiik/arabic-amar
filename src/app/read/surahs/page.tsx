@@ -1,10 +1,15 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { ArabicText } from "@/components/arabic-text";
 import { FoundationsBadge } from "@/components/foundations-badge";
 import { SURAHS } from "@/data/quran";
 
-export const metadata = { title: "Short surahs · Foundations" };
+export const metadata = pageMeta(
+  "/read/surahs",
+  "Short surahs · Foundations",
+  "Read short surahs word by word. Tap any word for its meaning, root and grammar, or listen to each verse.",
+);
 
 export default function SurahsIndexPage() {
   return (

@@ -1,9 +1,14 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { PronounCard } from "@/components/pronoun-card";
 import { getSiteContent } from "@/lib/content";
 
-export const metadata = { title: "Pronouns reference" };
+export const metadata = pageMeta(
+  "/grammar/pronouns",
+  "Pronouns reference",
+  "Every Arabic pronoun in one place, with its meaning, how to say it and examples.",
+);
 
 export default function PronounsPage() {
   const content = getSiteContent();

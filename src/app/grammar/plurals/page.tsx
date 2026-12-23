@@ -1,8 +1,13 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { getSiteContent } from "@/lib/content";
 
-export const metadata = { title: "Plural forms" };
+export const metadata = pageMeta(
+  "/grammar/plurals",
+  "Plural forms",
+  "The ways Arabic makes plurals, sound and broken, with examples from the lessons.",
+);
 
 const TYPE_BADGES: Record<string, string> = {
   "Sound plural (masculine)":

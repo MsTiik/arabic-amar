@@ -1,9 +1,14 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { PractiseDeckButton } from "@/components/practise-deck-button";
 import { VerbFamiliesClient } from "@/components/verb-families-client";
 
-export const metadata = { title: "Verb families" };
+export const metadata = pageMeta(
+  "/practice/verb-families",
+  "Verb families",
+  "Learn Arabic verbs in families: the past, present, command and verbal noun together, then sort them yourself.",
+);
 
 export default function VerbFamiliesPage() {
   return (

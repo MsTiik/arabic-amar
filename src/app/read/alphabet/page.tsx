@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { ArabicText } from "@/components/arabic-text";
@@ -10,7 +11,11 @@ import {
   type AlphabetExtra,
 } from "@/data/foundations";
 
-export const metadata = { title: "Arabic alphabet · Foundations" };
+export const metadata = pageMeta(
+  "/read/alphabet",
+  "Arabic alphabet · Foundations",
+  "The 28 Arabic letters with their names, sounds and the shape each takes at the start, middle and end of a word.",
+);
 
 export default function AlphabetPage() {
   return (

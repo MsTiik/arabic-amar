@@ -4,11 +4,14 @@ import { useEffect, useSyncExternalStore } from "react";
 import { Share, SquarePlus, X } from "lucide-react";
 
 import { trackEvent } from "@/lib/analytics";
+import { deviceStorage } from "@/lib/device-storage";
 import { useProgress } from "@/lib/progress";
 import { isReturningLearner } from "@/lib/whats-new";
 
 const DISMISS_KEY = "arabic-amar:install-hint:v1";
 
+/** Remembered here too, so the hint closes even when storage is full or blocked. */
+let dismissed = false;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -18,10 +21,11 @@ function subscribe(listener: () => void) {
 
 function getSnapshot(): boolean {
   return (
+    !dismissed &&
     /iPad|iPhone|iPod/.test(navigator.userAgent) &&
     !window.matchMedia("(display-mode: standalone)").matches &&
     !(navigator as Navigator & { standalone?: boolean }).standalone &&
-    !localStorage.getItem(DISMISS_KEY)
+    !deviceStorage().getItem(DISMISS_KEY)
   );
 }
 
@@ -30,7 +34,12 @@ function getServerSnapshot(): boolean {
 }
 
 function dismiss() {
-  localStorage.setItem(DISMISS_KEY, "dismissed");
+  dismissed = true;
+  try {
+    deviceStorage().setItem(DISMISS_KEY, "dismissed");
+  } catch {
+    // Full storage: the hint stays closed until the page is reloaded.
+  }
   listeners.forEach((l) => l());
 }
 

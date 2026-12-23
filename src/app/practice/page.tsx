@@ -1,8 +1,13 @@
+import { pageMeta } from "@/lib/page-meta";
 import { PracticeClient } from "@/components/practice-client";
 import { getSiteContent } from "@/lib/content";
 import { getStudyContent } from "@/lib/study-cards";
 
-export const metadata = { title: "Practice" };
+export const metadata = pageMeta(
+  "/practice",
+  "Practice",
+  "Short Arabic practice sessions: flashcards, quizzes, matching and letter drills, picked from words you need to review.",
+);
 
 export default function PracticePage() {
   const content = getSiteContent();

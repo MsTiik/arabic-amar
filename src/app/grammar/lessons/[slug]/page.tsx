@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -23,7 +24,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const lesson = getLessonByGrammarSlug(slug);
   if (!lesson) return {};
-  return { title: `${lesson.title} grammar` };
+  return pageMeta(
+    `/grammar/lessons/${slug}`,
+    `${lesson.title} grammar`,
+    `The Arabic grammar from the lesson “${lesson.title}”, explained in plain English with examples.`,
+  );
 }
 
 export default async function GrammarLessonPage({

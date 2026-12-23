@@ -44,10 +44,10 @@ const KNOWN_VOCABULARY_CORRECTIONS: Record<string, KnownVocabularyCorrection> = 
   "lesson-nouns-in-the-classroom\u0000مبراة مبار": SHARPENER_CORRECTION,
 };
 
-type VocabularyFormCorrection = Partial<Pick<VocabEntry, "arabic" | "pronunciation" | "english">>;
+type VocabularyFormCorrection = Partial<Pick<VocabEntry, "arabic" | "pronunciation" | "english" | "gender">>;
 
 /**
- * Accuracy fixes for Numbers and Time, keyed by lesson and the *unvowelled*
+ * Accuracy fixes for Body Parts, Numbers and Time, keyed by lesson and the *unvowelled*
  * Arabic so they keep applying whether or not the source document has been
  * corrected. IDs are left alone, so learner progress carries over.
  *
@@ -55,10 +55,13 @@ type VocabularyFormCorrection = Partial<Pick<VocabEntry, "arabic" | "pronunciati
  *   genitive (-in), not nominative (-un).
  * - Time: the singular/plural glosses for "minute" were swapped, the dual had
  *   a transliteration typo, and several words were missing tashkīl.
+ * - Eyebrow: listed as feminine because it comes in a pair, but Lisān al-ʿArab
+ *   (ح ج ب) has it as masculine only, as does the lesson's own هٰذَا حَاجِبٌ.
  */
 const VOCABULARY_FORM_CORRECTIONS: ReadonlyArray<
   readonly [lessonId: string, sourceArabic: string, correction: VocabularyFormCorrection]
 > = [
+  ["lesson-body-parts", "حَاجِبٌ", { gender: "M" }],
   ["lesson-numbers", "ثَلَاثُمِائَةٌ", { arabic: "ثَلَاثُمِائَةٍ", pronunciation: "thalāthu-miʾatin" }],
   ["lesson-numbers", "أَرْبَعُمِائَةٌ", { arabic: "أَرْبَعُمِائَةٍ", pronunciation: "arbaʿu-miʾatin" }],
   ["lesson-numbers", "خَمْسُمِائَةٌ", { arabic: "خَمْسُمِائَةٍ", pronunciation: "khamsu-miʾatin" }],

@@ -259,6 +259,8 @@ export interface UserProgress {
   };
   daily: {
     goalCards: number;
+    /** When the learner last chose the goal, so sync keeps the latest choice. */
+    goalSetAt?: string;
     today: {
       date: string;
       cardsSeen: number;
@@ -273,6 +275,11 @@ export interface UserProgress {
   /** Where "Add new words" takes unseen words from: "all" (course order),
    *  "level-1", "level-2" or one topic/deck slug. Optional for back-compat. */
   newWordSource?: string;
+  /** When that was last chosen, including going back to "all". */
+  newWordSourceSetAt?: string;
+  /** When progress was last reset. Sync drops anything older, so another
+   *  device can't bring back what the learner cleared. */
+  resetAt?: string;
 }
 
 export type ExerciseKind =
@@ -296,6 +303,9 @@ export interface ExerciseOption {
    *  click-to-reveal hint on the option button so the learner can fall back
    *  to pronunciation if they're stuck reading the Arabic. */
   translit?: string;
+  /** The same word on the other side (Arabic for an English choice, English
+   *  for an Arabic one), told to a learner who picked it by mistake. */
+  counterpart?: string;
 }
 
 /** A pair to match in the match-pairs exercise. Each side has an id and a
@@ -346,6 +356,8 @@ export interface ExerciseQuestion {
   answerForms?: CardForm[];
   /** Flashcard back: short extra facts (root, opposite, related words). */
   answerNotes?: string[];
+  /** Quizzes: the whole word, shown once the question is answered. */
+  answerWord?: { arabic: string; pronunciation?: string; english: string };
 }
 
 export interface ExerciseDeck {

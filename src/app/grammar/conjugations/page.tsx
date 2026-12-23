@@ -1,9 +1,14 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { ConjugationTable } from "@/components/conjugation-table";
 import { getSiteContent } from "@/lib/content";
 
-export const metadata = { title: "Verb conjugations" };
+export const metadata = pageMeta(
+  "/grammar/conjugations",
+  "Verb conjugations",
+  "Tables showing how Arabic verbs change for I, you, he, she and they, in the past, present and command.",
+);
 
 export default function ConjugationsPage() {
   const content = getSiteContent();

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { ArrowRight, ScrollText } from "lucide-react";
 
@@ -9,7 +10,11 @@ import { CURRICULUM_LEVELS, getCurriculumLevel } from "@/data/curriculum";
 import { getCourseStats } from "@/lib/course-stats";
 import { getSiteContent } from "@/lib/content";
 
-export const metadata = { title: "Lessons" };
+export const metadata = pageMeta(
+  "/topics",
+  "Lessons",
+  "All Arabic Amar lessons in order, from body parts and numbers in Level 1 to stories and conversations in Level 2.",
+);
 
 export default function TopicsPage() {
   const content = getSiteContent();

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { ArabicText } from "@/components/arabic-text";
@@ -5,7 +6,11 @@ import { FoundationsBadge } from "@/components/foundations-badge";
 import { JoinLettersDemo } from "@/components/join-letters-demo";
 import { ALPHABET, NON_CONNECTORS } from "@/data/foundations";
 
-export const metadata = { title: "Connecting letters · Foundations" };
+export const metadata = pageMeta(
+  "/read/connecting-letters",
+  "Connecting letters · Foundations",
+  "See how Arabic letters join up into words, and which letters never join to the next one.",
+);
 
 const NON_CONNECTOR_DETAILS = ALPHABET.filter((l) => l.nonConnector);
 

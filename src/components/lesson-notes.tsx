@@ -143,7 +143,7 @@ function PairCards({ block }: { block: TableBlock }) {
             className={cn("tile grid items-center gap-x-3 gap-y-1 px-3 py-2", columns)}
           >
             <Cell cell={row[0]} />
-            <span aria-hidden className={cn("text-muted-foreground/60", stacked && "hidden sm:block")}>
+            <span aria-hidden className={cn("text-muted-foreground", stacked && "hidden sm:block")}>
               {bothItems ? "→" : "|"}
             </span>
             {row[1] !== undefined ? <Cell cell={row[1]} /> : null}

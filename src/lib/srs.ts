@@ -20,6 +20,14 @@ export function localDateIso(d: Date = new Date()): string {
   return `${y}-${m}-${day}`;
 }
 
+/** Is a word ready to review today? Days, not hours: a word due "tomorrow" is
+ *  ready all of tomorrow, even if tomorrow's practice is earlier than today's.
+ *  An unreadable date counts as ready. */
+export function isDueToday(nextDue: string, now: Date = new Date()): boolean {
+  const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+  return !(new Date(nextDue).getTime() >= endOfToday);
+}
+
 /** Derive graduated-SRS fields for records saved before they existed,
  *  based on the legacy mastery ladder (0/1/3/7-day offsets). */
 export function srsOf(word: WordProgress): { intervalDays: number; learningReps: number } {

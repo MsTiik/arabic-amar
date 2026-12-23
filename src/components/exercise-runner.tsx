@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -53,7 +54,7 @@ import {
   englishDisplaySize,
   flashcardSceneSize,
 } from "@/lib/text-layout";
-import type { ExerciseDeck, ExerciseQuestion, MatchPair } from "@/lib/types";
+import type { ExerciseDeck, ExerciseOption, ExerciseQuestion, MatchPair } from "@/lib/types";
 
 interface Props {
   deck: ExerciseDeck;
@@ -641,6 +642,59 @@ function MasteryChip() {
 const ANSWER_WORD_DELAY_MS = 250;
 
 /**
+ * False for a moment after a card appears. Its buttons sit where the last
+ * card's were, so the second half of a double tap would answer it unseen.
+ */
+function useCardSettled(): () => boolean {
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
+  return () => Date.now() - shownAt.current > 350;
+}
+
+/** Tick or cross on an answered choice, so colour isn't the only sign. */
+function AnswerMark({ answered, correct, chosen }: { answered: boolean; correct: boolean; chosen: boolean }) {
+  if (!answered || (!correct && !chosen)) return null;
+  const Icon = correct ? Check : X;
+  return (
+    <span className="absolute right-2 top-2">
+      <Icon className={cn("h-4 w-4", correct ? "text-success" : "text-danger")} aria-hidden />
+      <span className="sr-only">{correct ? "Right answer" : "Your answer"}</span>
+    </span>
+  );
+}
+
+/** A choice as it was written on its button, or its other side. */
+function ChoiceText({ option, other = false }: { option: ExerciseOption; other?: boolean }) {
+  const text = other ? option.counterpart : option.text;
+  return Boolean(option.isArabic) !== other ? (
+    <ArabicText as="span" className="text-base leading-normal">
+      {text}
+    </ArabicText>
+  ) : (
+    <span className="font-semibold">{text}</span>
+  );
+}
+
+/** The whole word once a question is answered: Arabic, how to say it, meaning. */
+function AnswerWord({ word }: { word: NonNullable<ExerciseQuestion["answerWord"]> }) {
+  return (
+    <span className="flex flex-wrap items-center gap-x-1.5">
+      <ArabicText as="span" className="text-lg font-semibold leading-normal text-foreground">
+        {word.arabic}
+      </ArabicText>
+      {word.pronunciation ? (
+        <span lang="ar-Latn" className="italic">
+          {word.pronunciation}
+        </span>
+      ) : null}
+      <span className="font-semibold text-foreground">{word.english}</span>
+    </span>
+  );
+}
+
+/**
  * Slide-up feedback bar shown after answering. The continue button is
  * auto-focused so Enter/Space advances to the next card.
  */
@@ -659,6 +713,7 @@ function FeedbackBar({
   onContinue: () => void;
 }) {
   const continueRef = useRef<HTMLButtonElement>(null);
+  const messageId = useId();
 
   // The chime + haptic fire in the answer tap handler (not here): running
   // them synchronously inside the user gesture keeps the browser's user-
@@ -689,9 +744,8 @@ function FeedbackBar({
             ? "border-success/50 bg-success-soft"
             : "border-danger/50 bg-danger-soft",
         )}
-        role="status"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <span
             className={cn(
               "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-primary-foreground",
@@ -704,7 +758,7 @@ function FeedbackBar({
               <X className="h-5 w-5" aria-hidden />
             )}
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0" id={messageId}>
             <p
               className={cn(
                 "text-sm font-bold",
@@ -721,6 +775,8 @@ function FeedbackBar({
         <button
           ref={continueRef}
           type="button"
+          // Focus lands here, so a screen reader reads the result with it.
+          aria-describedby={messageId}
           onClick={onContinue}
           className={cn(
             "btn-chunky rounded-[14px] px-6 py-2.5 text-sm font-bold text-primary-foreground focus-ring",
@@ -803,6 +859,7 @@ function IntroCardView({
   onNext: () => void;
 }) {
   const nextRef = useRef<HTMLButtonElement>(null);
+  const settled = useCardSettled();
   useEffect(() => {
     nextRef.current?.focus({ preventScroll: true });
   }, []);
@@ -867,7 +924,9 @@ function IntroCardView({
       <button
         ref={nextRef}
         type="button"
-        onClick={onNext}
+        onClick={() => {
+          if (settled()) onNext();
+        }}
         className="btn-chunky btn-chunky-primary mt-6 w-full rounded-[14px] bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground focus-ring"
       >
         Next →
@@ -894,14 +953,21 @@ function FlashcardView({
     if (!flipped) autoplayWord(question.audioArabic ?? question.promptArabic);
     setFlipped((f) => !f);
   }
+  const settled = useCardSettled();
   function grade(correct: boolean) {
+    if (!settled()) return;
     answerFeedback(correct);
     onAnswer(correct);
   }
   useChoiceKeys(2, true, (index) => grade(index === 1), toggleFlip);
-  const flipLabel = flipped
-    ? "Flip card to show Arabic"
-    : "Flip card to show English";
+  // The hidden side is out of reach (see .flip-face), so focus follows the flip.
+  const frontRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const flippedOnce = useRef(false);
+  useEffect(() => {
+    if (flipped) flippedOnce.current = true;
+    if (flippedOnce.current) (flipped ? backRef : frontRef).current?.focus({ preventScroll: true });
+  }, [flipped]);
 
   return (
     <div className="surface p-4 text-center sm:p-10">
@@ -918,8 +984,8 @@ function FlashcardView({
       >
         <div className={cn("flip-inner absolute inset-0", flipped && "is-flipped")}>
           <button
+            ref={frontRef}
             type="button"
-            aria-label={flipLabel}
             onClick={toggleFlip}
             className="flip-face btn-chunky absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[14px] border-2 border-hairline bg-background-soft p-6 hover:border-primary/50 hover:bg-muted/70 focus-ring sm:p-8"
           >
@@ -937,8 +1003,8 @@ function FlashcardView({
             </p>
           </button>
           <button
+            ref={backRef}
             type="button"
-            aria-label={flipLabel}
             onClick={toggleFlip}
             className="flip-face flip-face-back btn-chunky btn-chunky-primary absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[14px] border-2 border-primary/30 bg-primary/5 p-6 focus-ring sm:p-8"
           >
@@ -1054,6 +1120,7 @@ function MultipleChoiceView({
   const correctOption = question.options?.find(
     (o) => o.id === question.correctAnswerId,
   );
+  const chosen = question.options?.find((o) => o.id === selected);
 
   return (
     <div className="surface p-4 sm:p-8">
@@ -1115,6 +1182,7 @@ function MultipleChoiceView({
                 )}
               >
                 {selected === null ? <KeyHint className="absolute left-2 top-2">{optIndex + 1}</KeyHint> : null}
+              <AnswerMark answered={selected !== null} correct={isCorrect} chosen={isSelected} />
                 {opt.isArabic ? (
                   <ArabicText
                     variant="display"
@@ -1145,10 +1213,18 @@ function MultipleChoiceView({
             (correctOption?.isArabic ? correctOption.text : undefined)
           }
           detail={
-            !correct && correctOption ? (
+            question.answerWord ? (
+              <>
+                <AnswerWord word={question.answerWord} />
+                {!correct && chosen?.counterpart ? (
+                  <span className="mt-0.5 block text-xs">
+                    You chose <ChoiceText option={chosen} />: <ChoiceText option={chosen} other />
+                  </span>
+                ) : null}
+              </>
+            ) : !correct && correctOption ? (
               <span>
-                Answer:{" "}
-                <span className="font-semibold">{correctOption.text}</span>
+                Answer: <span className="font-semibold">{correctOption.text}</span>
               </span>
             ) : undefined
           }
@@ -1307,7 +1383,7 @@ function OrderingView({
                 onClick={() => move(id, -1)}
                 disabled={i === 0 || submitted !== null}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-hairline bg-background-soft text-base hover:bg-muted disabled:opacity-40 focus-ring sm:h-8 sm:w-8 sm:text-xs"
-                aria-label="Move up"
+                aria-label={`Move ${opt.translit ?? opt.text} up`}
               >
                 ↑
               </button>
@@ -1316,7 +1392,7 @@ function OrderingView({
                 onClick={() => move(id, 1)}
                 disabled={i === order.length - 1 || submitted !== null}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-hairline bg-background-soft text-base hover:bg-muted disabled:opacity-40 focus-ring sm:h-8 sm:w-8 sm:text-xs"
-                aria-label="Move down"
+                aria-label={`Move ${opt.translit ?? opt.text} down`}
               >
                 ↓
               </button>
@@ -1507,6 +1583,7 @@ function MatchCard({
         type="button"
         onClick={onClick}
         disabled={matched}
+        aria-pressed={selected}
         className={cn(
           // A shared minimum height keeps the columns visually steady, while
           // h-full lets a row grow rather than clipping a long paired form.
@@ -1596,6 +1673,7 @@ function WhichLetterView({
               )}
             >
               {selected === null ? <KeyHint className="absolute left-2 top-2">{optIndex + 1}</KeyHint> : null}
+              <AnswerMark answered={selected !== null} correct={isCorrect} chosen={isSelected} />
               <span className="text-base font-semibold" lang="ar-Latn">
                 {opt.text}
               </span>
@@ -1720,6 +1798,7 @@ function ClozeView({
               )}
             >
               {selected === null ? <KeyHint className="absolute left-2 top-2">{optIndex + 1}</KeyHint> : null}
+              <AnswerMark answered={selected !== null} correct={isCorrect} chosen={isSelected} />
               <ArabicText
                 variant="display"
                 className={cn(
@@ -1826,6 +1905,7 @@ function ConnectingLettersView({
                 )}
               >
                 {selected === null ? <KeyHint className="absolute left-2 top-2">{optIndex + 1}</KeyHint> : null}
+              <AnswerMark answered={selected !== null} correct={isCorrect} chosen={isSelected} />
                 <ArabicText
                   variant="display"
                   className={cn(

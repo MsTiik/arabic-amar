@@ -18,7 +18,7 @@ import {
   VolumeX,
 } from "lucide-react";
 
-import { useProgress } from "@/lib/progress";
+import { liveStreak, useProgress } from "@/lib/progress";
 import { useProgressSync } from "@/components/progress-sync-provider";
 import { FeedbackToggle } from "@/components/feedback-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -75,7 +75,8 @@ export function Topbar() {
   const goal = progress.daily.goalCards;
   const seen = progress.daily.today.cardsSeen;
   const goalRatio = Math.min(1, seen / Math.max(1, goal));
-  const streakActive = progress.streak.count > 0;
+  const streak = liveStreak(progress);
+  const streakActive = streak > 0;
   const freezesAvailable = progress.streak.freezesAvailable ?? 0;
 
   return (
@@ -85,7 +86,7 @@ export function Topbar() {
         hidden && "-translate-y-full",
       )}
     >
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-2.5 md:gap-4 md:py-3">
+      <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-2.5 md:flex-wrap md:gap-x-4 md:py-3 xl:flex-nowrap">
         <Link
           href="/"
           className="flex min-w-0 items-center gap-2.5 whitespace-nowrap text-[17px] font-semibold tracking-[-0.02em] focus-ring rounded-lg md:shrink-0"
@@ -105,7 +106,11 @@ export function Topbar() {
           </span>
         </Link>
 
-        <nav className="ml-2 hidden items-center gap-0.5 rounded-xl bg-muted/60 p-1 ring-1 ring-inset ring-hairline md:flex">
+        <nav
+          aria-label="Primary"
+          // Tablets and sideways phones: a row of its own, as one row is too narrow.
+          className="hidden items-center md:max-xl:order-last md:max-xl:w-full md:max-xl:justify-between xl:ml-2 gap-0.5 rounded-xl bg-muted/60 p-1 ring-1 ring-inset ring-hairline md:flex"
+        >
           {NAV.map((item) => {
             const active =
               item.href === "/"
@@ -138,7 +143,7 @@ export function Topbar() {
               )}
               title={
                 streakActive
-                  ? `You're on a ${progress.streak.count}-day streak!`
+                  ? `You're on a ${streak}-day streak!`
                   : "Practice today to start a streak."
               }
             >
@@ -149,7 +154,7 @@ export function Topbar() {
                 )}
                 aria-hidden
               />
-              <span>{progress.streak.count}</span>
+              <span>{streak}</span>
               <span className="hidden sm:inline">streak</span>
             </div>
             <FreezeChip count={freezesAvailable} />

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 
 import { ArabicText } from "@/components/arabic-text";
@@ -5,7 +6,11 @@ import { FoundationsBadge } from "@/components/foundations-badge";
 import { LetterSpeakerButton } from "@/components/letter-speaker-button";
 import { MADD_LETTERS } from "@/data/foundations";
 
-export const metadata = { title: "Long vowels (Madd) · Foundations" };
+export const metadata = pageMeta(
+  "/read/madd",
+  "Long vowels (Madd) · Foundations",
+  "How long vowels work in Arabic: the three madd letters, how they look and how long to hold them.",
+);
 
 export default function MaddPage() {
   return (

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Download } from "lucide-react";
@@ -5,7 +6,11 @@ import { ArabicText } from "@/components/arabic-text";
 import { getSiteContent } from "@/lib/content";
 import { SALAHFLOW_APP_STORE_URL, SALAHFLOW_URL, SITE_CONTACT_EMAIL } from "@/lib/site";
 
-export const metadata = { title: "About" };
+export const metadata = pageMeta(
+  "/about",
+  "About",
+  "What Arabic Amar is, where its lessons and recordings come from, and how your progress is kept.",
+);
 
 export default function AboutPage() {
   const { source, fetchedAt } = getSiteContent();
