@@ -1,15 +1,14 @@
 import posthog from "posthog-js";
 
 // PostHog shares a project with other products, so every event carries
-// `app: "arabic-amar"` for filtering. Traffic goes through the /ingest
-// rewrite in next.config.ts: it keeps the CSP same-origin and survives most
-// ad blockers.
+// `app: "arabic-amar"` for filtering. Calls PostHog EU directly so analytics
+// traffic does not burn Vercel Fast Origin Transfer through an external rewrite.
 const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
 if (key) {
   try {
     posthog.init(key, {
-      api_host: "/ingest",
+      api_host: "https://eu.i.posthog.com",
       ui_host: "https://eu.posthog.com",
       defaults: "2026-08-30",
       person_profiles: "identified_only",

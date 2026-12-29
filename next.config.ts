@@ -29,12 +29,12 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      "script-src 'self' 'unsafe-inline' https://eu-assets.i.posthog.com",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self'",
       "media-src 'self' blob: https://upload.wikimedia.org https://verses.quran.com",
-      "connect-src 'self' https://*.supabase.co https://vitals.vercel-analytics.com",
+      "connect-src 'self' https://*.supabase.co https://vitals.vercel-analytics.com https://eu.i.posthog.com https://eu-assets.i.posthog.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -50,33 +50,24 @@ const nextConfig: NextConfig = {
   // cross-origin guard. The list is dev-only; production builds ignore it.
   allowedDevOrigins: ["*.devinapps.com"],
 
-  // PostHog's API paths end in a slash; don't redirect them away.
-  skipTrailingSlashRedirect: true,
-
-  // Reverse-proxy PostHog (EU cloud) through our own origin so analytics
-  // stays within the same-origin CSP and isn't dropped by ad blockers.
-  async rewrites() {
-    return [
-      {
-        source: "/ingest/static/:path*",
-        destination: "https://eu-assets.i.posthog.com/static/:path*",
-      },
-      {
-        source: "/ingest/array/:path*",
-        destination: "https://eu-assets.i.posthog.com/array/:path*",
-      },
-      {
-        source: "/ingest/:path*",
-        destination: "https://eu.i.posthog.com/:path*",
-      },
-    ];
-  },
+  // Talk to PostHog EU directly from the client (see src/instrumentation-client.ts)
+  // rather than proxying via external rewrites, which bills 100% as Vercel Fast Origin Transfer.
 
   async headers() {
     return [
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        // Static pronunciation recordings (6.8 MB in public/audio): cache aggressively.
+        source: "/audio/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
       },
       {
         // The service worker must never be cached, so updates roll out on
